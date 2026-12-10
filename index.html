@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聆鈴五0｜台灣日常聲音收藏</title>
+<meta name="claude:search" content="An interactive website of everyday Taiwanese sounds. Visitors pick a house in a hand-painted city street, ring the doorbell, listen behind frosted glass, write what they heard, then watch the video, read a letter and keep sounds as postcards with a QR code.">
+<meta name="description" content="聆鈴五0 RING-RING 50：按下門鈴，隔著毛玻璃先聽，寫下你聽到的，門才會打開。">
+<link rel="icon" href="art/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="preload" href="fonts/ChenYuluoyan-2.0-Thin.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ 1. 介紹 ============ -->
+<section class="view fade" id="intro" aria-label="首頁">
+  <div class="intro-wrap">
+    <h1 class="intro-h1"><img class="intro-logo" src="art/logo.png" alt="聆鈴五0 RING-RING 50"></h1>
+    <div class="intro-door">
+      <button class="bellplate ready" id="startBtn" type="button" aria-label="按門鈴，走進造音城市"><span class="bellkey"><span class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3v11.6a3.6 3.6 0 1 0 2 3.2V7.7c2.2.4 3.9 1.7 4.9 3.6.4-3.5-2.2-6.8-6.9-8.3z" fill="#fff"/></svg></span></span></button>
+      <span class="bell-cap">按門鈴，走進造音城市</span>
+    </div>
+  </div>
+  <div class="intro-row" aria-hidden="true"></div>
+</section>
+
+<!-- ============ 2. 造音城市 ============ -->
+<section class="view fade gone" id="street" aria-label="造音城市" hidden>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px"><img class="brand" src="art/logo.png" alt="聆鈴五0"><div><h2 id="cityName">造音城市</h2><div class="sub" id="streetSub"></div></div></div>
+    <div class="tools">
+      <button class="btn" id="envBtn" type="button">我的信封<span class="env-count" id="envCount">0/3</span></button>
+      <button class="btn" id="boardBtn" type="button">一樓公佈欄</button>
+    </div>
+  </div>
+  <div id="msg" role="status"></div>
+  <div class="lane-wrap" id="laneWrap"><div class="lane" id="lane"></div></div>
+</section>
+
+<!-- ============ 3. 門口 ============ -->
+<section class="view fade gone" id="scene" aria-label="門口" hidden>
+  <button class="btn back" id="backBtn" type="button">回到城市</button>
+  <div class="porch" id="porch">
+    <div class="entry">
+      <div class="bigsign" id="bigSign"></div>
+      <div class="doorframe">
+        <span class="fplate" id="fplate"></span>
+        <div class="doorway" id="doorway">
+          <div class="door" id="door" data-open="false">
+            <div class="leaf l"><span class="handle"></span></div>
+            <div class="leaf r"><span class="handle"></span></div>
+          </div>
+          <form class="ask off" id="ask" autocomplete="off">
+            <label for="guess">你聽到了什麼？</label>
+            <p class="hint">寫下你聽到的聲音，或它讓你想到的事</p>
+            <input id="guess" maxlength="30" placeholder="例如：下雨天的鐵皮屋">
+            <div class="row"><button class="linkbtn" id="skipBtn" type="button">我聽不出來</button><button class="btn primary" id="guessBtn" type="submit">開門</button></div>
+          </form>
+          <div class="yours" id="yours" hidden></div>
+          <div class="door-note" id="doorNote" hidden><b>這一戶還在錄音中</b><small>coming soon</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="plate"><span class="road" id="plateRoad">造音城市</span><span class="num"><span id="plateNo">1</span><small>號</small></span></div>
+      <div class="bell-wrap"><button class="bellplate ready" id="bell" type="button" aria-label="按門鈴"><span class="bellkey"><span class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3v11.6a3.6 3.6 0 1 0 2 3.2V7.7c2.2.4 3.9 1.7 4.9 3.6.4-3.5-2.2-6.8-6.9-8.3z" fill="#fff"/></svg></span></span></button><span>門鈴</span></div>
+      <button class="mailbox green" id="mailbox" type="button" aria-label="打開信箱，讀這個聲音的故事" disabled>
+        <span class="mbx" aria-hidden="true"><span class="mbx-label"><span>信</span><span>箱</span></span><span class="mbx-flap"><span class="mbx-lock"></span><span class="mbx-slot"></span><span class="mbx-env"></span></span></span>
+        <span class="mb-hint" id="mbHint">開門後，信會投進來</span>
+      </button>
+      <div class="state" id="state" role="status">按下門鈴</div>
+      <div class="side-actions">
+        <button class="btn" id="replayBtn" type="button">再聽一次</button>
+        <button class="btn primary" id="nextBtn" type="button">下一戶</button>
+      </div>
+    </div>
+  </div>
+  <div class="media" id="media"><video id="vid" playsinline preload="auto"></video></div>
+
+  <!-- 信：SOUND STORY -->
+  <div class="overlay" id="letterWrap" hidden>
+    <article class="letter sheet" role="dialog" aria-modal="true" aria-labelledby="letterName">
+      <div class="lin">
+        <span class="stamp" aria-hidden="true"></span>
+        <p class="hand-label">SOUND STORY</p>
+        <p class="hand no" id="letterNo"></p>
+        <div class="head"><h3 class="t-title" id="letterName"></h3><span class="hand date" id="letterDate"></span></div>
+        <p class="t-body" id="letterStory"></p>
+        <div class="divider"></div>
+        <h4 class="t-label">其他人聽到：</h4>
+        <ul class="others" id="othersList"></ul>
+        <p class="others-empty" id="othersEmpty" hidden>你是第一個寫下答案的人。</p>
+        <div class="foot">
+          <div class="sub-acts">
+            <button class="btn-main" id="keepBtn" type="button"><span>放進信封</span></button>
+            <p class="keep-note" id="keepNote" role="status"></p>
+          </div>
+          <button class="back-arrow" id="letterClose" type="button" aria-label="把信收好">
+            <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 L6 20 L22 32"/><path d="M7 20 C30 13 58 16 66 30 C72 42 64 56 48 56 C42 56 38 54 36 52"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 一樓公佈欄 ============ -->
+<div class="overlay" id="boardWrap" hidden>
+  <section class="board" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <header>
+      <div><h3 id="boardTitle">一樓公佈欄</h3><p class="bsub">同一個聲音，每個人聽到的都不一樣。你剛剛寫的會用橘色標出來。</p></div>
+      <div style="display:grid;gap:8px;justify-items:end"><span class="bstat" id="boardStat"></span><button class="btn" id="boardClose" type="button">關閉</button></div>
+    </header>
+    <div class="board-body" id="boardBody"></div>
+    <p class="board-note" id="boardNote"></p>
+  </section>
+</div>
+
+<!-- ============ 我的信封 ============ -->
+<div class="overlay" id="envWrap" hidden>
+  <section class="env sheet" role="dialog" aria-modal="true" aria-labelledby="envTitle">
+    <header><div><h3 class="t-title" id="envTitle">我的信封</h3><p class="esub">挑出最有記憶的聲音（最多 3 個），寫下它讓你想起什麼。每個聲音會做成一張明信片：正面是影像，背面是故事和屬於你的記憶。</p></div><button class="btn" id="envClose" type="button">關閉</button></header>
+    <div class="env-body" id="envBody"></div>
+    <footer><small id="envFoot"></small><button class="btn-main" id="makeCard" type="button"><span>做成明信片</span></button></footer>
+  </section>
+</div>
+
+<!-- ============ 聲音明信片 ============ -->
+<div class="overlay" id="cardWrap" hidden>
+  <section class="cardbox sheet" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <header><div><h3 class="t-title" id="cardTitle">你的聲音明信片</h3></div><button class="btn" id="cardClose" type="button">關閉</button></header>
+    <div class="pcs" id="cardGrid"></div>
+    <div class="card-row">
+      <div class="qr"><div id="qrBox"></div><div><p class="qr-t" id="cardStatus"></p><p class="qr-s">用手機相機掃描，就能帶走這幾張明信片和裡面的聲音。</p><a class="linkbtn" id="cardLink" target="_blank" rel="noopener">在新分頁打開連結</a></div></div>
+      <div class="card-acts"><button class="btn" id="cardAgain" type="button">重新挑選</button><button class="btn primary" id="cardDone" type="button">完成，換下一位</button><button class="btn primary" id="cardEnter" type="button" hidden>走進造音城市</button></div>
+    </div>
+    <p class="card-hint" id="cardHint"></p>
+    <div class="card-list" id="cardList" hidden></div>
+  </section>
+</div>
+
+<!-- 設定（給你們自己用）：網址後面加 ?delay=3 可以改「先聽幾秒才能回答」；加 ?idle=180 可以改「幾秒沒人操作就回到首頁」 -->
+<script src="data/city.js"></script>
+<script src="data/sounds.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

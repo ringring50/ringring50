@@ -1,0 +1,468 @@
+/* =========================================================
+   聆鈴五0｜互動程式
+   資料：data/sounds.js（聲音）＋ data/city.js（城市長相）
+   一般改內容、換素材都不用動這個檔案。
+   ========================================================= */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const pad2=n=>String(n).padStart(2,'0');
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CITY=window.CITY||{zones:[],buildings:{},categoryZone:{}};
+const IN_PREVIEW=/claude/.test(location.hostname);
+const ONLINE=location.protocol!=='file:'&&!IN_PREVIEW;
+const ARTIFACT_URL='https://claude.ai/artifact/YCkGQdsuCUfK4RZzQA2NHg';
+const PARAMS=new URLSearchParams(location.search);
+const LISTEN_DELAY=Math.max(0,parseFloat(PARAMS.get('delay')||'2'))||0;
+
+/* ---------- 共用小圖 ---------- */
+const EMBLEM='<svg class="emblem" viewBox="0 0 52 40" aria-hidden="true"><ellipse cx="26" cy="20" rx="25" ry="19" fill="#43649A"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M9 9 Q31 12 43 31 Q21 28 9 9Z"/><path d="M43 9 Q21 12 9 31 Q31 28 43 9Z"/></g></svg>';
+const WAVE='<svg class="wave" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q5 2 10 6 T20 6 T30 6 T40 6 T50 6 T60 6 T70 6 T80 6 T90 6 T100 6 T110 6 T120 6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+function fillDividers(root){(root||document).querySelectorAll('.divider').forEach(d=>{if(!d.childElementCount)d.innerHTML=`${WAVE}<span>RING-RING 50</span>${EMBLEM}<span>台灣日常聲音收藏</span><i class="rule"></i>`})}
+fillDividers();
+const POLE='<svg class="pole" viewBox="0 0 220 340" aria-hidden="true"><g fill="none" stroke="#1F2B40" stroke-width="2.2" stroke-linecap="round"><path d="M74 44 Q-10 80 -110 70"/><path d="M146 44 Q230 80 330 70"/><path d="M84 74 Q0 116 -110 104"/><path d="M136 74 Q220 116 330 104"/></g><rect x="103" y="18" width="14" height="322" fill="#A3A6A8"/><rect x="103" y="18" width="5" height="322" fill="#C3C5C6"/><rect x="66" y="38" width="88" height="7" rx="2" fill="#4A4F5C"/><rect x="78" y="68" width="64" height="6" rx="2" fill="#4A4F5C"/><g fill="#E9E9E9" stroke="#8C8C8C"><circle cx="74" cy="36" r="4"/><circle cx="146" cy="36" r="4"/><circle cx="84" cy="66" r="3.5"/><circle cx="136" cy="66" r="3.5"/></g><rect x="118" y="104" width="30" height="48" rx="7" fill="#7F8B8F"/><rect x="118" y="104" width="30" height="8" rx="3" fill="#97A2A6"/><rect x="100" y="250" width="20" height="26" fill="#EFEFEF"/><rect x="100" y="282" width="20" height="10" fill="#BA5A3F"/></svg>';
+
+/* ---------- 聲音 → 住戶 ---------- */
+const zoneOfCat=c=>CITY.categoryZone[c]||(CITY.zones[0]&&CITY.zones[0].id);
+const videoUrl=stem=>{if(!stem)return null;const m=window.VIDEO_PATHS;if(m&&m[stem])return m[stem];if(/^https?:\/\//.test(stem))return stem;return 'videos/'+encodeURIComponent(stem)+'.mp4'};
+let houses=[];
+(function makeHouses(){
+  const list=(window.SOUNDS||[]).filter(s=>s&&s.name&&!s.hidden);
+  /* 依城市區域順序排號：從左到右 1、2、3… */
+  const order=CITY.zones.map(z=>z.id);
+  const byZone=id=>list.filter(s=>zoneOfCat(s.category)===id);
+  let no=0;
+  order.forEach(z=>byZone(z).forEach(s=>houses.push(Object.assign({},s,{id:++no,no,zone:z,url:videoUrl(s.video)}))));
+  list.filter(s=>!order.includes(zoneOfCat(s.category))).forEach(s=>houses.push(Object.assign({},s,{id:++no,no,zone:null,url:videoUrl(s.video)})));
+})();
+const hasMedia=h=>!!h.url;
+const houseBy=name=>houses.find(h=>h.name===name);
+const noLabel=h=>`${CITY.name||'造音城市'} no.${pad2(h.no)}`;
+
+/* ---------- 回答：存在這台電腦裡，所有觀眾共用一個公佈欄 ----------
+   每位觀眾是一個「場次」（sid），按「完成，換下一位」或太久沒人操作就換新的場次。 */
+const POOL_KEY='lingling50-pool';
+let pool={};try{pool=JSON.parse(localStorage.getItem(POOL_KEY)||'{}')||{}}catch(e){pool={}}
+(function migrate(){try{const old=JSON.parse(localStorage.getItem('lingling50-answers')||'null');if(old&&typeof old==='object'){Object.entries(old).forEach(([n,a])=>{if(a&&a.t){(pool[n]=pool[n]||[]).push({t:String(a.t),at:+a.at||0,s:'old'})}});localStorage.removeItem('lingling50-answers');savePool()}}catch(e){}})();
+function savePool(){try{localStorage.setItem(POOL_KEY,JSON.stringify(pool))}catch(e){}}
+let SID=Date.now().toString(36);
+const heardNow={};          /* 這位觀眾聽過的戶（含「聽不出來」） */
+const mine=name=>heardNow[name];
+function answersFor(name){return (pool[name]||[]).filter(a=>a&&a.t).map(a=>({t:a.t,at:a.at,me:a.s===SID})).sort((a,b)=>b.at-a.at)}
+function recordAnswer(name,text){heardNow[name]={t:text};if(text){(pool[name]=pool[name]||[]).push({t:text,at:Date.now(),s:SID});savePool()}}
+
+/* ---------- 造音城市 ---------- */
+const lane=$('lane'),laneWrap=$('laneWrap');
+$('cityName').textContent=CITY.name||'造音城市';$('plateRoad').textContent=CITY.name||'造音城市';
+(function background(){const b=CITY.background||{};if(b.color)laneWrap.style.backgroundColor=b.color;
+  if(b.image){laneWrap.style.backgroundImage=`url("${b.image}")`;laneWrap.style.backgroundSize=`auto calc(var(--uh) * ${b.height||2.8})`}})();
+const tintOf=(z,c,bi)=>{const t=z&&z.tint;if(!t)return 'none';const dh=[0,9,-8,4][c%4],db=[0,.06,-.05,.03][(c*3+bi)%4];return `hue-rotate(${(t.hue||0)+dh}deg) saturate(${t.sat||1}) brightness(${((t.bright||1)+db).toFixed(2)})`};
+function badge(h){
+  const done=!!mine(h.name);
+  const s=document.createElement('span');s.className='ubadge'+(done?' done':hasMedia(h)?'':' soon');s.textContent=done?'✓':hasMedia(h)?'▶':'…';return s;
+}
+function label(h){const done=!!mine(h.name);return `${h.no}號${done?' '+h.name:''}${hasMedia(h)?'':'，還在錄音中'}${done?'，你已經聽過':''}`}
+function tileUnit(h,src,tint){
+  const b=document.createElement('button');b.type='button';b.className='unit'+(hasMedia(h)?' lit':'');b.dataset.id=h.id;b.setAttribute('aria-label',label(h));
+  const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.draggable=false;
+  const pl=document.createElement('span');pl.className='uplate';pl.textContent=h.no;
+  b.append(img,pl,badge(h));b.style.setProperty('--tint',tint);
+  b.addEventListener('click',()=>openHouse(h,b));return b;
+}
+function tilesBuilding(def,list,zone,bi){
+  const max=def.maxFloors||5,cols=Math.ceil(list.length/max),units=document.createElement('div');units.className='units';
+  const fl=def.floors||{},up=[].concat(fl.upper||fl.ground||[]);
+  for(let c=0;c<cols;c++){
+    const col=document.createElement('div');col.className='col';const tint=tintOf(zone,c,bi);
+    list.filter((_,s)=>s%cols===c).forEach((h,f)=>{
+      const src=f===0?(fl.ground||up[0]):up[Math.floor(mulberry32(h.id*977+f*131+bi*7)()*up.length)];
+      h.img=src;h.tint=tint;col.appendChild(tileUnit(h,src,tint));
+    });
+    units.appendChild(col);
+  }
+  return units;
+}
+function imageBuilding(def,list){
+  const box=document.createElement('div');box.className='bimg';box.style.height=`calc(var(--uh) * ${def.height||4})`;
+  const img=document.createElement('img');img.src=def.image;img.alt='';img.draggable=false;box.appendChild(img);
+  list.forEach((h,i)=>{const s=def.slots[i];if(!s)return;
+    const b=document.createElement('button');b.type='button';b.className='slot';b.setAttribute('aria-label',label(h));
+    Object.assign(b.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});
+    const pl=document.createElement('span');pl.className='uplate';pl.textContent=h.no;b.append(pl,badge(h));
+    h.img=def.image;h.tint='none';b.addEventListener('click',()=>openHouse(h,b));box.appendChild(b)});
+  return box;
+}
+function buildStreet(){
+  lane.innerHTML='';let bi=0;
+  const zones=CITY.zones.slice();if(houses.some(h=>!h.zone))zones.push({id:null,label:'其他',building:(CITY.zones[0]||{}).building});
+  zones.forEach(z=>{
+    const all=houses.filter(h=>h.zone===z.id);if(!all.length)return;
+    const def=CITY.buildings[z.building]||Object.values(CITY.buildings)[0];if(!def)return;
+    const cap=def.kind==='image'?(def.slots||[]).length||1:(z.perBuilding||all.length);
+    /* tiles 平均分配到每一棟（11 戶 → 6＋5，不會剩一戶孤零零） */
+    const per=def.kind==='image'?cap:Math.ceil(all.length/Math.ceil(all.length/cap));
+    for(let k=0;k<all.length;k+=per){
+      const list=all.slice(k,k+per);
+      if(bi>0){const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');if(CITY.separator!=='none')a.innerHTML=POLE;lane.appendChild(a)}
+      const b=document.createElement('section');b.className='bldg';b.setAttribute('aria-label',`${z.label}，${list.length} 戶`);
+      b.appendChild(def.kind==='image'?imageBuilding(def,list):tilesBuilding(def,list,z,bi));
+      const sign=document.createElement('span');sign.className='zone-sign';sign.textContent=z.label;b.appendChild(sign);
+      lane.appendChild(b);bi++;
+    }
+  });
+  const n=houses.length,v=houses.filter(hasMedia).length,heard=houses.filter(h=>mine(h.name)).length;
+  $('streetSub').textContent=heard?`你聽過 ${heard} 戶，還有 ${v-heard} 戶等你按門鈴`:`${v} 戶的門後有聲音，挑一戶按門鈴`;
+}
+laneWrap.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&laneWrap.scrollWidth>laneWrap.clientWidth){laneWrap.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+
+/* ---------- 畫面切換 ---------- */
+function show(el){el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('gone')))}
+function hide(el){el.classList.add('gone');setTimeout(()=>{if(el.classList.contains('gone'))el.hidden=true},520)}
+$('startBtn').addEventListener('click',async()=>{
+  $('startBtn').setAttribute('aria-disabled','true');buildStreet();
+  setTimeout(()=>{hide($('intro'));show($('street'))},REDUCED?100:700);
+});
+
+
+/* ---------- 門口 ---------- */
+const scene=$('scene'),door=$('door'),media=$('media'),vid=$('vid'),bell=$('bell'),letterWrap=$('letterWrap'),ask=$('ask'),mailbox=$('mailbox');
+let cur=null,phase='off',timers=[],zoomOrigin=null;
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const state=t=>{$('state').textContent=t};
+function openHouse(h,el){
+  const r=el.getBoundingClientRect(),w=laneWrap.getBoundingClientRect();
+  zoomOrigin=`${r.left+r.width/2-w.left+laneWrap.scrollLeft}px ${r.top+r.height*.62-w.top+laneWrap.scrollTop}px`;
+  lane.style.transformOrigin=zoomOrigin;lane.classList.add('zoom');
+  setTimeout(()=>{setupScene(h);show(scene)},REDUCED?60:520);
+}
+function setBells(on){bell.setAttribute('aria-disabled',on?'false':'true');bell.classList.toggle('ready',on&&!REDUCED)}
+function setMailbox(has){mailbox.disabled=!has;mailbox.classList.toggle('has',has);$('mbHint').textContent=has?'信投進來了，點開看看':'開門後，信會投進來'}
+function setupScene(h){
+  stopMedia();clearTimers();closeLetter(true);cur=h;
+  mailbox.className='mailbox '+(h.no%2?'green':'steel');setMailbox(false);
+  door.dataset.open='false';ask.classList.add('off');$('yours').hidden=true;$('guess').value=(mine(h.name)&&mine(h.name).t)||'';
+  $('bigSign').textContent=`no.${pad2(h.no)}`;$('bigSign').classList.add('hidden-name');$('fplate').textContent=`${h.no}號`;$('plateNo').textContent=h.no;
+  media.style.visibility='hidden';
+  $('doorNote').hidden=hasMedia(h);$('doorway').classList.toggle('home',hasMedia(h));door.style.setProperty('--lvl','0');
+  setBells(hasMedia(h));
+  state(hasMedia(h)?'按下門鈴，隔著玻璃先聽聽看':'這一戶的聲音還在錄，先去別戶看看');
+  phase='ready';requestAnimationFrame(placeMediaAtDoor);
+}
+function placeMediaAtDoor(){const r=$('doorway').getBoundingClientRect();Object.assign(media.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
+async function ring(){
+  if(phase!=='ready'||!cur||!hasMedia(cur))return;
+  phase='listen';setBells(false);state('門裡有聲音……仔細聽');
+  placeMediaAtDoor();media.style.visibility='visible';
+  const ok=await playVideo();
+  if(!ok){phase='ready';state('影片播不出來：檢查 videos 資料夾裡有沒有這支影片');setBells(true);media.style.visibility='hidden';return}
+  later(showAsk,LISTEN_DELAY*1000);
+}
+function showAsk(){if(phase!=='listen')return;ask.classList.remove('off');state('寫下你聽到的，門就會打開');try{$('guess').focus({preventScroll:true})}catch(e){}}
+async function playVideo(){
+  vid.muted=false;vid.volume=1;vid.src=cur.url;vid.currentTime=0;vid.loop=true;vid.onended=onEnded;
+  try{await vid.play();return true}catch(e){return false}
+}
+ask.addEventListener('submit',e=>{
+  e.preventDefault();if(phase!=='listen')return;
+  const text=$('guess').value.trim().slice(0,30);
+  if(!text){state('先寫一點什麼，或按「我聽不出來」');$('guess').focus();return}
+  recordAnswer(cur.name,text);openDoor(text);
+});
+$('skipBtn').addEventListener('click',()=>{if(phase!=='listen')return;if(!mine(cur.name))recordAnswer(cur.name,'');openDoor(null)});
+function openDoor(text){
+  if(phase!=='listen')return;
+  phase='watch';ask.classList.add('off');door.dataset.open='true';
+  $('bigSign').textContent=cur.name;$('bigSign').classList.remove('hidden-name');
+  const y=$('yours');y.hidden=false;y.textContent='';
+  if(text){y.append('你寫的：');const b=document.createElement('b');b.textContent=`「${text}」`;y.append(b)}else y.textContent='你直接開了門';
+  later(()=>{y.hidden=true},4500);
+  vid.loop=false;
+  state(`門開了，原來是「${cur.name}」`);
+  later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('有一封信投進信箱了')}},1300);
+}
+function onEnded(){if(phase==='watch'){phase='done';state('播完了，可以讀信、再聽一次或按下一戶')}}
+
+/* ---------- 信：SOUND STORY ---------- */
+const STORY_EMPTY='這個聲音的故事還在寫。';
+function renderOthers(){
+  const list=$('othersList');list.innerHTML='';const items=answersFor(cur.name).slice(0,12);
+  items.forEach(a=>{const li=document.createElement('li');li.className='tag';li.textContent=a.t;list.appendChild(li)});
+  $('othersEmpty').hidden=items.length>0;
+}
+function openLetter(){
+  if(!cur||mailbox.disabled)return;const h=cur;
+  $('letterNo').textContent=noLabel(h);$('letterName').textContent=h.name;$('letterDate').textContent=h.date||'';
+  const st=$('letterStory');st.textContent=h.story||STORY_EMPTY;st.classList.toggle('empty',!h.story);
+  renderOthers();syncKeep();letterWrap.hidden=false;$('keepBtn').focus();
+}
+function closeLetter(silent){if(letterWrap.hidden)return;letterWrap.hidden=true;if(!silent&&cur)mailbox.focus()}
+mailbox.addEventListener('click',openLetter);
+$('letterClose').addEventListener('click',()=>{closeLetter();
+  const heard=Object.keys(heardNow).length;
+  if(env.length>=ENV_MAX)state('信封滿了，到「我的信封」做聲音明信片');
+  else if(heard>=3&&!env.length)state(`你已經聽了 ${heard} 戶，把最有記憶的放進信封吧`);
+});
+letterWrap.addEventListener('click',e=>{if(e.target===letterWrap)closeLetter()});
+function stopMedia(){try{vid.pause();vid.loop=false}catch(e){}}
+function backToStreet(){
+  clearTimers();stopMedia();closeLetter(true);phase='off';media.style.visibility='hidden';
+  hide(scene);buildStreet();
+  lane.style.transformOrigin=zoomOrigin||'50% 50%';lane.classList.add('zoom');void lane.offsetWidth;
+  requestAnimationFrame(()=>lane.classList.remove('zoom'));
+}
+function goNext(){if(!cur)return;const i=houses.indexOf(cur);let j=i;for(let k=1;k<=houses.length;k++){j=(i+k)%houses.length;if(hasMedia(houses[j]))break}setupScene(houses[j])}
+function replay(){if(!cur)return;setupScene(cur);if(hasMedia(cur))later(ring,350)}
+bell.addEventListener('click',ring);
+$('backBtn').addEventListener('click',backToStreet);
+$('nextBtn').addEventListener('click',goNext);$('replayBtn').addEventListener('click',replay);
+addEventListener('resize',()=>{if(!scene.hidden)placeMediaAtDoor()});
+
+/* ---------- 一樓公佈欄 ---------- */
+function renderBoard(){
+  const body=$('boardBody');body.innerHTML='';let total=0;
+  houses.forEach(h=>{
+    const items=answersFor(h.name);if(!items.length)return;total+=items.length;
+    const n=document.createElement('article');n.className='notice';
+    const t=document.createElement('h5');t.textContent=h.name;const s=document.createElement('span');s.textContent=`no.${pad2(h.no)}・${items.length}`;t.appendChild(s);
+    const ul=document.createElement('ul');items.slice(0,12).forEach(a=>{const li=document.createElement('li');li.textContent=a.t;if(a.me)li.className='me';ul.appendChild(li)});
+    n.append(t,ul);body.appendChild(n);
+  });
+  if(!total){const e=document.createElement('p');e.className='board-empty';e.textContent='公佈欄還是空的。去按一戶門鈴，寫下你聽到的，就會貼在這裡。';body.appendChild(e)}
+  $('boardStat').textContent=`共 ${total} 則`;
+}
+function openBoard(){renderBoard();$('boardWrap').hidden=false;$('boardClose').focus()}
+$('boardBtn').addEventListener('click',openBoard);
+$('boardClose').addEventListener('click',()=>{$('boardWrap').hidden=true});
+$('boardWrap').addEventListener('click',e=>{if(e.target===$('boardWrap'))$('boardWrap').hidden=true});
+
+/* ---------- 聽的時候，門後的燈慢慢亮 ---------- */
+function loop(t){
+  if(phase==='listen'&&!REDUCED)door.style.setProperty('--lvl',(.35+.25*Math.sin(t/700)).toFixed(3));
+  else if(door.style.getPropertyValue('--lvl')!=='0')door.style.setProperty('--lvl','0');
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- 我的信封 ---------- */
+const ENV_KEY='lingling50-envelope',ENV_MAX=3,LINE_MAX=60;
+let env=[];try{env=JSON.parse(localStorage.getItem(ENV_KEY)||'[]')}catch(e){env=[]}
+if(!Array.isArray(env))env=[];
+env=[];/* 一台電腦給很多人用：每次打開網頁都從空信封開始 */
+function saveEnv(){try{localStorage.setItem(ENV_KEY,JSON.stringify(env))}catch(e){try{localStorage.setItem(ENV_KEY,JSON.stringify(env.map(x=>({name:x.name,line:x.line}))))}catch(_){}}}
+const inEnv=name=>env.some(x=>x.name===name);
+function updateEnvCount(){$('envCount').textContent=`${env.length}/${ENV_MAX}`;$('envBtn').classList.toggle('has-env',env.length>0)}
+function grabFrame(){
+  try{if(!vid.videoWidth)return null;const sw=vid.videoWidth,sh=vid.videoHeight,W=540,H=960;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const s=Math.max(W/sw,H/sh);x.drawImage(vid,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);return c.toDataURL('image/jpeg',.74);
+  }catch(e){return null}
+}
+const keepBtn=$('keepBtn'),keepNote=$('keepNote');
+function syncKeep(){if(!cur)return;const k=inEnv(cur.name);keepBtn.firstChild.textContent=k?'在信封裡了':'放進信封';keepBtn.classList.toggle('on',k);keepBtn.setAttribute('aria-pressed',k?'true':'false');keepNote.textContent=k?'再按一次可以拿出來。':''}
+keepBtn.addEventListener('click',()=>{
+  if(!cur)return;const h=cur;
+  if(inEnv(h.name)){env=env.filter(x=>x.name!==h.name);saveEnv();syncKeep();updateEnvCount();keepNote.textContent='已經從信封拿出來了。';return}
+  if(env.length>=ENV_MAX){keepNote.textContent=`信封最多放 ${ENV_MAX} 個聲音，先打開「我的信封」拿出一個。`;return}
+  env.push({name:h.name,line:'',frame:grabFrame()});
+  saveEnv();syncKeep();updateEnvCount();
+  keepNote.textContent=env.length>=ENV_MAX?'信封滿了，可以去做你的聲音明信片了。':`放進信封了（${env.length}/${ENV_MAX}）。`;
+});
+function renderEnv(){
+  const body=$('envBody');body.innerHTML='';
+  if(!env.length){const p=document.createElement('p');p.className='env-empty';p.textContent='信封還是空的。按門鈴、開門、讀完信以後，按「放進信封」。';body.appendChild(p)}
+  env.forEach(item=>{
+    const h=houseBy(item.name),art=document.createElement('article');art.className='pick';
+    const img=document.createElement('img');img.alt='';if(item.frame)img.src=item.frame;else if(h&&h.img)img.src=h.img;
+    const pk=document.createElement('div');pk.className='pk';
+    const t=document.createElement('h4');t.textContent=item.name;const s=document.createElement('span');s.textContent=h?`no.${pad2(h.no)}`:'';t.appendChild(s);
+    const st=document.createElement('p');st.className='story';st.textContent=(h&&h.story)||STORY_EMPTY;
+    const id='pk-'+(h?h.id:Math.random().toString(36).slice(2));
+    const lb=document.createElement('label');lb.htmlFor=id;lb.textContent='屬於我的記憶';
+    const ta=document.createElement('textarea');ta.id=id;ta.maxLength=LINE_MAX;ta.rows=3;ta.value=item.line||'';ta.placeholder='這個聲音讓我想起……';
+    const row=document.createElement('div');row.className='row';
+    const cnt=document.createElement('small');const upd=()=>{cnt.textContent=`${ta.value.length}/${LINE_MAX}`};upd();
+    ta.addEventListener('input',()=>{item.line=ta.value.slice(0,LINE_MAX);saveEnv();upd()});
+    const rm=document.createElement('button');rm.type='button';rm.className='linkbtn';rm.textContent='拿出來';
+    rm.addEventListener('click',()=>{env=env.filter(x=>x!==item);saveEnv();updateEnvCount();renderEnv()});
+    row.append(cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
+  });
+  $('makeCard').disabled=!env.length;
+  $('envFoot').textContent=env.length?`${env.length} 個聲音 ・ 最多 ${ENV_MAX} 個`:'';
+}
+function openEnv(){renderEnv();$('envWrap').hidden=false;$('envClose').focus()}
+$('envBtn').addEventListener('click',openEnv);
+$('envClose').addEventListener('click',()=>{$('envWrap').hidden=true});
+$('envWrap').addEventListener('click',e=>{if(e.target===$('envWrap'))$('envWrap').hidden=true});
+$('makeCard').addEventListener('click',()=>{if(!env.length)return;$('envWrap').hidden=true;showCard(env.map(x=>({name:x.name,line:x.line||'',frame:x.frame||null})),false)});
+
+/* ---------- 連結 + QR（挑的聲音和寫的話都放在連結裡，不經過伺服器） ---------- */
+function b64u(s){const b=new TextEncoder().encode(s);let bin='';b.forEach(v=>{bin+=String.fromCharCode(v)});return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function cardLink(items){
+  const data=b64u(JSON.stringify(items.map(i=>[i.name,(i.line||'').slice(0,LINE_MAX)])));
+  const base=ONLINE?location.origin+location.pathname:(IN_PREVIEW?ARTIFACT_URL:location.href.split('#')[0].split('?')[0]);
+  return base+'#card='+data;
+}
+function qrCanvas(text,px){
+  const q=new QRLib.QRCode(-1,QRLib.ECL.L);q.addData(text);q.make();
+  const n=q.getModuleCount(),m=3,cell=Math.max(2,Math.floor(px/(n+m*2))),c=document.createElement('canvas');
+  c.width=c.height=cell*(n+m*2);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#2F4A78';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);
+  return c;
+}
+
+/* ---------- 聲音明信片（1200×1800，正面影像／背面故事） ---------- */
+const C_BLUE='#43649A',C_ORANGE='#BA5A3F',C_GREY='#EFEFEF';
+const SANS='"Noto Sans TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',HAND='"ChenYuluoyan","Noto Sans TC",cursive';
+const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+const today=()=>{const d=new Date();return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}`};
+async function fontsReady(){try{await Promise.all([document.fonts.load(`40px ${HAND}`,'SOUND 台灣'),document.fonts.load(`900 40px ${SANS}`,'聲音'),document.fonts.load(`500 40px ${SANS}`,'聲音')]);await document.fonts.ready}catch(e){}}
+/* 一個字一個字畫，才能做出設計稿的字距 */
+function spaced(x,text,X,Y,gap,align){
+  const chars=[...String(text)],w=chars.reduce((a,c)=>a+x.measureText(c).width,0)+gap*(chars.length-1);
+  let cx=align==='right'?X-w:align==='center'?X-w/2:X;const ta=x.textAlign;x.textAlign='left';
+  chars.forEach(c=>{x.fillText(c,cx,Y);cx+=x.measureText(c).width+gap});x.textAlign=ta;return w;
+}
+function wrapSpaced(x,text,maxW,gap,maxLines){
+  const out=[];let line='',w=0;
+  for(const ch of String(text)){const cw=x.measureText(ch).width+gap;if(w+cw-gap>maxW&&line&&!/[，。、；：！？」』）,.!?;:]/.test(ch)){out.push(line);line='';w=0;if(out.length===maxLines)break}line+=ch;w+=cw}
+  if(out.length<maxLines&&line)out.push(line);
+  if(out.length===maxLines&&out.join('').length<[...String(text)].length)out[maxLines-1]=out[maxLines-1].slice(0,-1)+'…';
+  return out;
+}
+function cover(x,img,dx,dy,dw,dh){const s=Math.max(dw/img.width,dh/img.height),sw=dw/s,sh=dh/s;x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,dx,dy,dw,dh)}
+function waveLine(x,x0,x1,y,amp,len,color,lw){x.save();x.strokeStyle=color;x.lineWidth=lw;x.beginPath();for(let px=x0;px<=x1;px+=2){const yy=y+Math.sin(px/len*Math.PI*2)*amp+Math.sin(px/(len*5.3))*amp*.6;px===x0?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();x.restore()}
+function emblem(x,cx,cy,w){const h=w*40/52,s=w/52;x.save();x.translate(cx-w/2,cy-h/2);x.scale(s,s);x.fillStyle=C_BLUE;x.beginPath();x.ellipse(26,20,25,19,0,0,Math.PI*2);x.fill();
+  x.strokeStyle='#fff';x.lineWidth=2.4;x.lineJoin='round';[new Path2D('M9 9 Q31 12 43 31 Q21 28 9 9Z'),new Path2D('M43 9 Q21 12 9 31 Q31 28 43 9Z')].forEach(p=>x.stroke(p));x.restore()}
+function drawDivider(x,x0,x1,y){
+  x.save();x.fillStyle=C_ORANGE;x.font=`22px ${HAND}`;x.textBaseline='middle';
+  const t1='RING-RING 50',t2='台灣日常聲音收藏',g1=10,g2=12,ew=60,pad=26;
+  const tw=(t,g)=>[...t].reduce((a,c)=>a+x.measureText(c).width,0)+g*([...t].length-1);
+  const mid=tw(t1,g1)+pad+ew+pad+tw(t2,g2),side=(x1-x0-mid-pad*2)/2;
+  let cx=x0;waveLine(x,cx,cx+side*1.15,y,3,14,C_ORANGE,1.6);cx+=side*1.15+pad;
+  spaced(x,t1,cx,y,g1);cx+=tw(t1,g1)+pad;emblem(x,cx+ew/2,y,ew);cx+=ew+pad;spaced(x,t2,cx,y,g2);cx+=tw(t2,g2)+pad;
+  x.strokeStyle=C_ORANGE;x.lineWidth=1.6;x.beginPath();x.moveTo(cx,y);x.lineTo(x1,y);x.stroke();x.restore();
+}
+function frameFromVideo(url){
+  return new Promise(res=>{if(!url)return res(null);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';
+    const done=r=>{clearTimeout(t);res(r);v.removeAttribute('src');v.load()};const t=setTimeout(()=>done(null),6000);
+    v.onloadedmetadata=()=>{try{v.currentTime=Math.min(1.5,(v.duration||2)/3)}catch(e){done(null)}};
+    v.onseeked=()=>{try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toDataURL();done(c)}catch(e){done(null)}};
+    v.onerror=()=>done(null);v.src=url});
+}
+async function drawFront(it){
+  await fontsReady();
+  const W=1200,H=1800,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=C_GREY;x.fillRect(0,0,W,H);
+  x.fillStyle=C_BLUE;x.font=`40px ${HAND}`;x.textBaseline='alphabetic';spaced(x,'SOUND POSTCARD',204,96,24);
+  const fx=0,fy=149,fw=944,fh=1398,h=houseBy(it.name);
+  let img=await loadImg(it.frame);if(!img&&h)img=await frameFromVideo(h.url);
+  if(img){try{cover(x,img,fx,fy,fw,fh)}catch(e){img=null}}
+  if(!img){x.fillStyle=C_BLUE;x.fillRect(fx,fy,fw,fh);x.fillStyle='#fff';x.font=`900 84px ${SANS}`;x.textAlign='center';spaced(x,it.name,fx+fw/2,fy+fh/2,10,'center');x.textAlign='left'}
+  drawDivider(x,62,905,1660);
+  const logo=await loadImg('art/logo.png');if(logo){const lw=150,lh=logo.height*lw/logo.width;x.drawImage(logo,995,1650-lh/2,lw,lh)}
+  return c;
+}
+async function drawBack(it){
+  await fontsReady();
+  const W=1200,H=1800,L=186,R=1022,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const h=houseBy(it.name)||{};
+  x.fillStyle=C_GREY;x.fillRect(0,0,W,H);
+  x.fillStyle=C_BLUE;x.font=`44px ${HAND}`;spaced(x,'SOUND POSTCARD',L,232,32);
+  x.fillStyle=C_ORANGE;x.font=`900 46px ${SANS}`;const title=wrapSpaced(x,it.name,560,7,1)[0]||'';spaced(x,title,L,450,7);
+  x.fillStyle=C_BLUE;x.font=`36px ${HAND}`;spaced(x,h.date||today(),R,446,12,'right');
+  x.fillStyle=C_ORANGE;x.font=`500 34px ${SANS}`;const story=h.story||STORY_EMPTY;
+  wrapSpaced(x,story,R-L,5,5).forEach((l,i)=>spaced(x,l,L,560+i*86,5));
+  drawDivider(x,L,R,1068);
+  x.fillStyle=C_ORANGE;x.font=`900 40px ${SANS}`;spaced(x,'屬於我的記憶',L,1232,7);
+  const lines=6,top=1318,step=64;
+  for(let i=0;i<lines;i++)waveLine(x,L,R,top+i*step,1.6,90,C_ORANGE,2);
+  x.fillStyle=C_BLUE;x.font=`44px ${HAND}`;
+  wrapSpaced(x,it.line||'',R-L-10,4,lines).forEach((l,i)=>spaced(x,l,L+6,top+i*step-12,4));
+  const stamp=await loadImg('art/stamp.png');if(stamp){x.save();x.globalAlpha=.8;x.translate(965,1630);x.rotate(-.06);x.drawImage(stamp,-140,-112,280,224);x.restore()}
+  return c;
+}
+const jpg=c=>{try{return c.toDataURL('image/jpeg',.9)}catch(e){return null}};
+async function showCard(items,fromLink){
+  $('cardWrap').hidden=false;$('cardClose').focus();
+  $('cardTitle').textContent=fromLink?'有人寄給你聲音明信片':'你的聲音明信片';
+  $('cardStatus').textContent='明信片製作中……';$('qrBox').innerHTML='';
+  const grid=$('cardGrid');grid.innerHTML='';
+  $('cardAgain').hidden=fromLink;$('cardDone').hidden=fromLink;$('cardEnter').hidden=!fromLink;
+  const url=cardLink(items);let qr=null;try{qr=qrCanvas(url,300)}catch(e){}
+  for(const it of items){
+    const fc=await drawFront(it),bc=await drawBack(it),fd=jpg(fc),bd=jpg(bc);
+    const box=document.createElement('div');box.className='pc-item';
+    const fl=document.createElement('button');fl.type='button';fl.className='flip';fl.setAttribute('aria-pressed','false');fl.setAttribute('aria-label',`${it.name} 的聲音明信片，按一下翻面`);
+    fl.innerHTML='<span class="flip-in"><span class="face front"><img alt=""></span><span class="face back"><img alt=""></span></span>';
+    /* 直接雙擊 index.html 打開時，瀏覽器不准把畫布轉成圖檔，就直接顯示畫布 */
+    if(fd)fl.querySelector('.front img').src=fd;else fl.querySelector('.front img').replaceWith(fc);
+    if(bd)fl.querySelector('.back img').src=bd;else fl.querySelector('.back img').replaceWith(bc);
+    const fi=fl.querySelector('.front img'),bi=fl.querySelector('.back img');if(fi)fi.alt=`${it.name} 明信片正面`;if(bi)bi.alt=`${it.name} 明信片背面：故事與屬於我的記憶`;
+    fl.addEventListener('click',()=>{const on=!fl.classList.contains('on');fl.classList.toggle('on',on);fl.setAttribute('aria-pressed',on?'true':'false')});
+    const acts=document.createElement('div');acts.className='pc-acts';
+    const tip=document.createElement('small');tip.textContent='點明信片翻面';acts.appendChild(tip);
+    if(!IN_PREVIEW)[['正面',fd,'front'],['背面',bd,'back']].forEach(([t,d,k])=>{if(!d)return;const a=document.createElement('a');a.className='linkbtn';a.textContent='下載'+t;a.href=d;a.download=`聆鈴五0_${it.name}_${k}.jpg`;acts.appendChild(a)});
+    box.append(fl,acts);grid.appendChild(box);
+  }
+  if(qr)$('qrBox').appendChild(qr);
+  $('cardLink').href=url;
+  $('cardStatus').textContent=fromLink?'這些明信片裡的聲音，都在下面':`掃 QR code，用手機帶走這 ${items.length} 張明信片`;
+  $('cardHint').textContent=IN_PREVIEW?'在明信片上按右鍵或長按就能存成圖片，翻面後可以存背面。':'';
+  const list=$('cardList');list.innerHTML='';list.hidden=!fromLink;
+  if(fromLink)items.forEach(it=>{
+    const h=houseBy(it.name),a=document.createElement('article'),t=document.createElement('h4');t.textContent=it.name;a.appendChild(t);
+    if(h&&h.url){const v=document.createElement('video');v.src=h.url;v.controls=true;v.playsInline=true;v.preload='metadata';a.appendChild(v)}
+    else{const p=document.createElement('p');p.textContent='這個聲音的影片還沒上線，走進造音城市聽聽看別的聲音。';a.appendChild(p)}
+    list.appendChild(a);
+  });
+}
+function closeCard(){$('cardWrap').hidden=true;$('cardList').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
+$('cardClose').addEventListener('click',closeCard);
+$('cardEnter').addEventListener('click',closeCard);
+$('cardAgain').addEventListener('click',()=>{closeCard();openEnv()});
+$('cardWrap').addEventListener('click',e=>{if(e.target===$('cardWrap'))closeCard()});
+function checkHash(){
+  const m=/#card=([\w-]+)/.exec(location.hash);if(!m)return;
+  try{const arr=JSON.parse(unb64u(m[1]));if(!Array.isArray(arr))return;
+    const items=arr.filter(a=>Array.isArray(a)&&a[0]).slice(0,ENV_MAX).map(a=>({name:String(a[0]).slice(0,40),line:String(a[1]||'').slice(0,LINE_MAX)}));
+    if(items.length)showCard(items,true);
+  }catch(e){}
+}
+
+/* ---------- 鍵盤 ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('cardWrap').hidden){closeCard();return}
+    if(!$('envWrap').hidden){$('envWrap').hidden=true;return}
+    if(!$('boardWrap').hidden){$('boardWrap').hidden=true;return}
+    if(!letterWrap.hidden){closeLetter();return}
+    if(!scene.hidden){backToStreet();return}
+    return;
+  }
+  if(scene.hidden)return;
+  const tag=(e.target.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag)||!letterWrap.hidden)return;
+  if((e.code==='Space'||e.key==='Enter')&&tag!=='button'&&phase==='ready'){e.preventDefault();ring()}
+});
+
+/* ---------- 展覽用：換下一位觀眾 ---------- */
+const IDLE=Math.max(30,parseFloat(PARAMS.get('idle')||'180'))*1000;
+function resetVisitor(){
+  clearTimers();stopMedia();phase='off';media.style.visibility='hidden';
+  ['letterWrap','boardWrap','envWrap','cardWrap'].forEach(id=>{$(id).hidden=true});
+  env=[];saveEnv();updateEnvCount();Object.keys(heardNow).forEach(k=>delete heardNow[k]);SID=Date.now().toString(36);
+  if(!scene.hidden){scene.classList.add('gone');scene.hidden=true}
+  if(!$('street').hidden){$('street').classList.add('gone');$('street').hidden=true}
+  lane.classList.remove('zoom');laneWrap.scrollLeft=0;$('startBtn').removeAttribute('aria-disabled');show($('intro'));
+}
+$('cardDone').addEventListener('click',resetVisitor);
+let idleT=null;
+function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if($('intro').hidden&&!/#card=/.test(location.hash))resetVisitor()},IDLE)}
+['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
+
+updateEnvCount();buildStreet();checkHash();
+/* 測試用：window.__ll50 讓開發時可以直接叫出明信片 */
+window.__ll50={houses,showCard,drawFront,drawBack};
+})();
