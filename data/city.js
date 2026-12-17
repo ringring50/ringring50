@@ -2,23 +2,29 @@
    聆鈴五0｜造音城市的「樣子」設定
    ---------------------------------------------------------
    這個檔案只管「城市長什麼樣子」，不管聲音內容（聲音在 data/sounds.js）。
-   之後房子畫好、換新風格，只要改這裡和 art/ 資料夾，不用動程式。
-   詳細換圖步驟見 README.md「換新的房子素材」。
+   換房子、調順序、加新的房子，都只改這裡和 art/buildings/ 資料夾。
    ========================================================= */
 window.CITY = {
   name: '造音城市',
 
   /* 城市背景：一張可以左右重複的長圖 + 底色 */
   background: {
-    image: 'art/street.jpg',   // 換成新的背景圖就改這裡
-    color: '#43649A',          // 圖還沒載入時的底色
+    image: '',                 // 不要背景圖就留空 ''；要的話填 'art/street.jpg'
+    color: '',                 // 底色；留空 = 用藍天（藍天的顏色在 css/style.css 搜尋 .sky）
     height: 2.8                // 背景圖高度 = 一層樓高的幾倍
   },
 
-  /* 每一棟之間的巷子要放什麼：'pole' = 電線桿，'none' = 空白 */
-  separator: 'pole',
+  /* 區和區之間的巷子要放什麼：'pole' = 電線桿，'none' = 空白 */
 
-  /* 類別 → 區域。聲音的 category 會用這張表找到它住哪一區 */
+  /* 每一棟房子在畫面上的寬度（一層樓高的幾倍）。所有房子一樣寬；改大房子就變大 */
+  buildingWidth: 1.7,
+
+  /* 下面要不要顯示「自然／交通…」分類牌：true / false */
+  zoneSigns: false,
+
+  separator: 'none',
+
+  /* 類別 → 區域 */
   categoryZone: {
     '自然': 'nature',
     '交通': 'traffic',
@@ -27,52 +33,71 @@ window.CITY = {
   },
 
   /* 區域：由左到右的順序就是城市裡的順序
-     building   用哪一種建築（下面 buildings 裡的名字）
-     perBuilding 一棟最多住幾個聲音，超過就再蓋一棟
-     tint       舊素材用的色調（hue 色相 / sat 飽和 / bright 亮度）；新素材已經畫好顏色就刪掉 */
+     buildings：這一區用哪些房子、由左到右的順序（名字對應下面 buildings 裡的）
+                聲音會從第一棟的一樓開始往上住，住滿再換下一棟；房子不夠會從頭再用一次 */
   zones: [
-    { id:'nature',  label:'自然',     building:'apartment', perBuilding:10, tint:{ hue:78,  sat:1.1,  bright:1.12 } },
-    { id:'traffic', label:'交通',     building:'apartment', perBuilding:10, tint:{ hue:190, sat:1.05, bright:1.15 } },
-    { id:'folk',    label:'宗教民俗', building:'apartment', perBuilding:10, tint:{ hue:0,   sat:1.35, bright:1.08 } },
-    { id:'people',  label:'人文',     building:'apartment', perBuilding:10, tint:{ hue:16,  sat:1.45, bright:1.12 } }
+    { id:'nature',  label:'自然',     buildings:['b1391-0','b1415-0','b1391-1','b1416-0'] },
+    { id:'traffic', label:'交通',     buildings:['b1414-1','b1414-0','b1416-1'] },
+    { id:'folk',    label:'宗教民俗', buildings:['b1415-1','b1420-0','b1420-1','b1425-0','b1419-1'] },
+    { id:'people',  label:'人文',     buildings:['b1422-0','b1422-1','b1422-2','b1423-0','b1423-1','b1423-2','b1425-1'] }
   ],
+  /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
+     一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
 
-  /* 建築種類 ------------------------------------------------
-     kind:'tiles'  舊做法：一格一格的樓層圖疊起來（現在用的）
-       floors.ground  一樓（每一欄最下面）
-       floors.upper   二樓以上，會隨機挑一張
-       maxFloors      一欄最多幾層
-       ratio          一格的寬 ÷ 高
-
-     kind:'image'  新做法：一整棟畫成一張去背 PNG，上面標出「門／窗」的位置
-       image   圖檔路徑
-       height  這棟在畫面上多高（一層樓高的幾倍）
-       slots   每個聲音放在哪裡：x、y、w、h 都是 0～1 的比例（左上角為 0,0）
-               例如 {x:.1, y:.6, w:.2, h:.25} = 從左邊 10%、上面 60% 開始，寬 20%、高 25%
-               聲音比 slots 多的時候，會自動再蓋一棟一樣的
-  ---------------------------------------------------------- */
+  /* 房子 ------------------------------------------------
+     每一棟是一張去背圖（art/buildings/）。
+     height：在畫面上多高（一層樓高的幾倍），越大房子越大
+     slots ：每一戶（一個聲音）在圖上的位置，x、y、w、h 都是 0～1 的比例（左上角是 0,0）
+             第一個是一樓，往下是二樓、三樓……
+  ---------------------------------------------------- */
   buildings: {
+    'b1391-0': { kind:'image', image:'art/buildings/b1391-0.webp', height:3.37,
+      slots:[{x: 0.06, y: 0.51, w: 0.88, h: 0.48}, {x: 0.06, y: 0.01, w: 0.88, h: 0.48}] },
+    'b1391-1': { kind:'image', image:'art/buildings/b1391-1.webp', height:2.33,
+      slots:[{x: 0.06, y: 0.08, w: 0.88, h: 0.88}] },
+    'b1414-0': { kind:'image', image:'art/buildings/b1414-0.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1414-1': { kind:'image', image:'art/buildings/b1414-1.webp', height:2.27,
+      slots:[{x: 0.06, y: 0.51, w: 0.88, h: 0.48}, {x: 0.06, y: 0.01, w: 0.88, h: 0.48}] },
+    'b1415-0': { kind:'image', image:'art/buildings/b1415-0.webp', height:2.56,
+      slots:[{x: 0.06, y: 0.08, w: 0.88, h: 0.88}] },
+    'b1415-1': { kind:'image', image:'art/buildings/b1415-1.webp', height:2.09,
+      slots:[{x: 0.06, y: 0.08, w: 0.88, h: 0.88}] },
+    'b1416-0': { kind:'image', image:'art/buildings/b1416-0.webp', height:2.56,
+      slots:[{x: 0.06, y: 0.51, w: 0.88, h: 0.48}, {x: 0.06, y: 0.01, w: 0.88, h: 0.48}] },
+    'b1416-1': { kind:'image', image:'art/buildings/b1416-1.webp', height:3.4,
+      slots:[{x: 0.06, y: 0.677, w: 0.88, h: 0.313}, {x: 0.06, y: 0.343, w: 0.88, h: 0.313}, {x: 0.06, y: 0.01, w: 0.88, h: 0.313}] },
+    'b1419-0': { kind:'image', image:'art/buildings/b1419-0.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1419-1': { kind:'image', image:'art/buildings/b1419-1.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1420-0': { kind:'image', image:'art/buildings/b1420-0.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1420-1': { kind:'image', image:'art/buildings/b1420-1.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1422-0': { kind:'image', image:'art/buildings/b1422-0.webp', height:3.3,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.503, w: 0.88, h: 0.227}, {x: 0.06, y: 0.257, w: 0.88, h: 0.227}, {x: 0.06, y: 0.01, w: 0.88, h: 0.227}] },
+    'b1422-1': { kind:'image', image:'art/buildings/b1422-1.webp', height:3.3,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.503, w: 0.88, h: 0.227}, {x: 0.06, y: 0.257, w: 0.88, h: 0.227}, {x: 0.06, y: 0.01, w: 0.88, h: 0.227}] },
+    'b1422-2': { kind:'image', image:'art/buildings/b1422-2.webp', height:2.7,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1423-0': { kind:'image', image:'art/buildings/b1423-0.webp', height:3.3,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.503, w: 0.88, h: 0.227}, {x: 0.06, y: 0.257, w: 0.88, h: 0.227}, {x: 0.06, y: 0.01, w: 0.88, h: 0.227}] },
+    'b1423-1': { kind:'image', image:'art/buildings/b1423-1.webp', height:3.3,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.503, w: 0.88, h: 0.227}, {x: 0.06, y: 0.257, w: 0.88, h: 0.227}, {x: 0.06, y: 0.01, w: 0.88, h: 0.227}] },
+    'b1423-2': { kind:'image', image:'art/buildings/b1423-2.webp', height:2.7,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1425-0': { kind:'image', image:'art/buildings/b1425-0.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.38, w: 0.88, h: 0.35}, {x: 0.06, y: 0.01, w: 0.88, h: 0.35}] },
+    'b1425-1': { kind:'image', image:'art/buildings/b1425-1.webp', height:3.35,
+      slots:[{x: 0.06, y: 0.75, w: 0.88, h: 0.24}, {x: 0.06, y: 0.503, w: 0.88, h: 0.227}, {x: 0.06, y: 0.257, w: 0.88, h: 0.227}, {x: 0.06, y: 0.01, w: 0.88, h: 0.227}] },
+
+    /* 舊的一格一格樓層圖（目前沒有在用，留著備用） */
     apartment: {
       kind: 'tiles',
       floors: { ground: 'art/base.jpg', upper: ['art/top.jpg', 'art/mid.jpg'] },
       maxFloors: 5,
       ratio: 1.439
     }
-
-    // ↓ 新素材範例：畫好後，刪掉下面兩行標著「刪掉這行」的，再把 zones 裡的 building 改成 'temple'
-    /* 刪掉這行
-    , temple: {
-      kind: 'image',
-      image: 'art/buildings/temple.png',
-      height: 4,
-      slots: [
-        { x:.12, y:.62, w:.22, h:.30 },
-        { x:.40, y:.62, w:.22, h:.30 },
-        { x:.68, y:.62, w:.22, h:.30 },
-        { x:.25, y:.25, w:.20, h:.22 },
-        { x:.55, y:.25, w:.20, h:.22 }
-      ]
-    }
-    刪掉這行 */
   }
 };

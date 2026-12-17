@@ -85,13 +85,15 @@ function tilesBuilding(def,list,zone,bi){
   return units;
 }
 function imageBuilding(def,list){
-  const box=document.createElement('div');box.className='bimg';box.style.height=`calc(var(--uh) * ${def.height||4})`;
+  const box=document.createElement('div');box.className='bimg';
+  /* 所有房子一樣寬（data/city.js 的 buildingWidth）；沒設定就用每棟的 height */
+  if(CITY.buildingWidth){box.classList.add('fixw');box.style.width=`calc(var(--uh) * ${CITY.buildingWidth})`}else box.style.height=`calc(var(--uh) * ${def.height||4})`;
   const img=document.createElement('img');img.src=def.image;img.alt='';img.draggable=false;box.appendChild(img);
   list.forEach((h,i)=>{const s=def.slots[i];if(!s)return;
     const b=document.createElement('button');b.type='button';b.className='slot';b.setAttribute('aria-label',label(h));
     Object.assign(b.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});
-    const pl=document.createElement('span');pl.className='uplate';pl.textContent=h.no;b.append(pl,badge(h));
-    h.img=def.image;h.tint='none';b.addEventListener('click',()=>openHouse(h,b));box.appendChild(b)});
+    b.append(badge(h));
+    h.img=def.image;h.slotIdx=i;h.tint='none';b.addEventListener('click',()=>openHouse(h,b));box.appendChild(b)});
   return box;
 }
 function buildStreet(){
@@ -99,6 +101,20 @@ function buildStreet(){
   const zones=CITY.zones.slice();if(houses.some(h=>!h.zone))zones.push({id:null,label:'其他',building:(CITY.zones[0]||{}).building});
   zones.forEach(z=>{
     const all=houses.filter(h=>h.zone===z.id);if(!all.length)return;
+    /* 新做法：一區用好幾棟不同的房子（data/city.js 的 buildings 清單），聲音從第一棟一樓開始往上住 */
+    if(Array.isArray(z.buildings)&&z.buildings.length){
+      if(bi>0){const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');if(CITY.separator!=='none')a.innerHTML=POLE;lane.appendChild(a)}
+      const g=document.createElement('section');g.className='zone';g.setAttribute('aria-label',`${z.label}，${all.length} 戶`);
+      let k=0,i=0,guard=0;
+      while(k<all.length&&guard++<500){
+        const def=CITY.buildings[z.buildings[i%z.buildings.length]];i++;
+        if(!def||def.kind!=='image'||!(def.slots||[]).length)continue;
+        const list=all.slice(k,k+def.slots.length);k+=def.slots.length;
+        g.appendChild(imageBuilding(def,list));
+      }
+      if(CITY.zoneSigns!==false){const sign=document.createElement('span');sign.className='zone-sign';sign.textContent=z.label;g.appendChild(sign)}
+      lane.appendChild(g);bi++;return;
+    }
     const def=CITY.buildings[z.building]||Object.values(CITY.buildings)[0];if(!def)return;
     const cap=def.kind==='image'?(def.slots||[]).length||1:(z.perBuilding||all.length);
     /* tiles 平均分配到每一棟（11 戶 → 6＋5，不會剩一戶孤零零） */
@@ -115,17 +131,39 @@ function buildStreet(){
   const n=houses.length,v=houses.filter(hasMedia).length,heard=houses.filter(h=>mine(h.name)).length;
   $('streetSub').textContent=heard?`你聽過 ${heard} 戶，還有 ${v-heard} 戶等你按門鈴`:`${v} 戶的門後有聲音，挑一戶按門鈴`;
 }
+/* ---------- SKY：藍天上飄的雲（雲的圖在 art/clouds/；COUNT 幾朵、SPEED 飄過一次幾秒，越大越慢） ---------- */
+(function sky(){
+  const el=$('sky');if(!el)return;
+  /* 目前先不放雲（COUNT=0）。自己畫好雲後：圖放進 art/clouds/、改下面 CLOUDS 的檔名，再把 COUNT 改回 8～10 */
+  const COUNT=0,SPEED=[90,200];
+  /* 雲的圖：c1～c5 積雲、c6～c7 層雲（扁長）、c8～c9 卷雲（一縷一縷） */
+  const CLOUDS=[
+    {src:'art/clouds/c1.webp',w:[260,420]},{src:'art/clouds/c2.webp',w:[200,320]},{src:'art/clouds/c3.webp',w:[320,520]},
+    {src:'art/clouds/c4.webp',w:[140,220]},{src:'art/clouds/c5.webp',w:[260,420]},
+    {src:'art/clouds/c6.webp',w:[380,620],thin:1},{src:'art/clouds/c7.webp',w:[300,480],thin:1},
+    {src:'art/clouds/c8.webp',w:[420,700],high:1},{src:'art/clouds/c9.webp',w:[320,520],high:1}
+  ];
+  const r=mulberry32(20261217);
+  for(let i=0;i<COUNT;i++){
+    const c=CLOUDS[i%CLOUDS.length];
+    const d=document.createElement('div');d.className='cloud';
+    const w=c.w[0]+r()*(c.w[1]-c.w[0]);
+    const top=c.high?2+r()*14:c.thin?25+r()*25:4+r()*36;
+    const dur=SPEED[0]+r()*(SPEED[1]-SPEED[0])*(c.high?1.4:1);
+    d.style.width=w+'px';d.style.top=top+'%';d.style.opacity=c.high?.8:c.thin?.85:.97;
+    d.style.animationDuration=dur+'s';d.style.animationDelay=(-r()*dur)+'s';d.style.setProperty('--still',(r()*90)+'vw');
+    /* 遠的雲（高、薄）在後面，近的積雲在前面 */
+    d.style.zIndex=c.high?1:c.thin?2:3;
+    const img=document.createElement('img');img.src=c.src;img.alt='';img.draggable=false;
+    if(r()<.5)img.style.transform='scaleX(-1)';
+    d.appendChild(img);el.appendChild(d);
+  }
+})();
 laneWrap.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&laneWrap.scrollWidth>laneWrap.clientWidth){laneWrap.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 
 /* ---------- 畫面切換 ---------- */
 function show(el){el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('gone')))}
 function hide(el){el.classList.add('gone');setTimeout(()=>{if(el.classList.contains('gone'))el.hidden=true},520)}
-$('startBtn').addEventListener('click',async()=>{
-  $('startBtn').setAttribute('aria-disabled','true');buildStreet();
-  setTimeout(()=>{hide($('intro'));show($('street'))},REDUCED?100:700);
-});
-
-
 /* ---------- 門口 ---------- */
 const scene=$('scene'),door=$('door'),media=$('media'),vid=$('vid'),bell=$('bell'),letterWrap=$('letterWrap'),ask=$('ask'),mailbox=$('mailbox');
 let cur=null,phase='off',timers=[],zoomOrigin=null;
@@ -139,22 +177,33 @@ function openHouse(h,el){
   setTimeout(()=>{setupScene(h);show(scene)},REDUCED?60:520);
 }
 function setBells(on){bell.setAttribute('aria-disabled',on?'false':'true');bell.classList.toggle('ready',on&&!REDUCED)}
-function setMailbox(has){mailbox.disabled=!has;mailbox.classList.toggle('has',has);$('mbHint').textContent=has?'信投進來了，點開看看':'開門後，信會投進來'}
+function setMailbox(has){mailbox.disabled=!has;mailbox.classList.toggle('has',has)}
+/* 門口頁背景：用這一戶所在房子的牆面（data/walls.js 的顏色＋鐵皮或公寓的紋理） */
+function applyWall(h){
+  const w=(window.WALLS||{})[h.img];
+  if(!w){delete scene.dataset.wall;scene.style.removeProperty('--wall');return}
+  const c=w.walls[h.slotIdx]||w.walls[0];
+  scene.dataset.wall=w.type;scene.style.setProperty('--wall',c);
+}
+/* 門的樣式：鐵皮屋配咖啡色鋁門或紅鐵門，公寓配白鋁門、白鐵門等；用門牌號碼輪流挑 */
+const DOOR_STYLES={tin:['brown','red'],apt:['white','steel','brown','hex']};
+function applyDoor(h){const w=(window.WALLS||{})[h.img];const list=DOOR_STYLES[w?w.type:'apt'];scene.dataset.door=list[h.no%list.length]}
 function setupScene(h){
   stopMedia();clearTimers();closeLetter(true);cur=h;
+  applyWall(h);applyDoor(h);
   mailbox.className='mailbox '+(h.no%2?'green':'steel');setMailbox(false);
   door.dataset.open='false';ask.classList.add('off');$('yours').hidden=true;$('guess').value=(mine(h.name)&&mine(h.name).t)||'';
   $('bigSign').textContent=`no.${pad2(h.no)}`;$('bigSign').classList.add('hidden-name');$('fplate').textContent=`${h.no}號`;$('plateNo').textContent=h.no;
-  media.style.visibility='hidden';
+  media.style.visibility='hidden';media.classList.remove('clear');
   $('doorNote').hidden=hasMedia(h);$('doorway').classList.toggle('home',hasMedia(h));door.style.setProperty('--lvl','0');
   setBells(hasMedia(h));
-  state(hasMedia(h)?'按下門鈴，隔著玻璃先聽聽看':'這一戶的聲音還在錄，先去別戶看看');
+  state(hasMedia(h)?'':'這一戶的聲音還在錄，先去別戶看看');
   phase='ready';requestAnimationFrame(placeMediaAtDoor);
 }
 function placeMediaAtDoor(){const r=$('doorway').getBoundingClientRect();Object.assign(media.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
 async function ring(){
   if(phase!=='ready'||!cur||!hasMedia(cur))return;
-  phase='listen';setBells(false);state('門裡有聲音……仔細聽');
+  phase='listen';bell.classList.remove('ready');state('門裡有聲音……仔細聽');
   placeMediaAtDoor();media.style.visibility='visible';
   const ok=await playVideo();
   if(!ok){phase='ready';state('影片播不出來：檢查 videos 資料夾裡有沒有這支影片');setBells(true);media.style.visibility='hidden';return}
@@ -174,16 +223,16 @@ ask.addEventListener('submit',e=>{
 $('skipBtn').addEventListener('click',()=>{if(phase!=='listen')return;if(!mine(cur.name))recordAnswer(cur.name,'');openDoor(null)});
 function openDoor(text){
   if(phase!=='listen')return;
-  phase='watch';ask.classList.add('off');door.dataset.open='true';
+  phase='watch';ask.classList.add('off');door.dataset.open='true';media.classList.add('clear');
   $('bigSign').textContent=cur.name;$('bigSign').classList.remove('hidden-name');
   const y=$('yours');y.hidden=false;y.textContent='';
   if(text){y.append('你寫的：');const b=document.createElement('b');b.textContent=`「${text}」`;y.append(b)}else y.textContent='你直接開了門';
   later(()=>{y.hidden=true},4500);
   vid.loop=false;
   state(`門開了，原來是「${cur.name}」`);
-  later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('有一封信投進信箱了')}},1300);
+  later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('');showToast('有一封信投進信箱了')}},1300);
 }
-function onEnded(){if(phase==='watch'){phase='done';state('播完了，可以讀信、再聽一次或按下一戶')}}
+function onEnded(){if(phase==='watch'){phase='done';state('播完了，可以讀信，或再按一次門鈴重聽')}}
 
 /* ---------- 信：SOUND STORY ---------- */
 const STORY_EMPTY='這個聲音的故事還在寫。';
@@ -208,6 +257,7 @@ $('letterClose').addEventListener('click',()=>{closeLetter();
 letterWrap.addEventListener('click',e=>{if(e.target===letterWrap)closeLetter()});
 function stopMedia(){try{vid.pause();vid.loop=false}catch(e){}}
 function backToStreet(){
+  hideToast();
   clearTimers();stopMedia();closeLetter(true);phase='off';media.style.visibility='hidden';
   hide(scene);buildStreet();
   lane.style.transformOrigin=zoomOrigin||'50% 50%';lane.classList.add('zoom');void lane.offsetWidth;
@@ -215,9 +265,14 @@ function backToStreet(){
 }
 function goNext(){if(!cur)return;const i=houses.indexOf(cur);let j=i;for(let k=1;k<=houses.length;k++){j=(i+k)%houses.length;if(hasMedia(houses[j]))break}setupScene(houses[j])}
 function replay(){if(!cur)return;setupScene(cur);if(hasMedia(cur))later(ring,350)}
-bell.addEventListener('click',ring);
+/* 門鈴：第一次按＝開始聽；之後再按＝重聽一次 */
+bell.addEventListener('click',()=>{if(phase==='ready')ring();else if(cur&&hasMedia(cur)&&phase!=='off'&&phase!=='chime')replay()});
+/* 全螢幕提示，2 秒後自動消失（改 ms=2000 的數字，1000 = 1 秒） */
+let toastT=null;
+function showToast(t,ms=2000){const el=$('toast');el.querySelector('p').textContent=t;el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  clearTimeout(toastT);toastT=setTimeout(hideToast,ms)}
+function hideToast(){const el=$('toast');clearTimeout(toastT);el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},400)}
 $('backBtn').addEventListener('click',backToStreet);
-$('nextBtn').addEventListener('click',goNext);$('replayBtn').addEventListener('click',replay);
 addEventListener('resize',()=>{if(!scene.hidden)placeMediaAtDoor()});
 
 /* ---------- 一樓公佈欄 ---------- */
@@ -253,7 +308,7 @@ if(!Array.isArray(env))env=[];
 env=[];/* 一台電腦給很多人用：每次打開網頁都從空信封開始 */
 function saveEnv(){try{localStorage.setItem(ENV_KEY,JSON.stringify(env))}catch(e){try{localStorage.setItem(ENV_KEY,JSON.stringify(env.map(x=>({name:x.name,line:x.line}))))}catch(_){}}}
 const inEnv=name=>env.some(x=>x.name===name);
-function updateEnvCount(){$('envCount').textContent=`${env.length}/${ENV_MAX}`;$('envBtn').classList.toggle('has-env',env.length>0)}
+function updateEnvCount(){$('envCount').textContent=env.length;$('envBtn').classList.toggle('has-env',env.length>0)}
 function grabFrame(){
   try{if(!vid.videoWidth)return null;const sw=vid.videoWidth,sh=vid.videoHeight,W=540,H=960;
     const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -296,7 +351,7 @@ function openEnv(){renderEnv();$('envWrap').hidden=false;$('envClose').focus()}
 $('envBtn').addEventListener('click',openEnv);
 $('envClose').addEventListener('click',()=>{$('envWrap').hidden=true});
 $('envWrap').addEventListener('click',e=>{if(e.target===$('envWrap'))$('envWrap').hidden=true});
-$('makeCard').addEventListener('click',()=>{if(!env.length)return;$('envWrap').hidden=true;showCard(env.map(x=>({name:x.name,line:x.line||'',frame:x.frame||null})),false)});
+$('makeCard').addEventListener('click',()=>{if(!env.length)return;recordMemories(env);$('envWrap').hidden=true;showCard(env.map(x=>({name:x.name,line:x.line||'',frame:x.frame||null})),false)});
 
 /* ---------- 連結 + QR（挑的聲音和寫的話都放在連結裡，不經過伺服器） ---------- */
 function b64u(s){const b=new TextEncoder().encode(s);let bin='';b.forEach(v=>{bin+=String.fromCharCode(v)});return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -432,6 +487,72 @@ function checkHash(){
   }catch(e){}
 }
 
+/* ---------- 明信片上「屬於我的記憶」也留一份在這台電腦 ---------- */
+const MEM_KEY='lingling50-memories';
+let memories=[];try{memories=JSON.parse(localStorage.getItem(MEM_KEY)||'[]')||[]}catch(e){memories=[]}
+if(!Array.isArray(memories))memories=[];
+function saveMem(){try{localStorage.setItem(MEM_KEY,JSON.stringify(memories))}catch(e){}}
+function recordMemories(items){
+  items.forEach(it=>{const line=(it.line||'').trim();
+    memories=memories.filter(m=>!(m.s===SID&&m.name===it.name));          /* 同一位觀眾重做明信片，只留最後一次 */
+    memories.push({name:it.name,line,at:Date.now(),s:SID})});
+  saveMem();
+}
+/* 請瀏覽器不要自動清掉這個網站的資料 */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- 管理：網址後面加 ?admin 才會出現 ----------
+   可以下載 Excel 能開的 CSV、下載／匯入完整備份、清空資料。 */
+if(PARAMS.has('admin'))(function admin(){
+  const fmt=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}/${pad2(d.getMonth()+1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+  const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}`};
+  function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;right:12px;bottom:12px;z-index:60;background:#fff;border:1.5px solid var(--blue);padding:12px 14px;display:grid;gap:8px;font-size:13px;color:var(--blue);max-width:280px;box-shadow:0 6px 18px rgba(0,0,0,.18)';
+  box.innerHTML='<b style="color:var(--orange);letter-spacing:.1em">資料管理</b><span id="admStat"></span>'+
+    '<button class="btn" id="admAns" type="button">下載觀眾答案（CSV）</button>'+
+    '<button class="btn" id="admMem" type="button">下載明信片記憶（CSV）</button>'+
+    '<button class="btn" id="admBak" type="button">下載完整備份</button>'+
+    '<label class="btn" style="text-align:center">匯入備份<input id="admImp" type="file" accept=".json,application/json" hidden></label>'+
+    '<button class="btn" id="admClr" type="button" style="border-color:var(--orange);color:var(--orange)">清空所有資料</button>'+
+    '<span id="admMsg" role="status"></span>';
+  document.body.appendChild(box);
+  const msg=t=>{box.querySelector('#admMsg').textContent=t};
+  function stat(){const n=Object.values(pool).reduce((a,l)=>a+(l||[]).filter(x=>x&&x.t).length,0);box.querySelector('#admStat').textContent=`答案 ${n} 則・明信片記憶 ${memories.filter(m=>m.line).length} 則`}
+  stat();
+  box.querySelector('#admAns').addEventListener('click',()=>{
+    const rows=[['戶號','聲音','類別','觀眾寫的','時間','觀眾場次']];
+    houses.forEach(h=>(pool[h.name]||[]).filter(a=>a&&a.t).sort((a,b)=>a.at-b.at).forEach(a=>rows.push([h.no,h.name,h.category,a.t,fmt(a.at),a.s])));
+    Object.keys(pool).filter(n=>!houseBy(n)).forEach(n=>(pool[n]||[]).filter(a=>a&&a.t).forEach(a=>rows.push(['',n,'',a.t,fmt(a.at),a.s])));
+    download(`聆鈴五0_觀眾答案_${stamp()}.csv`,csv(rows),'text/csv;charset=utf-8');msg(`已下載 ${rows.length-1} 則答案`);
+  });
+  box.querySelector('#admMem').addEventListener('click',()=>{
+    const rows=[['聲音','屬於我的記憶','時間','觀眾場次']];
+    memories.slice().sort((a,b)=>a.at-b.at).forEach(m=>rows.push([m.name,m.line,fmt(m.at),m.s]));
+    download(`聆鈴五0_明信片記憶_${stamp()}.csv`,csv(rows),'text/csv;charset=utf-8');msg(`已下載 ${rows.length-1} 則記憶`);
+  });
+  box.querySelector('#admBak').addEventListener('click',()=>{
+    download(`聆鈴五0_備份_${stamp()}.json`,JSON.stringify({app:'lingling50',v:1,at:Date.now(),pool,memories},null,1),'application/json');msg('已下載完整備份');
+  });
+  box.querySelector('#admImp').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    try{const d=JSON.parse(await f.text());if(!d||d.app!=='lingling50')throw 0;
+      let add=0;
+      Object.entries(d.pool||{}).forEach(([n,l])=>{const cur=pool[n]=pool[n]||[];(l||[]).forEach(a=>{if(a&&a.t&&!cur.some(x=>x.t===a.t&&x.at===a.at)){cur.push(a);add++}})});
+      (d.memories||[]).forEach(m=>{if(m&&m.name&&!memories.some(x=>x.s===m.s&&x.name===m.name&&x.at===m.at)){memories.push(m);add++}});
+      savePool();saveMem();stat();buildStreet();msg(`匯入完成，新增 ${add} 筆（重複的會自動略過）`);
+    }catch(err){msg('這個檔案不是聆鈴五0的備份檔')}
+    e.target.value='';
+  });
+  let armed=0;
+  box.querySelector('#admClr').addEventListener('click',ev=>{
+    if(Date.now()-armed>4000){armed=Date.now();msg('確定要清空？4 秒內再按一次。建議先下載完整備份。');return}
+    pool={};memories=[];savePool();saveMem();stat();buildStreet();msg('已清空');armed=0;
+  });
+})();
+
 /* ---------- 鍵盤 ---------- */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
@@ -454,12 +575,12 @@ function resetVisitor(){
   ['letterWrap','boardWrap','envWrap','cardWrap'].forEach(id=>{$(id).hidden=true});
   env=[];saveEnv();updateEnvCount();Object.keys(heardNow).forEach(k=>delete heardNow[k]);SID=Date.now().toString(36);
   if(!scene.hidden){scene.classList.add('gone');scene.hidden=true}
-  if(!$('street').hidden){$('street').classList.add('gone');$('street').hidden=true}
-  lane.classList.remove('zoom');laneWrap.scrollLeft=0;$('startBtn').removeAttribute('aria-disabled');show($('intro'));
+  buildStreet();show($('street'));
+  lane.classList.remove('zoom');laneWrap.scrollLeft=0;
 }
 $('cardDone').addEventListener('click',resetVisitor);
 let idleT=null;
-function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if($('intro').hidden&&!/#card=/.test(location.hash))resetVisitor()},IDLE)}
+function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!/#card=/.test(location.hash))resetVisitor()},IDLE)}
 ['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
 
 updateEnvCount();buildStreet();checkHash();

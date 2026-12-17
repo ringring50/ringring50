@@ -83,15 +83,6 @@ button,input,textarea,select{font-family:inherit}
 .divider span{overflow:hidden;text-overflow:clip}
 @media (max-width:520px){.divider{gap:8px;letter-spacing:.3em;font-size:12px}.divider .emblem{width:36px;height:28px}}
 
-/* ---------- 介紹 ---------- */
-#intro{overflow:auto;display:flex;flex-direction:column;background:var(--grey)}
-.intro-wrap{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,6vh,56px);padding:40px 24px 24px;text-align:center}
-.intro-h1{margin:0;line-height:0}
-.intro-logo{display:block;width:clamp(150px,18vw,220px);height:auto}
-.intro-door{display:grid;justify-items:center;gap:18px}
-.bell-cap{font-size:17px;font-weight:900;color:var(--orange);letter-spacing:.24em}
-.intro-row{position:relative;flex:none;width:100%;height:calc(var(--uh) * 1.9);background:url("../art/street.jpg") repeat-x center bottom/auto 100%}
-
 /* 門鈴 */
 .bellplate{position:relative;width:96px;height:150px;border:0;border-radius:12px;cursor:pointer;padding:0;display:grid;place-items:center;background:linear-gradient(160deg,#FAFAFA,#DCDCDC);box-shadow:inset 0 1px 0 #fff,inset -2px -3px 0 rgba(0,0,0,.06),0 10px 22px rgba(47,74,120,.25)}
 .bellkey{width:46px;height:44px;box-sizing:border-box;background:linear-gradient(#FFFFFF,#ECECEC);border:2px solid #F4F4F4;border-radius:3px;box-shadow:0 0 0 1px #C8C8C8,0 3px 0 #B5B5B5;display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
@@ -115,7 +106,8 @@ button,input,textarea,select{font-family:inherit}
 #msg:not(:empty){padding-block:6px;background:var(--paper-hi)}
 .lane-wrap{flex:1;min-height:0;overflow-x:auto;overflow-y:auto;position:relative;background-color:var(--blue);background-repeat:repeat-x;background-position:left bottom 50px;background-attachment:local}
 .lane{position:relative;display:flex;align-items:flex-end;gap:0;min-height:100%;width:max-content;padding:20px max(40px,env(safe-area-inset-right,0px)) 0 max(40px,env(safe-area-inset-left,0px));box-sizing:border-box;
-  background:linear-gradient(180deg,transparent calc(100% - 56px),#5B6E8F calc(100% - 56px),#5B6E8F calc(100% - 50px),#33476B calc(100% - 50px));transition:transform .7s cubic-bezier(.6,0,.3,1),opacity .7s}
+  /* 房子下面的柏油馬路：art/road.jpg（上面是人行道邊石） */
+  background:url("../art/road.jpg") left bottom/auto 80px repeat-x;transition:transform .7s cubic-bezier(.6,0,.3,1),opacity .7s}
 .lane.zoom{transform:scale(5);opacity:0}
 .bldg{position:relative;z-index:1;display:grid;padding-bottom:56px;justify-items:center}
 .zone-sign{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;background:var(--blue);color:#fff;font-weight:900;font-size:14px;letter-spacing:.3em;padding:4px 10px 4px 14px;border-radius:4px;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px var(--blue);white-space:nowrap}
@@ -132,38 +124,48 @@ button,input,textarea,select{font-family:inherit}
 .unit:hover img,.unit:focus-visible img{filter:var(--tint,none) brightness(1.1)}
 .unit:hover{z-index:2;outline:2px solid var(--orange);outline-offset:-2px}
 /* 新做法：整棟一張圖 + 門窗熱點 */
+/* 一區：好幾棟房子並排 */
+.zone{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;padding-bottom:69px}
 .bimg{position:relative;flex:none}
+.bimg.fixw>img{width:100%;height:auto}
+.zone .bimg>img{filter:drop-shadow(0 4px 6px rgba(20,30,50,.25))}
 .bimg>img{display:block;height:100%;width:auto;pointer-events:none;user-select:none}
 .slot{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;border-radius:3px}
 .slot:hover,.slot:focus-visible{background:rgba(255,255,255,.18);outline:2px solid var(--orange);outline-offset:0}
 .slot .ubadge,.slot .uplate{position:absolute}
 .slot .uplate{right:4%;top:4%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;line-height:1.4;padding:0 4px;border-radius:2px}
-.slot .ubadge{left:4%;bottom:4%;font-size:10px;line-height:1.5;padding:0 5px;border-radius:2px;background:#fff;color:var(--orange);font-weight:900}
+.slot .ubadge{left:6%;bottom:6%;font-size:11px;line-height:1.5;padding:0 5px;border-radius:2px;background:#fff;color:var(--orange);font-weight:900}
 .slot .ubadge.done{color:var(--blue)}.slot .ubadge.soon{color:#7D8799;font-weight:500}
 .alley{align-self:stretch;width:64px;position:relative;flex:none;z-index:0}
+.alley:empty{width:28px}
 .alley .pole{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);height:calc(var(--uh) * 3.6);width:calc(var(--uh) * 3.6 * .647);overflow:visible;pointer-events:none}
 
 /* ---------- 門口 ---------- */
 #scene{background:var(--grey);overflow:hidden}
 #scene::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(67,100,154,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(67,100,154,.07) 2px,transparent 2px);background-size:64px 36px;pointer-events:none}
 .back{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(18px,env(safe-area-inset-left,0px))}
-.porch{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:44px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));--tone:var(--blue);--frame:#FFFFFF}
+.porch{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-content:center;gap:44px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));--tone:var(--blue);--frame:#FFFFFF}
 .entry{display:grid;justify-items:center;gap:14px}
 .bigsign{position:relative;z-index:3;background:var(--orange);color:#fff;font-weight:900;font-size:clamp(20px,3vw,28px);letter-spacing:.2em;line-height:1.2;padding:8px 30px;max-width:min(80vw,460px);text-align:center;box-shadow:0 6px 14px rgba(47,74,120,.2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .bigsign.hidden-name{letter-spacing:.3em}
 .doorframe{position:relative;padding:14px 14px 0;background:var(--frame);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 24px 40px rgba(47,74,120,.25)}
 .doorframe::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-12px;height:12px;background:var(--frame);filter:brightness(.9)}
 .fplate{position:absolute;z-index:3;right:-12px;top:22px;transform:translateX(100%);background:var(--blue);color:#fff;font-size:13px;font-weight:700;padding:2px 7px;border-radius:3px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);white-space:nowrap}
-.doorway{position:relative;height:min(64vh,600px);aspect-ratio:3/4;max-width:calc(100vw - 60px);overflow:hidden;background:radial-gradient(circle at 50% 42%,#4A5C7C 0%,#141C2A 80%)}
+.doorway{--dh:min(64vh,600px);position:relative;height:var(--dh);aspect-ratio:3/4;max-width:calc(100vw - 60px);overflow:hidden;background:radial-gradient(circle at 50% 42%,#4A5C7C 0%,#141C2A 80%)}
 .doorway.home{background:radial-gradient(circle at 50% 40%,#8C7350 0%,#3A2A18 60%,#1A140E 95%)}
 .door{position:absolute;inset:0;display:flex;--lvl:0;z-index:2}
 .leaf{position:relative;flex:1;box-sizing:border-box;transition:transform 1.1s cubic-bezier(.65,0,.25,1);border:12px solid var(--tone);border-bottom-width:16px;
-  /* 海棠花壓花玻璃 */
-  background:url("../art/glass.webp") center top/200px auto repeat;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),inset 0 0 18px rgba(255,255,255,.1)}
-.leaf::before{content:"";position:absolute;left:0;right:0;top:76%;height:10px;background:var(--tone)}
-.leaf::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,206,140,calc(var(--lvl) * .8)),transparent 72%);pointer-events:none}
+  /* 玻璃的濃淡：0 = 看不到玻璃，1 = 原圖最白；改這個數字就好 */
+  --glass:.45;
+  /* 玻璃質感：斜斜的反光 + 霧（blur 越大越霧，0px 就不霧；最後的 .22 越大越不透） */
+  background:linear-gradient(155deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 55%,rgba(255,255,255,.1) 78%,rgba(255,255,255,.2) 100%),rgba(232,236,240,.28);
+  -webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(0,0,0,.18),inset 0 0 14px rgba(255,255,255,.12)}
+/* 玻璃：直接放原圖 art/glass.webp（透明 PNG），左右兩片門合起來剛好是一整張；換圖就換這個檔案 */
+.leaf::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:var(--glass);
+  background:url("../art/glass.webp") no-repeat;background-size:calc(var(--dh) * .75) auto}
+.leaf.l::after{background-position:left -12px top -12px}.leaf.r::after{background-position:right -12px top -12px}
+.leaf::before{content:"";position:absolute;z-index:1;left:0;right:0;top:76%;height:10px;background:var(--tone)}
 .leaf.l{border-right-width:6px}.leaf.r{border-left-width:6px}
 .handle{position:absolute;z-index:1;top:40%;width:5px;height:16%;border-radius:3px;background:linear-gradient(90deg,#F2F3F4,#9298A0)}
 .leaf.l .handle{right:8px}.leaf.r .handle{left:8px}
@@ -182,15 +184,31 @@ button,input,textarea,select{font-family:inherit}
 .yours{position:absolute;z-index:4;left:8%;right:8%;bottom:8%;box-sizing:border-box;background:#fff;padding:9px 14px;font-size:14px;color:var(--orange);letter-spacing:.06em;transition:opacity .4s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .yours b{color:var(--blue);font-weight:900}
 .side{position:relative;z-index:4;display:grid;justify-items:center;gap:16px;width:220px}
-.plate{background:var(--blue);color:#fff;border-radius:8px;padding:8px 16px 10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 6px 14px rgba(47,74,120,.25);display:grid;text-align:center}
-.plate .road{font-size:12px;letter-spacing:.3em}
-.plate .num{font-weight:900;font-size:22px;white-space:nowrap}
-.plate .num small{font-size:14px;margin:0 2px}
+/* 門置中：左邊放信箱，右邊放門鈴和按鈕 */
+.side-l{justify-self:end}
+.porch>.side:not(.side-l){justify-self:start}
+/* 門牌：仿老式琺瑯門牌（白色鐵底、深藍色塊、凸起的白字、掉漆痕跡） */
+.plate{position:relative;display:grid;grid-template-columns:auto auto;gap:5px;padding:7px;border-radius:5px;
+  background:radial-gradient(120% 90% at 30% 20%,#F4F1E9 0%,#E9E4D7 60%,#D9D1BE 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 0 10px rgba(130,115,80,.35),0 1px 0 #fff,0 8px 16px rgba(30,40,60,.28);transform:rotate(-.6deg)}
+.plate>span{position:relative;display:grid;place-items:center;background:#1F2A68;color:#F2EFE6;border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 12px rgba(5,10,40,.55);
+  font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,255,255,.25),0 0 1px rgba(255,255,255,.5);overflow:hidden}
+.plate>span::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:screen;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 9 -6.2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+.plate .road{writing-mode:vertical-rl;text-orientation:upright;font-size:17px;letter-spacing:.18em;padding:9px 6px}
+.plate .num{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:center;font-size:44px;line-height:1;padding:10px 16px 12px;white-space:nowrap;letter-spacing:.04em;font-family:"Arial Rounded MT Bold","Noto Sans TC",sans-serif}
+.plate .num small{font-size:16px;margin-left:4px;font-family:var(--sans)}
+.plate::before{content:"";position:absolute;inset:4px;pointer-events:none;border-radius:3px;
+  background:radial-gradient(circle,#6f6a5e 1.6px,transparent 2px) left top/100% 100% no-repeat,
+    radial-gradient(circle at 3px 3px,#6f6a5e 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 3px) calc(100% - 3px),#6f6a5e 1.6px,transparent 2.2px);opacity:.7}
 .bell-wrap{display:grid;justify-items:center;gap:8px}
-.bell-wrap span{font-size:12px;color:var(--blue);letter-spacing:.3em}
-.state{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:.08em;padding:4px 0;min-height:1.6em;text-align:center;max-width:100%}
+.state{font-size:13px;font-weight:700;color:var(--orange);letter-spacing:.08em;padding:4px 0;text-align:center;max-width:100%}
 .media{position:fixed;z-index:1;background:#000;overflow:hidden;visibility:hidden}
 .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* 門關著的時候，後面的影像會被玻璃扭曲；開門後恢復清楚 */
+.media video{filter:url(#glassWarp);transform:scale(1.06)}
+.media.clear video{filter:none;transform:none}
 .side-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
 /* 信箱：兩種台灣公寓常見信箱（綠色塑膠／不鏽鋼） */
@@ -198,7 +216,6 @@ button,input,textarea,select{font-family:inherit}
 .mailbox[disabled]{cursor:default;opacity:.55}
 .mailbox.has .mbx{animation:nudge .6s ease-out 1}
 @keyframes nudge{30%{transform:translateY(-6px)}60%{transform:translateY(1px)}}
-.mb-hint{font-size:12px;color:var(--blue);text-align:center;max-width:14em;line-height:1.4}
 .mbx{position:relative;display:block;width:104px;height:146px;box-sizing:border-box;border-radius:6px;transition:transform .2s}
 .mailbox:not([disabled]):hover .mbx{transform:translateY(-3px)}
 .mbx-label{position:absolute;left:10%;right:10%;top:12%;height:17%;display:flex;align-items:center;justify-content:center;gap:.9em;font-weight:900;font-size:19px;line-height:1}
@@ -328,14 +345,21 @@ button,input,textarea,select{font-family:inherit}
 @media (max-width:860px){
 }
 @media (max-width:760px){
-  .porch{flex-direction:column;gap:14px;justify-content:center;padding-top:60px}
-  .doorway{height:min(46vh,420px)}
+  .porch{grid-template-columns:1fr 1fr;align-content:center;gap:12px 16px;padding-top:60px}
+  .doorway{--dh:min(46vh,420px)}
   .fplate{right:auto;left:50%;top:auto;bottom:calc(100% + 6px);transform:translateX(-50%)}
   .side{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;width:auto}
   .side .plate{display:none}
   .mbx{width:74px;height:104px}.mbx-label{font-size:14px}
   .side .state{order:3;flex-basis:100%;max-width:none}
   .side-actions{order:4;flex-basis:100%}
+  /* 手機：門在上，下面左邊信箱、右邊門鈴，再下面是提示和按鈕 */
+  .porch>.entry{order:1;grid-column:1/-1}
+  .porch>.side-l{order:2;justify-self:end;width:auto}
+  .porch>.side:not(.side-l){display:contents}
+  .porch .bell-wrap{order:3;justify-self:start}
+  .porch .state{order:4;grid-column:1/-1}
+  .porch .side-actions{order:5;grid-column:1/-1}
   .board{border-width:10px}
   .topbar .brand{height:38px}
   .pick{grid-template-columns:58px minmax(0,1fr);gap:10px}.pick img{width:58px;height:103px}
@@ -346,3 +370,122 @@ button,input,textarea,select{font-family:inherit}
   .leaf{transition:opacity .35s}.door[data-open="true"] .leaf{transform:none!important;opacity:0}
   .bellplate.ready .bellkey,.letter,.mailbox.has .mbx{animation:none}.lane{transition:opacity .4s}.lane.zoom{transform:none}
 }
+
+/* 全螢幕提示（例如「有一封信投進信箱了」），2 秒後消失，跳出來時會彈一下 */
+.toast{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(36,52,80,.55);pointer-events:none;opacity:0;transition:opacity .35s}
+.toast.on{opacity:1}
+.toast p{margin:0 24px;background:var(--orange);color:#fff;font-weight:900;font-size:clamp(26px,5vw,56px);letter-spacing:.2em;line-height:1.3;padding:.6em 1.2em;text-align:center;box-shadow:0 20px 50px rgba(20,30,50,.4);transform:scale(.6);opacity:0}
+.toast.on p{animation:toastPop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes toastPop{0%{transform:scale(.6) translateY(30px);opacity:0}55%{transform:scale(1.08) translateY(-6px);opacity:1}75%{transform:scale(.97) translateY(2px)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast.on p{animation:none;transform:none;opacity:1}}
+
+/* ---------- 藍天、雲 ---------- */
+.city-area{position:relative;flex:1;min-height:0}
+.city-area>.lane-wrap{position:absolute;inset:0;z-index:1;background-color:transparent}
+.sky{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,#2F6FBF 0%,#4F8DD3 30%,#86B6E4 62%,#BCD8F0 85%,#DCEAF5 100%)}
+.cloud{position:absolute;left:0;will-change:transform;animation:cloudDrift linear infinite}
+.cloud img{display:block;width:100%;height:auto;user-select:none}
+@keyframes cloudDrift{from{transform:translateX(-110%)}to{transform:translateX(var(--to,110vw))}}
+@media (prefers-reduced-motion:reduce){.cloud{animation:none;transform:translateX(var(--still,0))}}
+
+/* ============ 讀取頁 ============ */
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--grey);transition:opacity .6s ease,visibility .6s}
+.loader.out{opacity:0;visibility:hidden}
+.loader-logo{position:relative;width:min(46vw,440px)}
+.loader-logo>img{display:block;width:100%;height:auto}
+/* 右下角的 0：位置是依 logo 圖片比例算的，換圖要一起改 */
+.loader-logo>.loader-zero{position:absolute;left:50.61%;top:45.52%;width:45.73%;transform-origin:50% 50%;animation:zeroSpin 1.6s linear infinite}
+@keyframes zeroSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loader-logo>.loader-zero{animation-duration:6s}}
+@media (max-width:640px){.loader-logo{width:72vw}}
+
+/* ============ 上方列：logo 置中、透明漸層 ============ */
+#street>.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:center;
+  padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:44px;box-shadow:none;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(239,239,239,.92) 0%,rgba(239,239,239,.55) 45%,rgba(239,239,239,0) 100%)}
+#street>.topbar .brand{height:64px}
+#street>.topbar .tools{position:absolute;right:max(18px,env(safe-area-inset-right,0px));top:max(16px,env(safe-area-inset-top,0px));pointer-events:auto}
+.icon-btn{position:relative;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(239,239,239,.85);color:var(--blue);cursor:pointer;transition:background .2s,color .2s}
+.icon-btn:hover{background:var(--blue);color:#fff}
+.icon-btn svg{width:26px;height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.icon-btn svg .pin{fill:var(--orange);stroke:none}
+/* 信封數量：有收聲音才出現小紅圈 */
+.icon-btn .env-count{position:absolute;top:-2px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--orange);color:#fff;font:700 11px/20px var(--sans);letter-spacing:0;display:none}
+.icon-btn.has-env .env-count{display:block}
+@media (max-width:640px){#street>.topbar .brand{height:48px}.icon-btn{width:40px;height:40px}.icon-btn svg{width:22px}}
+
+/* ============ 上方列：白色色塊（覆蓋上面的漸層設定） ============ */
+#street>.topbar{position:relative;top:auto;left:auto;right:auto;z-index:5;flex-direction:row;justify-content:center;align-items:center;
+  padding:10px max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));
+  background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.06);pointer-events:auto}
+#street>.topbar .brand{height:56px}
+#street>.topbar .tools{position:absolute;top:50%;transform:translateY(-50%);right:max(18px,env(safe-area-inset-right,0px));flex-direction:row;gap:12px}
+#street>.topbar .icon-btn{background:var(--grey)}
+#street>.topbar .icon-btn:hover{background:var(--blue)}
+@media (max-width:640px){#street>.topbar .brand{height:44px}}
+
+/* ============ 門口頁背景：跟街上那棟房子的牆一樣 ============ */
+/* 顏色在 data/walls.js；--wall-trim 是鐵皮屋的紅棕色包邊 */
+#scene[data-wall]{background-color:var(--wall);--wall-trim:#7A3D2B}
+#scene[data-wall]::before{background-image:var(--wall-tex);background-size:var(--wall-size);background-repeat:repeat;mix-blend-mode:overlay;opacity:.9}
+#scene[data-wall="tin"]{--wall-tex:url("../art/wall_tin.webp");--wall-size:420px auto}
+#scene[data-wall="apt"]{--wall-tex:url("../art/wall_apt.webp");--wall-size:512px auto}
+/* 鐵皮屋：左右兩側和上緣有紅棕色包邊，跟街上的房子一樣 */
+#scene[data-wall="tin"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  border:solid var(--wall-trim);border-width:clamp(14px,1.6vw,26px) clamp(16px,2vw,34px) 0;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+/* 公寓：上方一條樓板外緣和它的陰影 */
+#scene[data-wall="apt"]::after{content:"";position:absolute;left:0;right:0;top:0;height:clamp(22px,4vh,40px);pointer-events:none;z-index:0;
+  background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)),var(--wall);
+  box-shadow:0 3px 0 rgba(0,0,0,.08),0 8px 14px rgba(0,0,0,.10)}
+#scene[data-wall] .porch{z-index:1}
+
+/* ============ 門：台灣常見的鋁門、白鐵門、鐵門（每一戶隨機一種，在 js/app.js 搜尋 DOOR_STYLES） ============ */
+/* --porch-dh 是門的高度，整頁物件跟著這個放大縮小 */
+.porch{--porch-dh:min(63vh,620px)}
+#scene .doorway{--dh:var(--porch-dh)}
+.leaf::before{display:none}
+.leaf .panel{position:absolute;left:0;right:0;bottom:0;height:30%;z-index:2;box-sizing:border-box;border-top:10px solid var(--tone);
+  background:repeating-linear-gradient(90deg,var(--tone) 0 9px,color-mix(in srgb,var(--tone),#000 22%) 9px 10px,color-mix(in srgb,var(--tone),#fff 30%) 10px 11px);
+  box-shadow:inset 0 3px 4px rgba(0,0,0,.18)}
+.leaf .grille{position:absolute;left:0;right:0;top:0;bottom:30%;z-index:1;display:none;background:var(--tone);
+  -webkit-mask:var(--grille-mask) 0 0/var(--grille-size) var(--grille-repeat,repeat);mask:var(--grille-mask) 0 0/var(--grille-size) var(--grille-repeat,repeat);
+  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.25))}
+.leaf.r .grille{transform:scaleX(-1)}
+.handle{z-index:3;top:42%;height:18%;width:6px}
+.transom{display:flex;gap:8px;height:calc(var(--porch-dh) * .12);margin-bottom:10px}
+.transom i{flex:1;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(205,214,222,.85) 60%,rgba(235,240,244,.8));box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),inset -1px -1px 0 rgba(0,0,0,.15)}
+.transom i::after{content:"";position:absolute;inset:0;opacity:.35;background:url("../art/glass.webp") center/calc(var(--porch-dh) * .5) auto}
+.transom i:nth-child(n+2){display:none}
+.doorframe{padding:10px 10px 0}
+.doorframe::after{background:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.6px) 3px 4px/9px 9px,#CFCAC1;filter:none;height:14px;bottom:-14px}
+
+/* 1. 咖啡色鋁門：壓花玻璃、上面三格氣窗 */
+#scene[data-door="brown"] .porch{--tone:#4B2F22;--frame:#43291D}
+#scene[data-door="brown"] .transom i:nth-child(n+2){display:block}
+/* 2. 白色鋁門＋海棠花窗花 */
+#scene[data-door="white"] .porch{--tone:#F1EFE8;--frame:#E7E4DC;--grille-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M20 0 C20 9 31 20 40 20 M40 20 C31 20 20 31 20 40 M20 40 C20 31 9 20 0 20 M0 20 C9 20 20 9 20 0'/%3E%3Ccircle cx='20' cy='20' r='3.2'/%3E%3C/g%3E%3C/svg%3E");--grille-size:34px 34px}
+/* 3. 白色鋁門＋六角窗花 */
+#scene[data-door="hex"] .porch{--tone:#F1EFE8;--frame:#E7E4DC;--grille-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34.64 60'%3E%3Cg fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M17.32 0 L34.64 10 V30 L17.32 40 L0 30 V10 Z M17.32 40 V60'/%3E%3C/g%3E%3C/svg%3E");--grille-size:24px 41.5px}
+/* 4. 白鐵門：扇形＋直欄杆 */
+#scene[data-door="steel"] .porch{--tone:#BCC1C5;--frame:#AEB3B7;--grille-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 180' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.5'%3E%3Cpath d='M8 64 A42 42 0 0 1 92 64'/%3E%3Cpath d='M34 64 A16 16 0 0 1 66 64'/%3E%3Cpath d='M50 48 V22 M38.7 52.7 L20.3 34.3 M61.3 52.7 L79.7 34.3'/%3E%3Cpath d='M0 64 H100 M0 122 H100'/%3E%3Cpath d='M20 64 V180 M35 64 V180 M50 64 V180 M65 64 V180 M80 64 V180'/%3E%3C/g%3E%3C/svg%3E");--grille-size:100% 100%;--grille-repeat:no-repeat}
+#scene[data-door="steel"] .leaf .panel{background:repeating-linear-gradient(90deg,#C9CED2 0 3px,#B4B9BD 3px 4px,#D8DCDF 4px 7px)}
+/* 5. 紅色鐵門：扇形＋直欄杆 */
+#scene[data-door="red"] .porch{--tone:#A3302A;--frame:#8F2823;--grille-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 180' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.5'%3E%3Cpath d='M8 64 A42 42 0 0 1 92 64'/%3E%3Cpath d='M34 64 A16 16 0 0 1 66 64'/%3E%3Cpath d='M50 48 V22 M38.7 52.7 L20.3 34.3 M61.3 52.7 L79.7 34.3'/%3E%3Cpath d='M0 64 H100 M0 122 H100'/%3E%3Cpath d='M20 64 V180 M35 64 V180 M50 64 V180 M65 64 V180 M80 64 V180'/%3E%3C/g%3E%3C/svg%3E");--grille-size:100% 100%;--grille-repeat:no-repeat}
+#scene[data-door="red"] .leaf .panel{background:color-mix(in srgb,var(--tone),#000 6%)}
+#scene:is([data-door="white"],[data-door="hex"],[data-door="steel"],[data-door="red"]) .leaf .grille{display:block}
+#scene:is([data-door="white"],[data-door="hex"],[data-door="steel"],[data-door="red"]) .leaf{--glass:.3}
+
+/* 整頁物件放大（電腦螢幕） */
+@media (min-width:641px){
+  .porch{gap:56px}
+  .side{width:260px}
+  .side .bellplate{width:98px;height:152px}.side .bellkey{width:50px;height:47px}.side .note{width:28px;height:28px}
+  .mbx{width:128px;height:180px}.mbx-label{font-size:23px}
+  .plate .road{font-size:20px;padding:11px 7px}
+  .plate .num{font-size:54px;padding:12px 20px 14px}
+  .plate .num small{font-size:19px}
+}
+@media (max-width:640px){.porch{--porch-dh:min(48vh,440px)}}

@@ -15,43 +15,70 @@
 </head>
 <body>
 
-<!-- ============ 1. 介紹 ============ -->
-<section class="view fade" id="intro" aria-label="首頁">
-  <div class="intro-wrap">
-    <h1 class="intro-h1"><img class="intro-logo" src="art/logo.png" alt="聆鈴五0 RING-RING 50"></h1>
-    <div class="intro-door">
-      <button class="bellplate ready" id="startBtn" type="button" aria-label="按門鈴，走進造音城市"><span class="bellkey"><span class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3v11.6a3.6 3.6 0 1 0 2 3.2V7.7c2.2.4 3.9 1.7 4.9 3.6.4-3.5-2.2-6.8-6.9-8.3z" fill="#fff"/></svg></span></span></button>
-      <span class="bell-cap">按門鈴，走進造音城市</span>
-    </div>
+<!-- ============ 1. 讀取頁 ============ -->
+<div class="loader" id="loader" role="status" aria-label="讀取中">
+  <div class="loader-logo">
+    <img src="art/loader_logo.webp" alt="聆鈴五0 RING-RING 50">
+    <img class="loader-zero" src="art/loader_zero.webp" alt="">
   </div>
-  <div class="intro-row" aria-hidden="true"></div>
-</section>
+</div>
+<script>
+/* 讀取頁：網頁載完 + 至少顯示 MIN 毫秒後淡出 */
+(function(){
+  var MIN=1800, t0=Date.now(), el=document.getElementById('loader');
+  function done(){
+    setTimeout(function(){
+      el.classList.add('out');
+      setTimeout(function(){el.remove()},700);
+    },Math.max(0,MIN-(Date.now()-t0)));
+  }
+  if(document.readyState==='complete')done();else window.addEventListener('load',done);
+})();
+</script>
 
 <!-- ============ 2. 造音城市 ============ -->
-<section class="view fade gone" id="street" aria-label="造音城市" hidden>
+<section class="view fade" id="street" aria-label="造音城市">
   <div class="topbar">
-    <div style="display:flex;align-items:center;gap:14px"><img class="brand" src="art/logo.png" alt="聆鈴五0"><div><h2 id="cityName">造音城市</h2><div class="sub" id="streetSub"></div></div></div>
+    <!-- 標題文字隱藏但保留（JS 會用到） -->
+    <h2 id="cityName" hidden>造音城市</h2><div class="sub" id="streetSub" hidden></div>
+    <img class="brand" src="art/logo.png" alt="聆鈴五0">
     <div class="tools">
-      <button class="btn" id="envBtn" type="button">我的信封<span class="env-count" id="envCount">0/3</span></button>
-      <button class="btn" id="boardBtn" type="button">一樓公佈欄</button>
+      <button class="icon-btn" id="envBtn" type="button" aria-label="我的信封" title="我的信封">
+        <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="1.5"/><path d="M2 3l14 10L30 3"/></svg>
+        <span class="env-count" id="envCount">0/3</span>
+      </button>
+      <button class="icon-btn" id="boardBtn" type="button" aria-label="一樓公佈欄" title="一樓公佈欄">
+        <svg viewBox="0 0 32 26" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="19" rx="1"/><path d="M8 25l4-4.5M24 25l-4-4.5"/><path d="M8 8h8M8 13h14"/><circle cx="24" cy="8" r="2" class="pin"/></svg>
+      </button>
     </div>
   </div>
   <div id="msg" role="status"></div>
-  <div class="lane-wrap" id="laneWrap"><div class="lane" id="lane"></div></div>
+  <div class="city-area">
+    <!-- 藍天：雲由 js/app.js 產生（雲的數量、速度在 js/app.js 搜尋 SKY；雲的圖在 art/clouds/） -->
+    <div class="sky" id="sky" aria-hidden="true"></div>
+    <div class="lane-wrap" id="laneWrap"><div class="lane" id="lane"></div></div>
+  </div>
 </section>
 
 <!-- ============ 3. 門口 ============ -->
 <section class="view fade gone" id="scene" aria-label="門口" hidden>
   <button class="btn back" id="backBtn" type="button">回到城市</button>
   <div class="porch" id="porch">
+    <div class="side side-l">
+      <button class="mailbox green" id="mailbox" type="button" aria-label="打開信箱，讀這個聲音的故事" disabled>
+        <span class="mbx" aria-hidden="true"><span class="mbx-label"><span>信</span><span>箱</span></span><span class="mbx-flap"><span class="mbx-lock"></span><span class="mbx-slot"></span><span class="mbx-env"></span></span></span>
+      </button>
+    </div>
     <div class="entry">
-      <div class="bigsign" id="bigSign"></div>
+      <div class="plate" aria-label="門牌"><span class="road" id="plateRoad">造音城市</span><span class="num"><span id="plateNo">1</span><small>號</small></span></div>
+        <div class="bigsign" id="bigSign" hidden></div>
       <div class="doorframe">
-        <span class="fplate" id="fplate"></span>
+        <span class="fplate" id="fplate" hidden></span>
+        <div class="transom" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="doorway" id="doorway">
           <div class="door" id="door" data-open="false">
-            <div class="leaf l"><span class="handle"></span></div>
-            <div class="leaf r"><span class="handle"></span></div>
+            <div class="leaf l"><span class="grille"></span><span class="panel"></span><span class="handle"></span></div>
+            <div class="leaf r"><span class="grille"></span><span class="panel"></span><span class="handle"></span></div>
           </div>
           <form class="ask off" id="ask" autocomplete="off">
             <label for="guess">你聽到了什麼？</label>
@@ -65,19 +92,11 @@
       </div>
     </div>
     <div class="side">
-      <div class="plate"><span class="road" id="plateRoad">造音城市</span><span class="num"><span id="plateNo">1</span><small>號</small></span></div>
-      <div class="bell-wrap"><button class="bellplate ready" id="bell" type="button" aria-label="按門鈴"><span class="bellkey"><span class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3v11.6a3.6 3.6 0 1 0 2 3.2V7.7c2.2.4 3.9 1.7 4.9 3.6.4-3.5-2.2-6.8-6.9-8.3z" fill="#fff"/></svg></span></span></button><span>門鈴</span></div>
-      <button class="mailbox green" id="mailbox" type="button" aria-label="打開信箱，讀這個聲音的故事" disabled>
-        <span class="mbx" aria-hidden="true"><span class="mbx-label"><span>信</span><span>箱</span></span><span class="mbx-flap"><span class="mbx-lock"></span><span class="mbx-slot"></span><span class="mbx-env"></span></span></span>
-        <span class="mb-hint" id="mbHint">開門後，信會投進來</span>
-      </button>
-      <div class="state" id="state" role="status">按下門鈴</div>
-      <div class="side-actions">
-        <button class="btn" id="replayBtn" type="button">再聽一次</button>
-        <button class="btn primary" id="nextBtn" type="button">下一戶</button>
-      </div>
+      <div class="bell-wrap"><button class="bellplate ready" id="bell" type="button" aria-label="按門鈴"><span class="bellkey"><span class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3v11.6a3.6 3.6 0 1 0 2 3.2V7.7c2.2.4 3.9 1.7 4.9 3.6.4-3.5-2.2-6.8-6.9-8.3z" fill="#fff"/></svg></span></span></button></div>
+      <div class="state" id="state" role="status"></div>
     </div>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><p></p></div>
   <div class="media" id="media"><video id="vid" playsinline preload="auto"></video></div>
 
   <!-- 信：SOUND STORY -->
@@ -145,7 +164,15 @@
 <!-- 設定（給你們自己用）：網址後面加 ?delay=3 可以改「先聽幾秒才能回答」；加 ?idle=180 可以改「幾秒沒人操作就回到首頁」 -->
 <script src="data/city.js"></script>
 <script src="data/sounds.js"></script>
+<script src="data/walls.js"></script>
 <script src="js/qrcode.js"></script>
 <script src="js/app.js"></script>
+<!-- 毛玻璃後面影像的「彎曲」效果：baseFrequency 越大波紋越細，scale 越大彎得越厲害 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="glassWarp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045 0.012" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 </body>
 </html>
