@@ -677,3 +677,16 @@ html,body,*{cursor:url("../art/cursor/ring.png") 16 13,auto;cursor:-webkit-image
 a,a *,button:not([disabled]),button:not([disabled]) *,[role="button"],label,select,summary,.slot,.slot *,.flip,.unit,[onclick]{cursor:url("../art/cursor/ring-hover.png") 16 13,pointer!important;cursor:-webkit-image-set(url("../art/cursor/ring-hover.png") 1x,url("../art/cursor/ring-hover@2x.png") 2x) 16 13,pointer!important}
 input[type="text"],input:not([type]),textarea,[contenteditable]{cursor:text!important}
 button[disabled],button[disabled] *,[aria-disabled="true"],[aria-disabled="true"] *{cursor:url("../art/cursor/ring.png") 16 13,auto!important;cursor:-webkit-image-set(url("../art/cursor/ring.png") 1x,url("../art/cursor/ring@2x.png") 2x) 16 13,auto!important}
+
+/* 自己畫的游標（js/app.js 的 cursor 區）：可以做「按下去慢慢變小、放開彈回來」的效果。
+   有它的時候把系統游標藏起來；打字的地方仍用一般游標 */
+html.own-cursor,html.own-cursor *{cursor:none!important}
+html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cursor textarea{cursor:text!important}
+.cur{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:32px;height:27px;margin:-13px 0 0 -16px;will-change:transform;opacity:0;transition:opacity .2s}
+.cur.on{opacity:1}
+.cur i{position:absolute;inset:0;background:url("../art/cursor/ring@2x.png") center/contain no-repeat;transform:scale(var(--s,1));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+.cur i+i{background-image:url("../art/cursor/ring-hover@2x.png");opacity:0}
+.cur.hot i:first-child{opacity:0}.cur.hot i+i{opacity:1}
+.cur.down i{transition:transform .9s cubic-bezier(.15,.6,.2,1)}
+.cur.up i{transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.cur.text{opacity:0}

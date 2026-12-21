@@ -671,3 +671,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   if(!P.includes(force))setInterval(set,3000);
 })();
 })();
+
+/* ---------- 游標：logo 的〇，按住會像壓下去一樣慢慢變小，放開彈回來 ---------- */
+(function cursor(){
+  if(!matchMedia('(pointer:fine)').matches)return;   /* 手機、平板不用 */
+  const MIN=.55;   /* 按到底縮到多小（1 = 原本大小） */
+  const c=document.createElement('div');c.className='cur';c.setAttribute('aria-hidden','true');c.innerHTML='<i></i><i></i>';
+  document.body.appendChild(c);document.documentElement.classList.add('own-cursor');
+  const HOT='a,button:not([disabled]),[role="button"]:not([aria-disabled="true"]),label,select,summary,.slot,.flip,.unit,[onclick]';
+  const TXT='input[type="text"],input:not([type]),textarea,[contenteditable]';
+  let x=-100,y=-100,raf=0;
+  const draw=()=>{raf=0;c.style.transform=`translate(${x}px,${y}px)`};
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    x=e.clientX;y=e.clientY;c.classList.add('on');if(!raf)raf=requestAnimationFrame(draw);
+    const t=e.target instanceof Element?e.target:null;
+    c.classList.toggle('hot',!!(t&&t.closest(HOT)));c.classList.toggle('text',!!(t&&t.closest(TXT)));
+  },{passive:true});
+  document.addEventListener('mouseleave',()=>c.classList.remove('on'));
+  addEventListener('blur',()=>c.classList.remove('on'));
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;c.classList.remove('up');c.classList.add('down');c.style.setProperty('--s',MIN)});
+  const release=()=>{c.classList.remove('down');c.classList.add('up');c.style.setProperty('--s',1)};
+  addEventListener('pointerup',release);addEventListener('pointercancel',release);
+})();
