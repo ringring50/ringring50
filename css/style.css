@@ -703,4 +703,4 @@ html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cu
 @media (prefers-reduced-motion:reduce){.loader{transition:opacity .4s,visibility 0s .4s}.loader.out{transform:none;opacity:0}}
 
 /* 「回到城市」放在門鈴下面 */
-.bell-wrap .back{position:static;margin-top:14px;white-space:nowrap}
+.bell-wrap .back{position:static;margin-top:64px;white-space:nowrap}
