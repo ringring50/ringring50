@@ -143,7 +143,7 @@ function buildStreet(){
     /* 新做法：一區用好幾棟不同的房子（data/city.js 的 buildings 清單），聲音從第一棟一樓開始往上住 */
     if(Array.isArray(z.buildings)&&z.buildings.length){
       if(bi>0){const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');if(CITY.separator!=='none')a.innerHTML=POLE;lane.appendChild(a)}
-      const g=document.createElement('section');g.className='zone';g.setAttribute('aria-label',`${z.label}，${zoneAll.length} 戶`);
+      const g=document.createElement('section');g.className='zone';g.setAttribute('aria-label',`${z.label}，${zoneAll.length} 戶`);g.dataset.zone=z.id;
       let k=0,i=0,guard=0;
       /* 只蓋有聲音住的房子：聲音住滿了就不再蓋（想讓清單上每一棟都出現，把 k<all.length 改成 (k<all.length||i<z.buildings.length)） */
       while(k<all.length&&guard++<500){
@@ -169,10 +169,12 @@ function buildStreet(){
       lane.appendChild(b);bi++;
     }
   });
-  /* 街尾的裝飾房子（data/city.js 的 endBuildings）：沒有門鈴，只是街景 */
-  (CITY.endBuildings||[]).forEach(id=>{const def=CITY.buildings[id];if(!def)return;
-    const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');lane.appendChild(a);
-    const g=document.createElement('section');g.className='zone';g.setAttribute('aria-hidden','true');g.appendChild(imageBuilding(def,[]));lane.appendChild(g)});
+  /* 裝飾房子（data/city.js 的 extraBuildings）：沒有門鈴，只是街景。after 寫哪一區，就放在那一區後面 */
+  (CITY.extraBuildings||[]).forEach(x=>{const def=CITY.buildings[x.id];if(!def)return;
+    const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');
+    const g=document.createElement('section');g.className='zone';g.setAttribute('aria-hidden','true');g.appendChild(imageBuilding(def,[]));
+    const ref=x.after&&lane.querySelector(`.zone[data-zone="${x.after}"]`);
+    if(ref){ref.after(a,g)}else lane.append(a,g)});
   const n=houses.length,v=houses.filter(hasMedia).length,heard=houses.filter(h=>mine(h.name)).length;
   $('streetSub').textContent=heard?`你聽過 ${heard} 戶，還有 ${v-heard} 戶等你按門鈴`:`${v} 戶的門後有聲音，挑一戶按門鈴`;
 }

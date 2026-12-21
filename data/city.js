@@ -36,10 +36,10 @@ window.CITY = {
      buildings：這一區用哪些房子、由左到右的順序（名字對應下面 buildings 裡的）
                 聲音會從第一棟的一樓開始往上住，住滿再換下一棟；房子不夠會從頭再用一次 */
   zones: [
-    { id:'nature',  label:'自然',     buildings:['b1391-0','b1415-0','b1391-1','b1416-0'] },
-    { id:'traffic', label:'交通',     buildings:['b1414-1','b1414-0','b1416-1'] },
-    { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1415-1','b1420-0','b1420-1','b1425-0','b1419-1'] },
-    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b1422-0','b1422-1','b1422-2','b1423-0','b1423-1','b1423-2','b1425-1'] }
+    { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
+    { id:'traffic', label:'交通',     buildings:['b1414-0','b1416-1'] },
+    { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1415-1','b1420-0','b1425-1'] },
+    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b1422-0','b1422-1','b1422-2','b1423-0','b1423-1'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
@@ -50,8 +50,8 @@ window.CITY = {
      slots ：每一戶（一個聲音）在圖上的位置，x、y、w、h 都是 0～1 的比例（左上角是 0,0）
              第一個是一樓，往下是二樓、三樓……
   ---------------------------------------------------- */
-  /* 街尾的裝飾房子（沒有門鈴）：售屋那棟 */
-  endBuildings: ['b-sale'],
+  /* 裝飾房子（沒有門鈴）：售屋那棟放在「宗教民俗」區後面，大約在整條街中間 */
+  extraBuildings: [ { id:'b-sale', after:'folk' } ],
   buildings: {
     'b-sale': { kind:'image', image:'art/buildings/b-sale.webp', slots:[] },
     /* 土地公廟（福德正神）＋金爐塔：比較寬，span 1.9 = 一般房子的 1.9 倍寬 */
