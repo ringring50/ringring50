@@ -668,3 +668,6 @@ body[data-time="night"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,
 
 /* 垃圾車：停在柏油路中間、稍微蓋到兩邊房子（往下 30px、左右各重疊 50px） */
 .bimg:has(>img[src*="b-truck"]){translate:0 30px;margin-inline:-30px 0;z-index:2}
+
+/* 一樓公佈欄按鈕先拿掉（想要回來：index.html 的 boardBtn 刪掉 hidden） */
+#boardBtn[hidden]{display:none!important}
