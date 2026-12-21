@@ -516,7 +516,10 @@ async function showCard(items,fromLink){
     fl.addEventListener('click',()=>{const on=!fl.classList.contains('on');fl.classList.toggle('on',on);fl.setAttribute('aria-pressed',on?'true':'false')});
     const acts=document.createElement('div');acts.className='pc-acts';
     const tip=document.createElement('small');tip.textContent='點明信片翻面';acts.appendChild(tip);
-    if(!IN_PREVIEW)[['正面',fd,'front'],['背面',bd,'back']].forEach(([t,d,k])=>{if(!d)return;const a=document.createElement('a');a.className='linkbtn';a.textContent='下載'+t;a.href=d;a.download=`聆鈴五0_${it.name}_${k}.jpg`;acts.appendChild(a)});
+    /* 下載正面／背面的連結先拿掉 */
+    /* 正面中間的照片換成這個聲音的影片（靜音、自動循環播放） */
+    {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+      v.addEventListener('error',()=>v.remove());fl.querySelector('.face.front').appendChild(v);v.play().catch(()=>{})}}
     box.append(fl,acts);grid.appendChild(box);
   }
   if(qr)$('qrBox').appendChild(qr);
@@ -531,7 +534,7 @@ async function showCard(items,fromLink){
     list.appendChild(a);
   });
 }
-function closeCard(){$('cardWrap').hidden=true;$('cardList').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
+function closeCard(){$('cardWrap').hidden=true;$('cardWrap').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
 $('cardClose').addEventListener('click',closeCard);
 $('cardEnter').addEventListener('click',closeCard);
 $('cardAgain').addEventListener('click',()=>{closeCard();openEnv()});

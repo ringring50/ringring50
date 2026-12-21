@@ -707,3 +707,8 @@ html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cu
 
 /* 跑馬燈標題「台灣日常聲音收藏」：藍色、粗一點 */
 .led-seq .led-title{color:var(--blue);font-weight:900}
+
+/* 明信片頁：QR code 先拿掉；正面照片位置換成影片（位置對應明信片畫布 1200×1800 裡的照片框 0,149,944×1398） */
+.card-row .qr{display:none}
+.card-row{justify-content:flex-end}
+.face .pc-video{position:absolute;left:0;top:8.278%;width:78.667%;height:77.667%;object-fit:cover;display:block;background:#222}
