@@ -503,7 +503,7 @@ async function showCard(items,fromLink){
   $('cardTitle').textContent=fromLink?'有人寄給你聲音明信片':'你的聲音明信片';
   $('cardStatus').textContent='明信片製作中……';$('qrBox').innerHTML='';
   const grid=$('cardGrid');grid.innerHTML='';
-  $('cardAgain').hidden=fromLink;$('cardDone').hidden=fromLink;$('cardEnter').hidden=!fromLink;
+  $('cardAgain').hidden=fromLink;$('cardDone').hidden=true; /* 「完成，換下一位」先拿掉 */$('cardEnter').hidden=!fromLink;
   const url=cardLink(items);let qr=null;try{qr=qrCanvas(url,300)}catch(e){}
   for(const it of items){
     const fc=await drawFront(it),bc=await drawBack(it),fd=jpg(fc),bd=jpg(bc);
