@@ -50,7 +50,10 @@ window.CITY = {
      slots ：每一戶（一個聲音）在圖上的位置，x、y、w、h 都是 0～1 的比例（左上角是 0,0）
              第一個是一樓，往下是二樓、三樓……
   ---------------------------------------------------- */
+  /* 街尾的裝飾房子（沒有門鈴）：售屋那棟 */
+  endBuildings: ['b-sale'],
   buildings: {
+    'b-sale': { kind:'image', image:'art/buildings/b-sale.webp', slots:[] },
     /* 土地公廟（福德正神）＋金爐塔：比較寬，span 1.9 = 一般房子的 1.9 倍寬 */
     'b-temple': { kind:'image', image:'art/buildings/b-temple.webp', span:1.9,
       slots:[{x: 0.30, y: 0.47, w: 0.69, h: 0.52},{x: 0.02, y: 0.04, w: 0.27, h: 0.95}] },

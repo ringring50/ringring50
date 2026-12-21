@@ -169,6 +169,10 @@ function buildStreet(){
       lane.appendChild(b);bi++;
     }
   });
+  /* 街尾的裝飾房子（data/city.js 的 endBuildings）：沒有門鈴，只是街景 */
+  (CITY.endBuildings||[]).forEach(id=>{const def=CITY.buildings[id];if(!def)return;
+    const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');lane.appendChild(a);
+    const g=document.createElement('section');g.className='zone';g.setAttribute('aria-hidden','true');g.appendChild(imageBuilding(def,[]));lane.appendChild(g)});
   const n=houses.length,v=houses.filter(hasMedia).length,heard=houses.filter(h=>mine(h.name)).length;
   $('streetSub').textContent=heard?`你聽過 ${heard} 戶，還有 ${v-heard} 戶等你按門鈴`:`${v} 戶的門後有聲音，挑一戶按門鈴`;
 }
