@@ -120,7 +120,7 @@ function placePoles(){
   /* 第一次排的時候隨機挑房子（每棟最多一個），之後視窗改大小只重新算位置、不重新抽 */
   const props=[...box.querySelectorAll('.prop')];
   if(props.some(im=>im.dataset.i==null)){
-    const idx=bims.map((_,i)=>i).sort(()=>Math.random()-.5);
+    const idx=bims.map((_,i)=>i).filter(i=>!/truck/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
     props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(.25+Math.random()*.5).toFixed(2);if(im.src.includes('cone')&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});

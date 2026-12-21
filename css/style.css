@@ -665,3 +665,6 @@ body[data-time="night"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,
 .toast.at-box.on p{animation:bubblePop .5s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes bubblePop{0%{transform:scale(.3) translateY(24px);opacity:0}60%{transform:scale(1.06) translateY(-3px);opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast.at-box.on p{animation:none;transform:none;opacity:1}}
+
+/* 垃圾車：停在柏油路中間、稍微蓋到兩邊房子（往下 30px、左右各重疊 50px） */
+.bimg:has(>img[src*="b-truck"]){translate:0 30px;margin-inline:-30px 0;z-index:2}
