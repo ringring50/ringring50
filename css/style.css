@@ -704,3 +704,6 @@ html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cu
 
 /* 「回到城市」放在門鈴下面 */
 .bell-wrap .back{position:static;margin-top:64px;white-space:nowrap}
+
+/* 跑馬燈標題「台灣日常聲音收藏」：藍色、粗一點 */
+.led-seq .led-title{color:var(--blue);font-weight:900}
