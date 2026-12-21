@@ -17,6 +17,8 @@
 
 <!-- ============ 1. 讀取頁 ============ -->
 <div class="loader" id="loader" role="status" aria-label="讀取中">
+  <!-- 聲音的漣漪：橘色同心圓從中間往外散開 -->
+  <div class="ripple" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="loader-logo">
     <img src="art/loader_logo.webp" alt="聆鈴五0 RING-RING 50">
     <img class="loader-zero" src="art/loader_zero.webp" alt="">
@@ -44,7 +46,7 @@
     <img class="brand" src="art/logo.png" alt="聆鈴五0">
     <div class="tools">
       <button class="icon-btn" id="envBtn" type="button" aria-label="我的信封" title="我的信封">
-        <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="1.5"/><path d="M2 3l14 10L30 3"/></svg>
+        <img class="env-img env-closed" src="art/envelope.webp" alt=""><img class="env-img env-open" src="art/envelope-open.webp" alt="">
         <span class="env-count" id="envCount">0/3</span>
       </button>
       <button class="icon-btn" id="boardBtn" type="button" aria-label="一樓公佈欄" title="一樓公佈欄">
@@ -52,6 +54,8 @@
       </button>
     </div>
   </div>
+  <!-- LED 跑馬燈：自動列出 data/sounds.js 裡收錄的聲音（樣式在 css/style.css 搜尋 LED） -->
+  <div class="led" aria-label="目前收錄的聲音"><div class="led-track" id="ledTrack" aria-hidden="true"></div></div>
   <div id="msg" role="status"></div>
   <div class="city-area">
     <!-- 藍天：雲由 js/app.js 產生（雲的數量、速度在 js/app.js 搜尋 SKY；雲的圖在 art/clouds/） -->
@@ -80,12 +84,6 @@
             <div class="leaf l"><span class="grille"></span><span class="panel"></span><span class="handle"></span></div>
             <div class="leaf r"><span class="grille"></span><span class="panel"></span><span class="handle"></span></div>
           </div>
-          <form class="ask off" id="ask" autocomplete="off">
-            <label for="guess">你聽到了什麼？</label>
-            <p class="hint">寫下你聽到的聲音，或它讓你想到的事</p>
-            <input id="guess" maxlength="30" placeholder="例如：下雨天的鐵皮屋">
-            <div class="row"><button class="linkbtn" id="skipBtn" type="button">我聽不出來</button><button class="btn primary" id="guessBtn" type="submit">開門</button></div>
-          </form>
           <div class="yours" id="yours" hidden></div>
           <div class="door-note" id="doorNote" hidden><b>這一戶還在錄音中</b><small>coming soon</small></div>
         </div>
@@ -96,6 +94,15 @@
       <div class="state" id="state" role="status"></div>
     </div>
   </div>
+  <!-- 寫下聽到的聲音：全螢幕信紙（樣式在 css/style.css 搜尋「信紙」） -->
+  <form class="ask off" id="ask" autocomplete="off">
+    <div class="ask-paper">
+      <label for="guess">你聽到了什麼？</label>
+      <p class="hint">寫下你聽到的聲音，或它讓你想到的事</p>
+      <input id="guess" maxlength="30" placeholder="例如：下雨天的鐵皮屋">
+      <div class="row"><button class="linkbtn" id="skipBtn" type="button">我聽不出來</button><button class="btn primary" id="guessBtn" type="submit">開門</button></div>
+    </div>
+  </form>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><p></p></div>
   <div class="media" id="media"><video id="vid" playsinline preload="auto"></video></div>
 

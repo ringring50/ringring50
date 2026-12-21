@@ -87,28 +87,69 @@ function tilesBuilding(def,list,zone,bi){
 function imageBuilding(def,list){
   const box=document.createElement('div');box.className='bimg';
   /* 所有房子一樣寬（data/city.js 的 buildingWidth）；沒設定就用每棟的 height */
-  if(CITY.buildingWidth){box.classList.add('fixw');box.style.width=`calc(var(--uh) * ${CITY.buildingWidth})`}else box.style.height=`calc(var(--uh) * ${def.height||4})`;
+  if(CITY.buildingWidth){box.classList.add('fixw');box.style.width=`calc(var(--uh) * ${CITY.buildingWidth*(def.span||1)})`}else box.style.height=`calc(var(--uh) * ${def.height||4})`;
   const img=document.createElement('img');img.src=def.image;img.alt='';img.draggable=false;box.appendChild(img);
   list.forEach((h,i)=>{const s=def.slots[i];if(!s)return;
     const b=document.createElement('button');b.type='button';b.className='slot';b.setAttribute('aria-label',label(h));
     Object.assign(b.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});
+    /* 滑鼠移上去時，橘色只蓋在房子本身（用房子的圖當遮罩） */
+    b.style.setProperty('--mask',`url("${new URL(def.image,location.href).href}")`);b.style.setProperty('--mw',(100/s.w)+'%');b.style.setProperty('--mh',(100/s.h)+'%');
+    b.style.setProperty('--mx',(s.w<1?s.x/(1-s.w)*100:0)+'%');b.style.setProperty('--my',(s.h<1?s.y/(1-s.h)*100:0)+'%');
     b.append(badge(h));
     h.img=def.image;h.slotIdx=i;h.tint='none';b.addEventListener('click',()=>openHouse(h,b));box.appendChild(b)});
   return box;
 }
+/* 電線桿：三根，站在人行道上（房子前面），大約在整條街的 1/6、3/6、5/6，再對齊到最近的「兩棟房子之間」。
+   圖在 art/pole1～3.webp；POLE_H 是高度（幾個樓層單位）；shaft 是桿子在圖裡的左右位置（0～1） */
+/* 街上的小東西：請勿停車的架子、三角錐，各 count 個，每次打開網頁隨機擺在不同房子前面（h 是高度） */
+const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38}];
+const POLES=[{src:'art/pole1.webp',h:749,shaft:.49},{src:'art/pole2.webp',h:752,shaft:.2},{src:'art/pole3.webp',h:760,shaft:.55}],POLE_H=2.6;
+function addPoles(){
+  const box=document.createElement('div');box.className='poles';box.setAttribute('aria-hidden','true');
+  POLES.forEach(p=>{const im=document.createElement('img');im.src=p.src;im.alt='';im.draggable=false;
+    im.style.height=`calc(var(--uh) * ${POLE_H*p.h/760})`;im.style.translate=`${-p.shaft*100}% 0`;box.appendChild(im)});
+  PROPS.forEach(p=>{for(let n=0;n<p.count;n++){const im=document.createElement('img');im.className='prop';im.src=p.src;im.alt='';im.draggable=false;
+    im.style.height=`calc(var(--uh) * ${p.h})`;box.appendChild(im)}});
+  lane.appendChild(box);requestAnimationFrame(placePoles);
+}
+function placePoles(){
+  const box=lane.querySelector('.poles');if(!box)return;
+  const off=el=>{let x=0;while(el&&el!==lane){x+=el.offsetLeft;el=el.offsetParent}return x};
+  /* 街上的小東西：放在某一棟房子前面（building 是 data/city.js 裡的房子名字，x 是在那棟房子的哪裡 0～1，h 是高度） */
+  const bims=[...lane.querySelectorAll('.bimg')];
+  /* 第一次排的時候隨機挑房子（每棟最多一個），之後視窗改大小只重新算位置、不重新抽 */
+  const props=[...box.querySelectorAll('.prop')];
+  if(props.some(im=>im.dataset.i==null)){
+    const idx=bims.map((_,i)=>i).sort(()=>Math.random()-.5);
+    props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(.25+Math.random()*.5).toFixed(2);if(im.src.includes('cone')&&Math.random()<.5)im.style.scale='-1 1'});
+  }
+  props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
+  const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth]}).sort((a,b)=>a[0]-b[0]);
+  const gaps=[];for(let i=0;i<bs.length-1;i++)gaps.push((bs[i][1]+bs[i+1][0])/2);
+  const W=lane.scrollWidth,used=new Set();
+  [...box.children].filter(e=>!e.classList.contains('prop')).forEach((im,i)=>{const t=W*(i*2+1)/6;let best=null;
+    gaps.forEach((g,k)=>{if(used.has(k))return;if(best==null||Math.abs(g-t)<Math.abs(gaps[best]-t))best=k});
+    if(best!=null){used.add(best);im.style.left=gaps[best]+'px'}else im.style.left=t+'px'});
+}
+addEventListener('resize',()=>requestAnimationFrame(placePoles));
 function buildStreet(){
-  lane.innerHTML='';let bi=0;
+  lane.innerHTML='';let bi=0;addPoles();
   const zones=CITY.zones.slice();if(houses.some(h=>!h.zone))zones.push({id:null,label:'其他',building:(CITY.zones[0]||{}).building});
   zones.forEach(z=>{
-    const all=houses.filter(h=>h.zone===z.id);if(!all.length)return;
+    const zoneAll=houses.filter(h=>h.zone===z.id);if(!zoneAll.length)return;
+    /* 指定給某一棟的聲音（data/city.js 裡 sound:'垃圾車' 這種），不參加一般的排隊 */
+    const pinned=new Set(Object.values(CITY.buildings).map(d=>d&&d.sound).filter(Boolean));
+    const all=zoneAll.filter(h=>!pinned.has(h.name));
     /* 新做法：一區用好幾棟不同的房子（data/city.js 的 buildings 清單），聲音從第一棟一樓開始往上住 */
     if(Array.isArray(z.buildings)&&z.buildings.length){
       if(bi>0){const a=document.createElement('div');a.className='alley';a.setAttribute('aria-hidden','true');if(CITY.separator!=='none')a.innerHTML=POLE;lane.appendChild(a)}
-      const g=document.createElement('section');g.className='zone';g.setAttribute('aria-label',`${z.label}，${all.length} 戶`);
+      const g=document.createElement('section');g.className='zone';g.setAttribute('aria-label',`${z.label}，${zoneAll.length} 戶`);
       let k=0,i=0,guard=0;
+      /* 只蓋有聲音住的房子：聲音住滿了就不再蓋（想讓清單上每一棟都出現，把 k<all.length 改成 (k<all.length||i<z.buildings.length)） */
       while(k<all.length&&guard++<500){
         const def=CITY.buildings[z.buildings[i%z.buildings.length]];i++;
         if(!def||def.kind!=='image'||!(def.slots||[]).length)continue;
+        if(def.sound){const pin=zoneAll.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin));continue}
         const list=all.slice(k,k+def.slots.length);k+=def.slots.length;
         g.appendChild(imageBuilding(def,list));
       }
@@ -134,14 +175,20 @@ function buildStreet(){
 /* ---------- SKY：藍天上飄的雲（雲的圖在 art/clouds/；COUNT 幾朵、SPEED 飄過一次幾秒，越大越慢） ---------- */
 (function sky(){
   const el=$('sky');if(!el)return;
-  /* 目前先不放雲（COUNT=0）。自己畫好雲後：圖放進 art/clouds/、改下面 CLOUDS 的檔名，再把 COUNT 改回 8～10 */
-  const COUNT=0,SPEED=[90,200];
-  /* 雲的圖：c1～c5 積雲、c6～c7 層雲（扁長）、c8～c9 卷雲（一縷一縷） */
+  /* 雲：art/clouds/u1～u10 是你們自己畫的雲。COUNT 天上同時有幾朵，SPEED 飄過整個畫面要幾秒（越大越慢） */
+  const COUNT=10,SPEED=[110,220];
+  /* w：顯示寬度範圍（px）；high：高空的薄雲（在後面、比較淡）；thin：中間高度的扁雲 */
   const CLOUDS=[
-    {src:'art/clouds/c1.webp',w:[260,420]},{src:'art/clouds/c2.webp',w:[200,320]},{src:'art/clouds/c3.webp',w:[320,520]},
-    {src:'art/clouds/c4.webp',w:[140,220]},{src:'art/clouds/c5.webp',w:[260,420]},
-    {src:'art/clouds/c6.webp',w:[380,620],thin:1},{src:'art/clouds/c7.webp',w:[300,480],thin:1},
-    {src:'art/clouds/c8.webp',w:[420,700],high:1},{src:'art/clouds/c9.webp',w:[320,520],high:1}
+    {src:'art/clouds/u1.webp',w:[260,380]},
+    {src:'art/clouds/u2.webp',w:[150,210],high:1},
+    {src:'art/clouds/u3.webp',w:[210,300],thin:1},
+    {src:'art/clouds/u4.webp',w:[220,320],thin:1},
+    {src:'art/clouds/u5.webp',w:[240,340],high:1},
+    {src:'art/clouds/u6.webp',w:[170,250]},
+    {src:'art/clouds/u7.webp',w:[240,340]},
+    {src:'art/clouds/u8.webp',w:[230,330],high:1},
+    {src:'art/clouds/u9.webp',w:[300,420]},
+    {src:'art/clouds/u10.webp',w:[140,200],thin:1}
   ];
   const r=mulberry32(20261217);
   for(let i=0;i<COUNT;i++){
@@ -155,12 +202,13 @@ function buildStreet(){
     /* 遠的雲（高、薄）在後面，近的積雲在前面 */
     d.style.zIndex=c.high?1:c.thin?2:3;
     const img=document.createElement('img');img.src=c.src;img.alt='';img.draggable=false;
+    /* 偶爾淡出淡入：每朵雲的週期 40～90 秒，起點錯開 */
+    img.style.animationDuration=(40+r()*50)+'s';img.style.animationDelay=(-r()*90)+'s';
     if(r()<.5)img.style.transform='scaleX(-1)';
     d.appendChild(img);el.appendChild(d);
   }
 })();
 laneWrap.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&laneWrap.scrollWidth>laneWrap.clientWidth){laneWrap.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-
 /* ---------- 畫面切換 ---------- */
 function show(el){el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('gone')))}
 function hide(el){el.classList.add('gone');setTimeout(()=>{if(el.classList.contains('gone'))el.hidden=true},520)}
@@ -187,7 +235,7 @@ function applyWall(h){
 }
 /* 門的樣式：鐵皮屋配咖啡色鋁門或紅鐵門，公寓配白鋁門、白鐵門等；用門牌號碼輪流挑 */
 const DOOR_STYLES={tin:['brown','red'],apt:['white','steel','brown','hex']};
-function applyDoor(h){const w=(window.WALLS||{})[h.img];const list=DOOR_STYLES[w?w.type:'apt'];scene.dataset.door=list[h.no%list.length]}
+function applyDoor(h){const w=(window.WALLS||{})[h.img];if(w&&w.door){scene.dataset.door=Array.isArray(w.door)?(w.door[h.slotIdx]||w.door[0]):w.door;return}const list=DOOR_STYLES[w?w.type:'apt'];scene.dataset.door=list[h.no%list.length]}
 function setupScene(h){
   stopMedia();clearTimers();closeLetter(true);cur=h;
   applyWall(h);applyDoor(h);
@@ -225,9 +273,9 @@ function openDoor(text){
   if(phase!=='listen')return;
   phase='watch';ask.classList.add('off');door.dataset.open='true';media.classList.add('clear');
   $('bigSign').textContent=cur.name;$('bigSign').classList.remove('hidden-name');
-  const y=$('yours');y.hidden=false;y.textContent='';
-  if(text){y.append('你寫的：');const b=document.createElement('b');b.textContent=`「${text}」`;y.append(b)}else y.textContent='你直接開了門';
-  later(()=>{y.hidden=true},4500);
+  /* 有寫字才顯示「你寫的：」；按「我聽不出來」直接開門就不跳任何框 */
+  const y=$('yours');y.textContent='';y.hidden=!text;
+  if(text){y.append('你寫的：');const b=document.createElement('b');b.textContent=`「${text}」`;y.append(b);later(()=>{y.hidden=true},4500)}
   vid.loop=false;
   state(`門開了，原來是「${cur.name}」`);
   later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('');showToast('有一封信投進信箱了')}},1300);
@@ -269,7 +317,10 @@ function replay(){if(!cur)return;setupScene(cur);if(hasMedia(cur))later(ring,350
 bell.addEventListener('click',()=>{if(phase==='ready')ring();else if(cur&&hasMedia(cur)&&phase!=='off'&&phase!=='chime')replay()});
 /* 全螢幕提示，2 秒後自動消失（改 ms=2000 的數字，1000 = 1 秒） */
 let toastT=null;
-function showToast(t,ms=2000){const el=$('toast');el.querySelector('p').textContent=t;el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+/* 彈窗從出現到完全消失總共 2 秒（含淡入淡出），改 ms 就好 */
+function showToast(t,ms=2000){ms=Math.max(300,ms-350);const el=$('toast');el.querySelector('p').textContent=t;el.hidden=false;
+  /* 從信箱上方彈出來 */const mb=$('mailbox'),r=mb&&mb.getBoundingClientRect();if(r&&r.width){el.classList.add('at-box');el.style.left=(r.left+r.width/2)+'px';el.style.top=r.top+'px'}else el.classList.remove('at-box');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   clearTimeout(toastT);toastT=setTimeout(hideToast,ms)}
 function hideToast(){const el=$('toast');clearTimeout(toastT);el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},400)}
 $('backBtn').addEventListener('click',backToStreet);
@@ -586,4 +637,37 @@ function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!/#card=/.test(loca
 updateEnvCount();buildStreet();checkHash();
 /* 測試用：window.__ll50 讓開發時可以直接叫出明信片 */
 window.__ll50={houses,showCard,drawFront,drawBack};
+
+/* ---------- 按鈕按下去：整張撕掉的動畫（樣式在 css/style.css 搜尋「撕」） ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||REDUCED)return;
+  b.classList.remove('torn');void b.offsetWidth;b.classList.add('torn');setTimeout(()=>b.classList.remove('torn'),650)},true);
+
+/* ---------- LED 跑馬燈：列出目前收錄的聲音 ---------- */
+(function led(){
+  const track=$('ledTrack');if(!track)return;
+  const SPEED=40; /* 每秒移動幾 px，越大越快 */
+  const names=houses.map(h=>h.name);
+  const seq=()=>{const s=document.createElement('span');s.className='led-seq';
+    /* 只列聲音名稱，每個名稱前面一個小圈圈 */
+    names.forEach(n=>{const d=document.createElement('i');s.append(d,n)});
+    return s};
+  track.append(seq(),seq());
+  const fit=()=>{const w=track.firstChild.getBoundingClientRect().width;if(!w)return;
+    track.style.setProperty('--led-w',w+'px');track.style.animationDuration=(w/SPEED)+'s'};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('resize',fit);
+})();
+
+/* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
+   測試用：網址後面加 ?time=night（固定夜晚，也可以 day、dusk），或 ?cycle=20（每 20 秒換一次） */
+(function timeOfDay(){
+  /* 只保留白天。想恢復黃昏、夜晚的循環，把下面這行改回 ['day','dusk','night'] */
+  const P=['day'];
+  const q=new URLSearchParams(location.search);
+  const force=q.get('time');
+  const SEC=Math.max(5,+q.get('cycle')||600); /* 每一段幾秒：600 = 10 分鐘 */
+  document.body.style.setProperty('--tod-fade',Math.min(40,SEC*.4)+'s');
+  const set=()=>{document.body.dataset.time=P.includes(force)?force:P[Math.floor(Date.now()/1000/SEC)%P.length]};
+  set();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('tod-ready')));
+  if(!P.includes(force))setInterval(set,3000);
+})();
 })();

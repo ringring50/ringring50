@@ -1,6 +1,9 @@
 /* 自動產生：每棟房子每一戶（由下往上）的牆面顏色，門口頁的背景會用這個顏色。
    type：tin 是鐵皮屋（直條浪板紋），apt 是公寓（粉光牆面）。想換顏色直接改這裡的色碼。 */
 window.WALLS={
+ "art/buildings/b-temple.webp": {"type":"apt","walls":["#C9C2B2","#B8A9A3"],"door":["red","steel"]},
+ "art/buildings/b-truck.webp": {"type":"tin","walls":["#E8C23A"],"door":"steel"},
+ "art/buildings/b-stall.webp": {"type":"apt","walls":["#E2D3A8","#E2D3A8"],"door":["white","brown"]},
  "art/buildings/b1391-0.webp": {
   "type": "tin",
   "walls": [

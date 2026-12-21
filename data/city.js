@@ -17,7 +17,7 @@ window.CITY = {
   /* 區和區之間的巷子要放什麼：'pole' = 電線桿，'none' = 空白 */
 
   /* 每一棟房子在畫面上的寬度（一層樓高的幾倍）。所有房子一樣寬；改大房子就變大 */
-  buildingWidth: 1.7,
+  buildingWidth:2.1,
 
   /* 下面要不要顯示「自然／交通…」分類牌：true / false */
   zoneSigns: false,
@@ -38,8 +38,8 @@ window.CITY = {
   zones: [
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1415-0','b1391-1','b1416-0'] },
     { id:'traffic', label:'交通',     buildings:['b1414-1','b1414-0','b1416-1'] },
-    { id:'folk',    label:'宗教民俗', buildings:['b1415-1','b1420-0','b1420-1','b1425-0','b1419-1'] },
-    { id:'people',  label:'人文',     buildings:['b1422-0','b1422-1','b1422-2','b1423-0','b1423-1','b1423-2','b1425-1'] }
+    { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1415-1','b1420-0','b1420-1','b1425-0','b1419-1'] },
+    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b1422-0','b1422-1','b1422-2','b1423-0','b1423-1','b1423-2','b1425-1'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
@@ -51,6 +51,15 @@ window.CITY = {
              第一個是一樓，往下是二樓、三樓……
   ---------------------------------------------------- */
   buildings: {
+    /* 土地公廟（福德正神）＋金爐塔：比較寬，span 1.9 = 一般房子的 1.9 倍寬 */
+    'b-temple': { kind:'image', image:'art/buildings/b-temple.webp', span:1.9,
+      slots:[{x: 0.30, y: 0.47, w: 0.69, h: 0.52},{x: 0.02, y: 0.04, w: 0.27, h: 0.95}] },
+    /* 小吃攤的兩層樓房子 */
+    /* 垃圾車：只住「垃圾車」這個聲音（sound 指定聲音名稱）；span 是寬度倍數 */
+    'b-truck': { kind:'image', image:'art/buildings/b-truck.webp', span:1.5, sound:'垃圾車',
+      slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-stall': { kind:'image', image:'art/buildings/b-stall.webp',
+      slots:[{x: 0.03, y: 0.55, w: 0.94, h: 0.44},{x: 0.11, y: 0.10, w: 0.82, h: 0.43}] },
     'b1391-0': { kind:'image', image:'art/buildings/b1391-0.webp', height:3.37,
       slots:[{x: 0.06, y: 0.51, w: 0.88, h: 0.48}, {x: 0.06, y: 0.01, w: 0.88, h: 0.48}] },
     'b1391-1': { kind:'image', image:'art/buildings/b1391-1.webp', height:2.33,
