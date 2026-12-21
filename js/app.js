@@ -497,6 +497,7 @@ async function drawBack(it){
   return c;
 }
 const jpg=c=>{try{return c.toDataURL('image/jpeg',.9)}catch(e){return null}};
+const TILT=10; /* 明信片跟著滑鼠傾斜的角度（度），越大越明顯 */
 async function showCard(items,fromLink){
   $('cardWrap').hidden=false;$('cardClose').focus();
   $('cardTitle').textContent=fromLink?'有人寄給你聲音明信片':'你的聲音明信片';
@@ -514,14 +515,21 @@ async function showCard(items,fromLink){
     if(bd)fl.querySelector('.back img').src=bd;else fl.querySelector('.back img').replaceWith(bc);
     const fi=fl.querySelector('.front img'),bi=fl.querySelector('.back img');if(fi)fi.alt=`${it.name} 明信片正面`;if(bi)bi.alt=`${it.name} 明信片背面：故事與屬於我的記憶`;
     fl.addEventListener('click',()=>{const on=!fl.classList.contains('on');fl.classList.toggle('on',on);fl.setAttribute('aria-pressed',on?'true':'false')});
-    const acts=document.createElement('div');acts.className='pc-acts';
-    const tip=document.createElement('small');tip.textContent='點明信片翻面';acts.appendChild(tip);
     /* 下載正面／背面的連結先拿掉 */
     /* 正面中間的照片換成這個聲音的影片（靜音、自動循環播放） */
     {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
       v.addEventListener('error',()=>v.remove());fl.querySelector('.face.front').appendChild(v);v.play().catch(()=>{})}}
-    box.append(fl,acts);grid.appendChild(box);
+    box.append(fl);grid.appendChild(box);
+    /* 滑鼠移上去：這張放大往前、跟著滑鼠微微傾斜，影片出聲（其他張靜音） */
+    box.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;box.classList.add('hot');
+      grid.querySelectorAll('.pc-video').forEach(v=>{v.muted=true});const v=box.querySelector('.pc-video');if(v){v.muted=false;v.play().catch(()=>{v.muted=true})}});
+    box.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=box.getBoundingClientRect();
+      const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+      box.style.setProperty('--ry',(px*TILT)+'deg');box.style.setProperty('--rx',(-py*TILT)+'deg');box.style.setProperty('--mx',(px*6)+'px');box.style.setProperty('--my',(py*6)+'px')});
+    box.addEventListener('pointerleave',()=>{box.classList.remove('hot');['--rx','--ry','--mx','--my'].forEach(k=>box.style.removeProperty(k));const v=box.querySelector('.pc-video');if(v)v.muted=true});
   }
+  /* 「點明信片翻面」只出現一次，放在所有明信片下面 */
+  {const old=$('pcTip');if(old)old.remove();const tip=document.createElement('p');tip.id='pcTip';tip.className='pc-tip';tip.textContent='點明信片翻面';grid.after(tip)}
   if(qr)$('qrBox').appendChild(qr);
   $('cardLink').href=url;
   $('cardStatus').textContent=fromLink?'這些明信片裡的聲音，都在下面':`掃 QR code，用手機帶走這 ${items.length} 張明信片`;
