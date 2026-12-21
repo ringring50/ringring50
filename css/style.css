@@ -671,3 +671,9 @@ body[data-time="night"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,
 
 /* 一樓公佈欄按鈕先拿掉（想要回來：index.html 的 boardBtn 刪掉 hidden） */
 #boardBtn[hidden]{display:none!important}
+
+/* 滑鼠游標：logo 的〇。平常白底橘框（ring），可以點的地方變橘底白框（ring-hover）。圖在 art/cursor/ */
+html,body,*{cursor:url("../art/cursor/ring.png") 16 13,auto;cursor:-webkit-image-set(url("../art/cursor/ring.png") 1x,url("../art/cursor/ring@2x.png") 2x) 16 13,auto}
+a,a *,button:not([disabled]),button:not([disabled]) *,[role="button"],label,select,summary,.slot,.slot *,.flip,.unit,[onclick]{cursor:url("../art/cursor/ring-hover.png") 16 13,pointer!important;cursor:-webkit-image-set(url("../art/cursor/ring-hover.png") 1x,url("../art/cursor/ring-hover@2x.png") 2x) 16 13,pointer!important}
+input[type="text"],input:not([type]),textarea,[contenteditable]{cursor:text!important}
+button[disabled],button[disabled] *,[aria-disabled="true"],[aria-disabled="true"] *{cursor:url("../art/cursor/ring.png") 16 13,auto!important;cursor:-webkit-image-set(url("../art/cursor/ring.png") 1x,url("../art/cursor/ring@2x.png") 2x) 16 13,auto!important}
