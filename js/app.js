@@ -676,7 +676,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
 (function cursor(){
   if(!matchMedia('(pointer:fine)').matches)return;   /* 手機、平板不用 */
   const MIN=.55;   /* 按到底縮到多小（1 = 原本大小） */
-  const c=document.createElement('div');c.className='cur';c.setAttribute('aria-hidden','true');c.innerHTML='<i></i><i></i>';
+  const c=document.createElement('div');c.className='cur';c.setAttribute('aria-hidden','true');c.innerHTML='<b><i></i><i></i></b>';const spin=c.firstChild;let lastHot=null;
   document.body.appendChild(c);document.documentElement.classList.add('own-cursor');
   const HOT='a,button:not([disabled]),[role="button"]:not([aria-disabled="true"]),label,select,summary,.slot,.flip,.unit,[onclick]';
   const TXT='input[type="text"],input:not([type]),textarea,[contenteditable]';
@@ -686,7 +686,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
     if(e.pointerType!=='mouse')return;
     x=e.clientX;y=e.clientY;c.classList.add('on');if(!raf)raf=requestAnimationFrame(draw);
     const t=e.target instanceof Element?e.target:null;
-    c.classList.toggle('hot',!!(t&&t.closest(HOT)));c.classList.toggle('text',!!(t&&t.closest(TXT)));
+    const h=t&&t.closest(HOT);c.classList.toggle('hot',!!h);
+    /* 移到一個新的可以按的東西上：快速順時針轉一圈 */
+    if(h&&h!==lastHot){spin.classList.remove('spin');void spin.offsetWidth;spin.classList.add('spin')}
+    lastHot=h;c.classList.toggle('text',!!(t&&t.closest(TXT)));
   },{passive:true});
   document.addEventListener('mouseleave',()=>c.classList.remove('on'));
   addEventListener('blur',()=>c.classList.remove('on'));
