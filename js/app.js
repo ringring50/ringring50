@@ -679,8 +679,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
    測試用：網址後面加 ?time=night（固定夜晚，也可以 day、dusk），或 ?cycle=20（每 20 秒換一次） */
 (function timeOfDay(){
-  /* 只保留白天。想恢復黃昏、夜晚的循環，把下面這行改回 ['day','dusk','night'] */
-  const P=['day'];
+  /* 清晨 → 白天 → 黃昏 → 夜晚，每一段 10 分鐘（SEC）。只想要白天就改成 ['day'] */
+  const P=['dawn','day','dusk','night'];
+  {const sky=$('sky');if(sky&&!sky.querySelector('.sky-dawn')){const d=document.createElement('div');d.className='sky-dawn';sky.prepend(d)}}
   const q=new URLSearchParams(location.search);
   const force=q.get('time');
   const SEC=Math.max(5,+q.get('cycle')||600); /* 每一段幾秒：600 = 10 分鐘 */

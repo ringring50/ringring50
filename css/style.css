@@ -730,3 +730,19 @@ html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cu
 .x-close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .cardbox .card-row{justify-content:center}
 .cardbox .card-acts{justify-content:center}
+
+/* ===== 一天四段：清晨（淡粉藍）→ 白天 → 黃昏（黃橙色）→ 夜晚。每段 10 分鐘，改 js/app.js 的 SEC ===== */
+/* 黃昏：黃橙色天空，房子偏暖黃 */
+.sky::before{background:linear-gradient(180deg,#E9773F 0%,#F39A45 30%,#F8BC57 60%,#FCD889 85%,#FEEBB8 100%)}
+body[data-time="dusk"]{--tod-dark:.16}
+body[data-time="dusk"] .bimg>img{filter:sepia(.35) saturate(1.25) brightness(.96) hue-rotate(-4deg)}
+body[data-time="dusk"] .cloud img{filter:sepia(.6) saturate(1.9) hue-rotate(-8deg) brightness(1.02)}
+body[data-time="dusk"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,.25)) sepia(.35) saturate(1.25) brightness(.96) hue-rotate(-4deg)}
+/* 清晨：淡藍到淡粉橘，房子偏冷、柔一點 */
+.sky-dawn{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#7E9DD0 0%,#AFC0E4 35%,#E7CFD6 70%,#FBE3CC 100%)}
+body.tod-ready .sky-dawn{transition:opacity var(--tod-fade,25s) ease}
+body[data-time="dawn"] .sky-dawn{opacity:1}
+body[data-time="dawn"]{--tod-dark:.08}
+body[data-time="dawn"] .bimg>img{filter:brightness(.97) saturate(.85) hue-rotate(4deg)}
+body[data-time="dawn"] .cloud img{filter:sepia(.2) hue-rotate(-30deg) saturate(1.2) brightness(1.03)}
+body[data-time="dawn"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,.25)) brightness(.97) saturate(.85) hue-rotate(4deg)}
