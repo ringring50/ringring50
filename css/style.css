@@ -748,4 +748,4 @@ body[data-time="dawn"] .cloud img{filter:sepia(.2) hue-rotate(-30deg) saturate(1
 body[data-time="dawn"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,.25)) brightness(.97) saturate(.85) hue-rotate(4deg)}
 
 /* 夜晚的雲：變暗、偏藍灰（想更暗把 brightness 改小） */
-body[data-time="night"] .cloud img{filter:brightness(.55) saturate(.6) hue-rotate(10deg)}
+body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(1.6) brightness(.4)}
