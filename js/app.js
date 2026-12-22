@@ -680,7 +680,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
    測試用：網址後面加 ?time=night（固定夜晚，也可以 day、dusk），或 ?cycle=20（每 20 秒換一次） */
 (function timeOfDay(){
   /* 清晨 → 白天 → 黃昏 → 夜晚，每一段 10 分鐘（SEC）。只想要白天就改成 ['day'] */
-  const P=['dawn','day','dusk','night'];
+  const P=['day']; /* 目前只用白天。想恢復四段循環，改成 ['dawn','day','dusk','night'] */
   {const sky=$('sky');if(sky&&!sky.querySelector('.sky-dawn')){const d=document.createElement('div');d.className='sky-dawn';sky.prepend(d)}}
   const q=new URLSearchParams(location.search);
   const force=q.get('time');
