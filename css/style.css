@@ -791,5 +791,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .bellplate:active .bellkey{transform:translateY(4px) scale(.97);box-shadow:0 0 0 1px #D3D2CC,0 0 0 #C8C7C0,inset 0 2px 4px rgba(40,40,30,.2)}
 
 /* 上方橫幅：logo 右邊的「台灣日常聲音收藏」 */
-.brand-sub{color:#fff;font-weight:300;font-size:14px;letter-spacing:.3em;white-space:nowrap;margin-left:18px;padding-left:18px;border-left:1.5px solid rgba(255,255,255,.6);line-height:1.2}
+.brand-sub{color:#fff;font-weight:500;font-size:14px;letter-spacing:.3em;white-space:nowrap;margin-left:18px;padding-left:18px;border-left:1.5px solid rgba(255,255,255,.6);line-height:1.2}
 @media (max-width:640px){.brand-sub{font-size:12px;letter-spacing:.16em;margin-left:10px;padding-left:10px}}
