@@ -812,3 +812,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .btn-main{white-space:nowrap;text-indent:.3em}  /* text-indent 抵掉字距造成的右邊空白，讓字真正置中 */
 /* 所有彈出頁面左上的藍色三角都拿掉 */
 .sheet::before{display:none}
+
+/* 橫幅上的「台灣日常聲音收藏」用辰宇落雁體（手寫字較小，所以字級放大一點） */
+.brand-sub{font-family:"ChenYuluoyan","Noto Sans TC",cursive;font-weight:400;font-size:19px;letter-spacing:.25em}
+@media (max-width:640px){.brand-sub{font-size:15px;letter-spacing:.14em}}
