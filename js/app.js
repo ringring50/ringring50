@@ -667,12 +667,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   const track=$('ledTrack');if(!track)return;
   const SPEED=40; /* 每秒移動幾 px，越大越快 */
   const names=houses.map(h=>h.name);
+  const STEPS=['1. 隨喜點擊一間房','2. 按下門鈴，聆聽聲音','3. 寫下你聽到了什麼聲音','4. 選擇喜歡的聲音，加上自己的回憶，完成聲音明信片！'];
   const seq=()=>{const s=document.createElement('span');s.className='led-seq';
     /* 只列聲音名稱，每個名稱前面一個小圈圈 */
     /* 每一輪最前面放標題（想改字就改這裡） */
     const t=document.createElement('b');t.className='led-title';t.textContent='台灣日常聲音收藏';s.append(document.createElement('i'),t);
     const t2=document.createElement('b');t2.className='led-title';t2.textContent='使用滑鼠滾輪上下探索城市';s.append(document.createElement('i'),t2);
-    names.forEach(n=>{const d=document.createElement('i');s.append(d,n)});
+    /* 聲音清單拿掉，改成操作步驟（想改字就改 STEPS） */
+    STEPS.forEach(n=>{const d=document.createElement('i');s.append(d,n)});
     return s};
   track.append(seq(),seq());
   const fit=()=>{const w=track.firstChild.getBoundingClientRect().width;if(!w)return;
