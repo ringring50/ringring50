@@ -750,7 +750,26 @@ body[data-time="dawn"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,.
 /* 夜晚的雲：變暗、偏藍灰（想更暗把 brightness 改小） */
 body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(1.6) brightness(.4)}
 
-/* 門鈴中間：音符換成 logo 的〇（橘色），大小改 width */
-.bellkey .note{background:none;border-radius:0;width:auto!important;height:auto!important}
-.bellkey .note img{display:block;width:34px;height:auto}
-@media (min-width:900px){.side .bellkey .note img{width:40px}}
+/* 門鈴：橘色立體音符、按鍵更立體、按下去回饋更明顯 */
+.bellkey{background:linear-gradient(#FFFFFF,#E6E6E6);border-color:#F7F7F7;border-radius:5px;
+  box-shadow:0 0 0 1px #BEBEBE,0 6px 0 #A8A8A8,0 9px 12px rgba(20,30,50,.28);transition:transform .07s ease-out,box-shadow .07s ease-out}
+.note{position:relative;width:30px;height:30px;background:radial-gradient(circle at 34% 28%,#F6A07A 0%,#E2603F 38%,#C0392B 70%,#8F2419 100%);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 4px rgba(80,10,0,.35),0 2px 3px rgba(80,20,10,.35)}
+.note::after{content:"";position:absolute;left:22%;top:12%;width:38%;height:22%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(1px)}
+.note svg{width:17px;height:17px;filter:drop-shadow(0 1px 1px rgba(80,10,0,.5))}
+.side .note{width:28px;height:28px}
+@media (min-width:900px){.side .note{width:32px;height:32px}.side .note svg{width:19px;height:19px}}
+.bellplate.ready .bellkey{animation:keyglow 2.4s ease-in-out infinite}
+@keyframes keyglow{50%{box-shadow:0 0 0 1px #BEBEBE,0 6px 0 #A8A8A8,0 9px 12px rgba(20,30,50,.28),0 0 18px 7px rgba(192,57,43,.45)}}
+/* 按下去：按鍵沉下去、整片門鈴微縮，放開彈回來，並往外擴一圈橘色波紋 */
+.bellplate{transition:transform .12s ease-out}
+.bellplate:active{transform:scale(.97)}
+.bellplate:active .bellkey{animation:none;transform:translateY(6px) scale(.97);box-shadow:0 0 0 1px #BEBEBE,0 0 0 #A8A8A8,0 2px 4px rgba(20,30,50,.25) inset}
+.bellplate:active .note{transform:scale(.9)}
+.note{transition:transform .07s ease-out}
+.bellplate.hit{animation:bellHit .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bellHit{0%{transform:scale(.95)}100%{transform:scale(1)}}
+.bellplate::after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #C0392B;opacity:0;pointer-events:none}
+.bellplate.hit::after{animation:bellWave .7s ease-out}
+@keyframes bellWave{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(2.6);border-width:1px}}
+@media (prefers-reduced-motion:reduce){.bellplate.hit,.bellplate.hit::after{animation:none}}

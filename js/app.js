@@ -320,6 +320,9 @@ function backToStreet(){
 function goNext(){if(!cur)return;const i=houses.indexOf(cur);let j=i;for(let k=1;k<=houses.length;k++){j=(i+k)%houses.length;if(hasMedia(houses[j]))break}setupScene(houses[j])}
 function replay(){if(!cur)return;setupScene(cur);if(hasMedia(cur))later(ring,350)}
 /* 門鈴：第一次按＝開始聽；之後再按＝重聽一次 */
+/* 按門鈴的回饋：彈一下＋一圈波紋 */
+bell.addEventListener('pointerdown',()=>{bell.classList.remove('hit')});
+bell.addEventListener('click',()=>{bell.classList.remove('hit');void bell.offsetWidth;bell.classList.add('hit');setTimeout(()=>bell.classList.remove('hit'),750)});
 bell.addEventListener('click',()=>{if(phase==='ready')ring();else if(cur&&hasMedia(cur)&&phase!=='off'&&phase!=='chime')replay()});
 /* 全螢幕提示，2 秒後自動消失（改 ms=2000 的數字，1000 = 1 秒） */
 let toastT=null;
