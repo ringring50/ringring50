@@ -377,14 +377,14 @@ function grabFrame(){
   }catch(e){return null}
 }
 const keepBtn=$('keepBtn'),keepNote=$('keepNote');
-function syncKeep(){if(!cur)return;const k=inEnv(cur.name);keepBtn.firstChild.textContent=k?'在信封裡了':'放進信封';keepBtn.classList.toggle('on',k);keepBtn.setAttribute('aria-pressed',k?'true':'false');keepNote.textContent=k?'再按一次可以拿出來。':''}
+function syncKeep(){if(!cur)return;const k=inEnv(cur.name);keepBtn.firstChild.textContent=k?'在信封裡了':'放進信封';keepBtn.classList.toggle('on',k);keepBtn.setAttribute('aria-pressed',k?'true':'false');keepNote.textContent=k?'再按一次可以拿出來':''}
 keepBtn.addEventListener('click',()=>{
   if(!cur)return;const h=cur;
-  if(inEnv(h.name)){env=env.filter(x=>x.name!==h.name);saveEnv();syncKeep();updateEnvCount();keepNote.textContent='已經從信封拿出來了。';return}
-  if(env.length>=ENV_MAX){keepNote.textContent=`信封最多放 ${ENV_MAX} 個聲音，先打開「我的信封」拿出一個。`;return}
+  if(inEnv(h.name)){env=env.filter(x=>x.name!==h.name);saveEnv();syncKeep();updateEnvCount();keepNote.textContent=`已經拿出來了　聲音信封（${env.length}/${ENV_MAX}）`;return}
+  if(env.length>=ENV_MAX){keepNote.textContent=`聲音信封已滿（${ENV_MAX}/${ENV_MAX}），先打開信封拿出一個`;return}
   env.push({name:h.name,line:'',frame:grabFrame()});
   saveEnv();syncKeep();updateEnvCount();
-  keepNote.textContent=env.length>=ENV_MAX?'信封滿了，可以去做你的聲音明信片了。':`放進信封了（${env.length}/${ENV_MAX}）。`;
+  keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;
 });
 function renderEnv(){
   const body=$('envBody');body.innerHTML='';

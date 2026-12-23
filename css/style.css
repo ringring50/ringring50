@@ -805,3 +805,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 
 /* 橘色主按鈕（例如「放進信封」）右上的藍色角角拿掉 */
 .btn-main::after{display:none}
+
+/* 「放進信封」按鈕：文字置中、拿掉虛線 */
+.btn-main{text-align:center}
+.btn-main span{border-bottom:0;padding-bottom:0;margin-right:-.3em}
