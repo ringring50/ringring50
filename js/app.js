@@ -363,7 +363,7 @@ function loop(t){
 requestAnimationFrame(loop);
 
 /* ---------- 我的信封 ---------- */
-const ENV_KEY='lingling50-envelope',ENV_MAX=3,LINE_MAX=60;
+const ENV_KEY='lingling50-envelope',ENV_MAX=3,LINE_MAX=100;
 let env=[];try{env=JSON.parse(localStorage.getItem(ENV_KEY)||'[]')}catch(e){env=[]}
 if(!Array.isArray(env))env=[];
 env=[];/* 一台電腦給很多人用：每次打開網頁都從空信封開始 */
