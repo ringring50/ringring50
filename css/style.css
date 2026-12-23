@@ -793,3 +793,9 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 上方橫幅：logo 右邊的「台灣日常聲音收藏」 */
 .brand-sub{color:#fff;font-weight:500;font-size:14px;letter-spacing:.3em;white-space:nowrap;margin-left:18px;padding-left:18px;border-left:1.5px solid rgba(255,255,255,.6);line-height:1.2}
 @media (max-width:640px){.brand-sub{font-size:12px;letter-spacing:.16em;margin-left:10px;padding-left:10px}}
+
+/* logo 可以按（重新整理） */
+.brand-link{display:block;line-height:0;transition:transform .2s,opacity .2s}
+.brand-link:hover{transform:scale(1.05)}
+.brand-link:active{transform:scale(.95);opacity:.8}
+.brand-link:focus-visible{outline:2px solid #fff;outline-offset:4px}

@@ -723,3 +723,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   const release=()=>{c.classList.remove('down');c.classList.add('up');c.style.setProperty('--s',1)};
   addEventListener('pointerup',release);addEventListener('pointercancel',release);
 })();
+
+/* 按上方橫幅的 logo：重新整理頁面 */
+(function(){const a=document.getElementById('brandLink');if(a)a.addEventListener('click',e=>{e.preventDefault();location.reload()})})();
