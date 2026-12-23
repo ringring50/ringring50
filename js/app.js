@@ -668,6 +668,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
     /* 只列聲音名稱，每個名稱前面一個小圈圈 */
     /* 每一輪最前面放標題（想改字就改這裡） */
     const t=document.createElement('b');t.className='led-title';t.textContent='台灣日常聲音收藏';s.append(document.createElement('i'),t);
+    const t2=document.createElement('b');t2.className='led-title';t2.textContent='使用滑鼠滾輪上下探索城市';s.append(document.createElement('i'),t2);
     names.forEach(n=>{const d=document.createElement('i');s.append(d,n)});
     return s};
   track.append(seq(),seq());
