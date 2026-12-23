@@ -52,7 +52,7 @@ window.SOUNDS = [
   { name:'去魚鱗',       category:'人文', video:'去魚鱗',               date:'', place:'', by:'', story:'' },
   { name:'市場',         category:'人文', video:'市場',                 date:'', place:'', by:'', story:'' },
   { name:'打彈珠',       category:'人文', video:'打彈珠',               date:'', place:'', by:'', story:'' },
-  { name:'同遊',         category:'人文', video:'高雄同志遊行',                     date:'', place:'', by:'', story:'' },
+  { name:'高雄同志遊行',         category:'人文', video:'高雄同志遊行',                     date:'', place:'', by:'', story:'2015年5月20日，當時尚未通過同婚的台灣，高雄率先開放同性伴侶註記，在平權的路上邁開一大步；2026的今天，熱鬧的高雄有你我勇敢的身影，就像映照在天空的一道彩虹，是整座城市最美的風景。' },
   { name:'刨冰',         category:'人文', video:'刨冰',                 date:'', place:'', by:'', story:'' },
   { name:'夜市釣魚遊戲', category:'人文', video:'夜市釣魚',             date:'', place:'', by:'', story:'' },
   { name:'夜市彈珠（電子）', category:'人文', video:'夜市彈珠',                 date:'', place:'', by:'', story:'' },
