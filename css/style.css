@@ -652,8 +652,8 @@ body[data-time="night"] .poles img{filter:drop-shadow(2px 3px 3px rgba(20,30,50,
 /* logo 放在左邊 */
 #street>.topbar{justify-content:flex-start;padding-left:max(56px,env(safe-area-inset-left,0px))}
 
-/* 跑馬燈往右跑（想改回往左跑就刪掉這行） */
-.led-track{animation-direction:reverse}
+/* 跑馬燈方向：normal 往左跑、reverse 往右跑 */
+.led-track{animation-direction:normal}
 
 /* 門牌縮小一點（想再小就把 .8 改小，例如 .7） */
 .porch .plate{zoom:.8}
