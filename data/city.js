@@ -17,7 +17,7 @@ window.CITY = {
   /* 區和區之間的巷子要放什麼：'pole' = 電線桿，'none' = 空白 */
 
   /* 每一棟房子在畫面上的寬度（一層樓高的幾倍）。所有房子一樣寬；改大房子就變大 */
-  buildingWidth:2.1,
+  buildingWidth:1.85,
 
   /* 下面要不要顯示「自然／交通…」分類牌：true / false */
   zoneSigns: false,
