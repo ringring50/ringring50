@@ -406,7 +406,7 @@ function renderEnv(){
     row.append(cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
   });
   $('makeCard').disabled=!env.length;
-  $('envFoot').textContent=env.length?`${env.length} 個聲音 ・ 最多 ${ENV_MAX} 個`:'';
+  $('envFoot').textContent=env.length?`（${env.length}/${ENV_MAX}）`:'';
 }
 function openEnv(){renderEnv();$('envWrap').hidden=false;$('envClose').focus()}
 $('envBtn').addEventListener('click',openEnv);

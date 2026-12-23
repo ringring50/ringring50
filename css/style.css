@@ -808,4 +808,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 
 /* 「放進信封」按鈕：文字置中、拿掉虛線 */
 .btn-main{text-align:center}
-.btn-main span{border-bottom:0;padding-bottom:0;margin-right:-.3em}
+.btn-main span{border-bottom:0;padding-bottom:0}
+.btn-main{white-space:nowrap;text-indent:.3em}  /* text-indent 抵掉字距造成的右邊空白，讓字真正置中 */
+/* 所有彈出頁面左上的藍色三角都拿掉 */
+.sheet::before{display:none}
