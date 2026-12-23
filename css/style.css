@@ -816,3 +816,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 橫幅上的「台灣日常聲音收藏」用辰宇落雁體（手寫字較小，所以字級放大一點） */
 .brand-sub{font-family:"ChenYuluoyan","Noto Sans TC",cursive;font-weight:400;font-size:19px;letter-spacing:.25em}
 @media (max-width:640px){.brand-sub{font-size:15px;letter-spacing:.14em}}
+
+/* 「台灣日常聲音收藏」再大一點、拿掉左邊直線 */
+.brand-sub{font-size:24px;border-left:0;padding-left:0;margin-left:22px}
+@media (max-width:640px){.brand-sub{font-size:17px;margin-left:12px}}
