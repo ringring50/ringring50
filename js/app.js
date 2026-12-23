@@ -671,7 +671,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   const seq=()=>{const s=document.createElement('span');s.className='led-seq';
     /* 只列聲音名稱，每個名稱前面一個小圈圈 */
     /* 每一輪最前面放標題（想改字就改這裡） */
-    const t=document.createElement('b');t.className='led-title';t.textContent='台灣日常聲音收藏';s.append(document.createElement('i'),t);
+    /* 「台灣日常聲音收藏」移到上方橫幅 logo 右邊 */
     const t2=document.createElement('b');t2.className='led-title';t2.textContent='使用滑鼠滾輪上下探索城市';s.append(document.createElement('i'),t2);
     /* 聲音清單拿掉，改成操作步驟（想改字就改 STEPS） */
     STEPS.forEach(n=>{const d=document.createElement('i');s.append(d,n)});
