@@ -802,3 +802,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .divider .divider-img{display:block;width:100%;height:auto}
 .letter .divider{display:block}
 .letter.sheet::before,.letter .sheet::before{display:none}
+
+/* 橘色主按鈕（例如「放進信封」）右上的藍色角角拿掉 */
+.btn-main::after{display:none}
