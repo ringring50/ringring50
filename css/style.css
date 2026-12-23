@@ -820,3 +820,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 「台灣日常聲音收藏」再大一點、拿掉左邊直線 */
 .brand-sub{font-size:24px;border-left:0;padding-left:0;margin-left:22px}
 @media (max-width:640px){.brand-sub{font-size:17px;margin-left:12px}}
+
+/* 「台灣日常聲音收藏」字距開一點、再往右一點 */
+.brand-sub{letter-spacing:.45em;margin-left:40px}
+@media (max-width:640px){.brand-sub{letter-spacing:.22em;margin-left:16px}}
