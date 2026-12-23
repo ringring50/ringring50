@@ -797,3 +797,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* logo 可以按（重新整理） */
 .brand-link{display:block;line-height:0}
 .brand-link:focus-visible{outline:2px solid #fff;outline-offset:4px}
+
+/* 分隔線改用圖片（art/divider.png）；信紙左上的藍色三角拿掉 */
+.divider .divider-img{display:block;width:100%;height:auto}
+.letter .divider{display:block}
+.letter.sheet::before,.letter .sheet::before{display:none}
