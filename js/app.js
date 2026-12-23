@@ -452,7 +452,10 @@ function cover(x,img,dx,dy,dw,dh){const s=Math.max(dw/img.width,dh/img.height),s
 function waveLine(x,x0,x1,y,amp,len,color,lw){x.save();x.strokeStyle=color;x.lineWidth=lw;x.beginPath();for(let px=x0;px<=x1;px+=2){const yy=y+Math.sin(px/len*Math.PI*2)*amp+Math.sin(px/(len*5.3))*amp*.6;px===x0?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();x.restore()}
 function emblem(x,cx,cy,w){const h=w*40/52,s=w/52;x.save();x.translate(cx-w/2,cy-h/2);x.scale(s,s);x.fillStyle=C_BLUE;x.beginPath();x.ellipse(26,20,25,19,0,0,Math.PI*2);x.fill();
   x.strokeStyle='#fff';x.lineWidth=2.4;x.lineJoin='round';[new Path2D('M9 9 Q31 12 43 31 Q21 28 9 9Z'),new Path2D('M43 9 Q21 12 9 31 Q31 28 43 9Z')].forEach(p=>x.stroke(p));x.restore()}
+/* 明信片上的分隔線：用 art/divider.png（你們畫的那條）；圖讀不到才用程式畫的版本 */
+let DIV_IMG=null;
 function drawDivider(x,x0,x1,y){
+  if(DIV_IMG){const w=x1-x0,h=DIV_IMG.height*w/DIV_IMG.width;x.drawImage(DIV_IMG,x0,y-h/2,w,h);return}
   x.save();x.fillStyle=C_ORANGE;x.font=`22px ${HAND}`;x.textBaseline='middle';
   const t1='RING-RING 50',t2='台灣日常聲音收藏',g1=10,g2=12,ew=60,pad=26;
   const tw=(t,g)=>[...t].reduce((a,c)=>a+x.measureText(c).width,0)+g*([...t].length-1);
@@ -477,7 +480,7 @@ async function drawFront(it){
   let img=await loadImg(it.frame);if(!img&&h)img=await frameFromVideo(h.url);
   if(img){try{cover(x,img,fx,fy,fw,fh)}catch(e){img=null}}
   if(!img){x.fillStyle=C_BLUE;x.fillRect(fx,fy,fw,fh);x.fillStyle='#fff';x.font=`900 84px ${SANS}`;x.textAlign='center';spaced(x,it.name,fx+fw/2,fy+fh/2,10,'center');x.textAlign='left'}
-  drawDivider(x,62,905,1660);
+  if(!DIV_IMG)DIV_IMG=await loadImg('art/divider.png');drawDivider(x,62,905,1660);
   const logo=await loadImg('art/logo.png');if(logo){const lw=150,lh=logo.height*lw/logo.width;x.drawImage(logo,995,1650-lh/2,lw,lh)}
   return c;
 }
@@ -490,7 +493,7 @@ async function drawBack(it){
   x.fillStyle=C_BLUE;x.font=`36px ${HAND}`;spaced(x,h.date||today(),R,446,12,'right');
   x.fillStyle=C_ORANGE;x.font=`500 34px ${SANS}`;const story=h.story||STORY_EMPTY;
   wrapSpaced(x,story,R-L,5,5).forEach((l,i)=>spaced(x,l,L,560+i*86,5));
-  drawDivider(x,L,R,1068);
+  if(!DIV_IMG)DIV_IMG=await loadImg('art/divider.png');drawDivider(x,L,R,1068);
   x.fillStyle=C_ORANGE;x.font=`900 40px ${SANS}`;spaced(x,'屬於我的記憶',L,1232,7);
   const lines=6,top=1318,step=64;
   for(let i=0;i<lines;i++)waveLine(x,L,R,top+i*step,1.6,90,C_ORANGE,2);
