@@ -671,7 +671,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   const track=$('ledTrack');if(!track)return;
   const SPEED=40; /* 每秒移動幾 px，越大越快 */
   const names=houses.map(h=>h.name);
-  const STEPS=['1. 隨喜點擊一間房','2. 按下門鈴，聆聽聲音','3. 寫下你聽到了什麼聲音','4. 選擇喜歡的聲音，加上自己的回憶，完成聲音明信片！'];
+  const STEPS=['1. 隨喜點擊一間房','2. 按下門鈴，聆聽聲音','3. 寫下你聽到了什麼聲音','4. 選擇一~三個喜歡的聲音，加上自己的回憶，完成聲音明信片'];
   const seq=()=>{const s=document.createElement('span');s.className='led-seq';
     /* 只列聲音名稱，每個名稱前面一個小圈圈 */
     /* 每一輪最前面放標題（想改字就改這裡） */
