@@ -885,3 +885,11 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .mm-view i{position:absolute;left:50%;top:-1px;translate:-50% 0;border:5px solid transparent;border-top:6px solid #fff;border-bottom:0}  /* 你在這裡 */
 .minimap:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (max-width:760px){.minimap{display:none}}
+
+/* 小地圖：拿掉白框、房子改成實際剪影、整體淡一點 */
+.minimap{border:0;background:rgba(70,14,8,.2);box-shadow:none}
+.minimap::after{background:rgba(255,255,255,.3)}
+.mm-b{background:#FFE9D6;opacity:.55;border-radius:0;-webkit-mask:var(--m) center bottom/100% 100% no-repeat;mask:var(--m) center bottom/100% 100% no-repeat}
+.mm-b.deco{background:#FFE9D6;border:0;opacity:.3}
+.mm-view{border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);box-shadow:none}
+.mm-view i{border-top-color:rgba(255,255,255,.7)}

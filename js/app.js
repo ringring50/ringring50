@@ -695,8 +695,11 @@ function drawMinimap(){
   if(!mm||!mm.clientWidth)return;const W=mm.clientWidth-8,H=mm.clientHeight-10,total=lane.scrollWidth||1,s=W/total;
   const ox=el=>{let x=0;while(el&&el!==lane){x+=el.offsetLeft;el=el.offsetParent}return x};  /* 不受縮放動畫影響 */
   const maxH=Math.max(...[...lane.querySelectorAll('.bimg')].map(b=>b.offsetHeight),1);
-  mmTrack.innerHTML=[...lane.querySelectorAll('.bimg')].map(b=>{const x=ox(b)*s,w=Math.max(2,b.offsetWidth*s-1),h=Math.max(4,b.offsetHeight/maxH*(H-4));
-    const hot=b.querySelector('.slot')?'':' deco';return `<b class="mm-b${hot}" style="left:${x.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"></b>`}).join('');
+  /* 每棟房子用它自己的圖當剪影（同比例縮小） */
+  const k=Math.min(s,(H-4)/maxH);
+  mmTrack.innerHTML=[...lane.querySelectorAll('.bimg')].map(b=>{const x=ox(b)*s,w=b.offsetWidth*k,h=b.offsetHeight*k,img=b.querySelector('img');
+    const src=img?new URL(img.getAttribute('src'),location.href).href:'';const hot=b.querySelector('.slot')?'':' deco';
+    return `<b class="mm-b${hot}" style="left:${(x+(b.offsetWidth*s-w)/2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--m:url('${src}')"></b>`}).join('');
   updateMinimap();
 }
 function updateMinimap(){if(!mm||!mm.clientWidth)return;const s=(mm.clientWidth-8)/(lane.scrollWidth||1);
