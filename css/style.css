@@ -869,9 +869,3 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .letter .sticker[data-pos="2"]{right:10cqw;bottom:30cqw}
 .letter .sticker:not([src]){display:none}
 
-/* ===== 點房子 → 門口：街道放大推進、門口從遠處靠近；回城市時反過來 ===== */
-.lane{transition:transform .8s cubic-bezier(.65,0,.3,1),opacity .45s ease .3s}
-.lane.zoom{transform:scale(3.6)}
-#scene{transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
-#scene.gone{transform:scale(.72)}
-@media (prefers-reduced-motion:reduce){#scene.gone{transform:none}.lane{transition:opacity .4s}}
