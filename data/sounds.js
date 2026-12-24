@@ -41,6 +41,7 @@ window.SOUNDS = [
   { name:'廟宇音樂',     category:'宗教民俗', video:'廟宇音樂',         date:'', place:'', by:'', story:'' },
   { name:'涼傘',         category:'宗教民俗', video:'涼傘',             date:'', place:'', by:'', story:'' },
   { name:'許願鐘',       category:'宗教民俗', video:'許願鐘',           date:'', place:'', by:'', story:'' },
+  { name:'普渡',         category:'宗教民俗', video:'普渡',                 date:'', place:'', by:'', story:'' },
 
   /* ---------- 人文 ---------- */
   { name:'垃圾車',       category:'人文', video:'垃圾車',                     date:'', place:'', by:'', story:'' },
