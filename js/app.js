@@ -103,7 +103,8 @@ function imageBuilding(def,list){
 /* 電線桿：三根，站在人行道上（房子前面），大約在整條街的 1/6、3/6、5/6，再對齊到最近的「兩棟房子之間」。
    圖在 art/pole1～3.webp；POLE_H 是高度（幾個樓層單位）；shaft 是桿子在圖裡的左右位置（0～1） */
 /* 街上的小東西：請勿停車的架子、三角錐，各 count 個，每次打開網頁隨機擺在不同房子前面（h 是高度） */
-const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38}];
+/* 街上的小東西：src 圖、count 幾個、h 高度。水管、盆栽、紅磚放在房子門邊 */
+const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38},{src:'art/prop-hose.webp',count:2,h:.75},{src:'art/prop-plant.webp',count:3,h:.62},{src:'art/prop-brick.webp',count:3,h:.14}];
 const POLES=[{src:'art/pole1.webp',h:749,shaft:.49},{src:'art/pole2.webp',h:752,shaft:.2},{src:'art/pole3.webp',h:760,shaft:.55}],POLE_H=2.6;
 function addPoles(){
   const box=document.createElement('div');box.className='poles';box.setAttribute('aria-hidden','true');
@@ -122,7 +123,7 @@ function placePoles(){
   const props=[...box.querySelectorAll('.prop')];
   if(props.some(im=>im.dataset.i==null)){
     const idx=bims.map((_,i)=>i).filter(i=>!/truck/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
-    props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(.25+Math.random()*.5).toFixed(2);if(im.src.includes('cone')&&Math.random()<.5)im.style.scale='-1 1'});
+    props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(.25+Math.random()*.5).toFixed(2);if(!im.src.includes('barrier')&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
   const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth]}).sort((a,b)=>a[0]-b[0]);
