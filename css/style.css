@@ -873,3 +873,15 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 信封跳出來時，背後再暗一點（想更暗把 .75 改大，最大 1） */
 #letterWrap{transition:background-color .5s ease}
 #letterWrap.sealed{background-color:rgba(12,14,22,.75)}
+
+/* ===== 小地圖（像楓之谷、空洞騎士、惡魔城那種）：在橫幅右邊、信封左邊 ===== */
+.minimap{position:absolute;top:50%;translate:0 -50%;right:calc(max(18px,env(safe-area-inset-right,0px)) + 110px);width:min(300px,26vw);height:58px;
+  background:rgba(70,14,8,.38);border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.25);overflow:hidden;touch-action:none;cursor:pointer}
+.minimap::after{content:"";position:absolute;left:4px;right:4px;bottom:4px;height:2px;background:rgba(255,255,255,.55)}  /* 馬路 */
+.mm-track{position:absolute;inset:0}
+.mm-b{position:absolute;bottom:6px;background:#FFE9D6;border-radius:1px 1px 0 0;opacity:.92;margin-left:4px}
+.mm-b.deco{background:transparent;border:1px dashed rgba(255,233,214,.8)}
+.mm-view{position:absolute;top:3px;bottom:3px;border:2px solid #fff;border-radius:6px;background:rgba(255,255,255,.18);box-shadow:0 0 0 2px rgba(0,0,0,.15),0 0 10px rgba(255,255,255,.55);transition:left .12s linear}
+.mm-view i{position:absolute;left:50%;top:-1px;translate:-50% 0;border:5px solid transparent;border-top:6px solid #fff;border-bottom:0}  /* 你在這裡 */
+.minimap:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:760px){.minimap{display:none}}

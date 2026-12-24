@@ -56,6 +56,8 @@
     <!-- 標題文字隱藏但保留（JS 會用到） -->
     <h2 id="cityName" hidden>造音城市</h2><div class="sub" id="streetSub" hidden></div>
     <a class="brand-link" id="brandLink" href="./" title="重新整理" aria-label="聆鈴五0，按一下重新整理"><img class="brand" src="art/logo.png" alt="聆鈴五0"></a><span class="brand-sub">台灣日常聲音收藏</span>
+    <!-- 小地圖：整條街縮小版，白框是現在看到的範圍；點或拖曳可以跳過去（css 搜尋「小地圖」） -->
+    <div class="minimap" id="minimap" role="slider" aria-label="城市小地圖，點一下跳到那裡" tabindex="0"><div class="mm-track" id="mmTrack"></div><div class="mm-view" id="mmView"><i></i></div></div>
     <div class="tools">
       <button class="icon-btn" id="envBtn" type="button" aria-label="我的信封" title="我的信封">
         <img class="env-img env-closed" src="art/envelope.webp" alt=""><img class="env-img env-open" src="art/envelope-open.webp" alt="">

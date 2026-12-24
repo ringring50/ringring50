@@ -689,6 +689,29 @@ function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!/#card=/.test(loca
 ['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
 
 updateEnvCount();buildStreet();checkHash();
+/* ---------- 小地圖（像楓之谷、空洞騎士那種）：房子縮成方塊，白框是目前畫面 ---------- */
+const mm=$('minimap'),mmTrack=$('mmTrack'),mmView=$('mmView');
+function drawMinimap(){
+  if(!mm||!mm.clientWidth)return;const W=mm.clientWidth-8,H=mm.clientHeight-10,total=lane.scrollWidth||1,s=W/total;
+  const ox=el=>{let x=0;while(el&&el!==lane){x+=el.offsetLeft;el=el.offsetParent}return x};  /* 不受縮放動畫影響 */
+  const maxH=Math.max(...[...lane.querySelectorAll('.bimg')].map(b=>b.offsetHeight),1);
+  mmTrack.innerHTML=[...lane.querySelectorAll('.bimg')].map(b=>{const x=ox(b)*s,w=Math.max(2,b.offsetWidth*s-1),h=Math.max(4,b.offsetHeight/maxH*(H-4));
+    const hot=b.querySelector('.slot')?'':' deco';return `<b class="mm-b${hot}" style="left:${x.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"></b>`}).join('');
+  updateMinimap();
+}
+function updateMinimap(){if(!mm||!mm.clientWidth)return;const s=(mm.clientWidth-8)/(lane.scrollWidth||1);
+  mmView.style.left=(4+laneWrap.scrollLeft*s)+'px';mmView.style.width=Math.max(10,laneWrap.clientWidth*s)+'px'}
+function jumpMinimap(e){const r=mm.getBoundingClientRect(),s=(mm.clientWidth-8)/(lane.scrollWidth||1);
+  laneWrap.scrollLeft=(e.clientX-r.left-4)/s-laneWrap.clientWidth/2}
+if(mm){
+  laneWrap.addEventListener('scroll',()=>requestAnimationFrame(updateMinimap),{passive:true});
+  addEventListener('resize',()=>requestAnimationFrame(drawMinimap));addEventListener('load',()=>setTimeout(drawMinimap,350));
+  let drag=false;mm.addEventListener('pointerdown',e=>{drag=true;mm.setPointerCapture(e.pointerId);laneWrap.style.scrollBehavior='auto';jumpMinimap(e)});
+  mm.addEventListener('pointermove',e=>{if(drag)jumpMinimap(e)});mm.addEventListener('pointerup',()=>{drag=false});
+  mm.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){laneWrap.scrollLeft+=(e.key==='ArrowRight'?1:-1)*laneWrap.clientWidth*.5;e.preventDefault()}});
+  const _bs=buildStreet;buildStreet=function(){_bs.apply(this,arguments);requestAnimationFrame(drawMinimap)};
+  requestAnimationFrame(drawMinimap);
+}
 /* 一進來先停在整條街的正中間（房子的圖載完寬度會變，所以載完再對一次；觀眾自己滑過就不再動） */
 {let moved=false;const center=()=>{if(!moved)laneWrap.scrollLeft=Math.max(0,(laneWrap.scrollWidth-laneWrap.clientWidth)/2)};
   ['wheel','pointerdown','keydown','touchstart'].forEach(ev=>laneWrap.addEventListener(ev,()=>{moved=true},{passive:true,once:true}));
