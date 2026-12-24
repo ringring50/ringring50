@@ -126,6 +126,12 @@ function placePoles(){
     props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(im.dataset.edge?(e=>Math.random()<.5?e:1-e)(+im.dataset.edge+Math.random()*.015):.25+Math.random()*.5).toFixed(3);if(!/barrier|mirror/.test(im.src)&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
+  /* 垃圾車不能被小物件擋住：擋到的話換到那棟房子的另一邊，還是擋到就不放 */
+  {const tb=bims.find(b=>/truck/.test(b.querySelector('img').src));if(tb){const ti=tb.querySelector('img'),t0=off(ti)-8,t1=t0+ti.offsetWidth+16;
+    const hit=(im,x)=>{const w=im.offsetWidth||60;return x+w/2>t0&&x-w/2<t1};
+    props.forEach(im=>{const b=bims[+im.dataset.i];if(!b)return;im.style.display='';let x=off(b)+b.offsetWidth*(+im.dataset.x);
+      if(hit(im,x)){im.dataset.x=(1-im.dataset.x).toFixed(3);x=off(b)+b.offsetWidth*(+im.dataset.x);im.style.left=x+'px'}
+      if(hit(im,x))im.style.display='none'})}}
   const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth]}).sort((a,b)=>a[0]-b[0]);
   const gaps=[];for(let i=0;i<bs.length-1;i++)gaps.push((bs[i][1]+bs[i+1][0])/2);
   const W=lane.scrollWidth,used=new Set();
@@ -133,7 +139,7 @@ function placePoles(){
     gaps.forEach((g,k)=>{if(used.has(k))return;if(best==null||Math.abs(g-t)<Math.abs(gaps[best]-t))best=k});
     if(best!=null){used.add(best);im.style.left=gaps[best]+'px'}else im.style.left=t+'px'});
 }
-addEventListener('resize',()=>requestAnimationFrame(placePoles));
+addEventListener('resize',()=>requestAnimationFrame(placePoles));addEventListener('load',()=>setTimeout(placePoles,100));
 function buildStreet(){
   lane.innerHTML='';let bi=0;addPoles();
   const zones=CITY.zones.slice();if(houses.some(h=>!h.zone))zones.push({id:null,label:'其他',building:(CITY.zones[0]||{}).building});
