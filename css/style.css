@@ -869,3 +869,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .letter .sticker[data-pos="2"]{right:10cqw;bottom:30cqw}
 .letter .sticker:not([src]){display:none}
 
+
+/* 信封跳出來時，背後再暗一點（想更暗把 .75 改大，最大 1） */
+#letterWrap{transition:background-color .5s ease}
+#letterWrap.sealed{background-color:rgba(12,14,22,.75)}
