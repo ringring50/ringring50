@@ -17,8 +17,8 @@ window.SOUNDS = [
   /* ---------- 自然 ---------- */
   { name:'下雨聲',       category:'自然', video:'下雨鐵皮屋',       date:'', place:'宜蘭',       by:'', story:'' },
   { name:'海浪拍打聲',   category:'自然', video:'',   date:'', place:'粉鳥林漁港', by:'', story:'', hidden:true },
-  { name:'海浪礁岩',     category:'自然', video:'海浪礁岩粉鳥林漁港',   date:'', place:'粉鳥林漁港', by:'', story:'', photos:['media/海浪礁岩-1.webp'] },
-  { name:'旗津海浪',     category:'自然', video:'旗津海浪',                     date:'', place:'高雄旗津',   by:'', story:'' },
+  { name:'海浪礁岩',     category:'自然', video:'海浪礁岩粉鳥林漁港',   date:'', place:'粉鳥林漁港', by:'', story:'' },
+  { name:'旗津海浪',     category:'自然', video:'旗津海浪',                     date:'', place:'高雄旗津',   by:'', story:'', photos:['media/旗津海浪-1.webp'] },
   { name:'礫石海灘',     category:'自然', video:'礫石海灘粉鳥林漁港',   date:'', place:'粉鳥林漁港', by:'', story:'' },
 
   /* ---------- 交通 ---------- */
