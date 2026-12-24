@@ -300,6 +300,7 @@ function openLetter(){
   if(!cur||mailbox.disabled)return;const h=cur;
   $('letterNo').textContent=noLabel(h);$('letterName').textContent=h.name;$('letterDate').textContent=h.date||'';
   const st=$('letterStory');st.textContent=h.story||STORY_EMPTY;st.classList.toggle('empty',!h.story);
+  {const st=stickerFor(h.name),el=$('letterSticker');el.src=st.src;el.dataset.pos=st.pos;el.style.setProperty('--rot',st.rot+'deg');el.style.setProperty('--flip',st.flip?-1:1)}
   renderOthers();syncKeep();
   /* 每一戶第一次讀信：先出現信封，點了才打開；之後再讀就直接看信 */
   const sealed=!REDUCED&&!openedLetters.has(h.name);
@@ -446,6 +447,22 @@ function qrCanvas(text,px){
 const C_BLUE='#43649A',C_ORANGE='#BA5A3F',C_GREY='#EFEFEF';
 const SANS='"Noto Sans TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',HAND='"ChenYuluoyan","Noto Sans TC",cursive';
 const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+/* ---------- 貼紙：每個聲音依它住的區，貼一張小貼紙（位置、角度依聲音名稱固定，每張都不太一樣） ---------- */
+const STICKERS={nature:'art/clouds/u1.webp',traffic:'art/prop-cone.webp',folk:'art/buildings/b-temple.webp',people:'art/buildings/b-truck.webp'};
+const hashOf=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return h};
+function stickerFor(name){const h=houseBy(name)||{};const src=STICKERS[h.zone]||STICKERS.people;const n=hashOf(name);
+  return {src,rot:((n%25)-12),pos:(n>>5)%3,flip:(n>>8)%2===1}}
+async function drawSticker(x,name,cx,cy,size){
+  const st=stickerFor(name),img=await loadImg(st.src);if(!img)return;
+  const r=Math.min(size/img.width,size/img.height),w=img.width*r,h=img.height*r;
+  /* 先畫一圈白邊（貼紙的白邊），再畫圖本身 */
+  const tmp=document.createElement('canvas');tmp.width=Math.ceil(w)+40;tmp.height=Math.ceil(h)+40;const t=tmp.getContext('2d');
+  t.drawImage(img,20,20,w,h);t.globalCompositeOperation='source-in';t.fillStyle='#fff';t.fillRect(0,0,tmp.width,tmp.height);
+  x.save();x.translate(cx,cy);x.rotate(st.rot*Math.PI/180);if(st.flip)x.scale(-1,1);
+  x.shadowColor='rgba(20,30,50,.28)';x.shadowBlur=10;x.shadowOffsetY=4;
+  for(let a=0;a<16;a++){const k=a/16*Math.PI*2;x.drawImage(tmp,-tmp.width/2+Math.cos(k)*7,-tmp.height/2+Math.sin(k)*7)}
+  x.shadowColor='transparent';x.drawImage(img,-w/2,-h/2,w,h);x.restore();
+}
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}`};
 async function fontsReady(){try{await Promise.all([document.fonts.load(`40px ${HAND}`,'SOUND 台灣'),document.fonts.load(`900 40px ${SANS}`,'聲音'),document.fonts.load(`500 40px ${SANS}`,'聲音')]);await document.fonts.ready}catch(e){}}
 /* 一個字一個字畫，才能做出設計稿的字距 */
@@ -494,6 +511,7 @@ async function drawFront(it){
   if(img){try{cover(x,img,fx,fy,fw,fh)}catch(e){img=null}}
   if(!img){x.fillStyle=C_BLUE;x.fillRect(fx,fy,fw,fh);x.fillStyle='#fff';x.font=`900 84px ${SANS}`;x.textAlign='center';spaced(x,it.name,fx+fw/2,fy+fh/2,10,'center');x.textAlign='left'}
   if(!DIV_IMG)DIV_IMG=await loadImg('art/divider.png');drawDivider(x,62,905,1660);
+  {const st=stickerFor(it.name);await drawSticker(x,it.name,1072,[430,820,1210][st.pos],190)}
   const logo=await loadImg('art/logo.png');if(logo){const lw=150,lh=logo.height*lw/logo.width;x.drawImage(logo,995,1650-lh/2,lw,lh)}
   return c;
 }

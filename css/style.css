@@ -859,3 +859,19 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #letterWrap.opening .ei-paper{transform:translateY(-38%)}
 #letterWrap.opening .ei-hint{opacity:0;animation:none;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){.ei{display:none!important}}
+
+/* ===== 貼紙：信紙上隨聲音不同的小貼紙（白邊＋陰影） ===== */
+.letter .sticker{position:absolute;z-index:2;width:17cqw;height:auto;pointer-events:none;
+  transform:rotate(var(--rot,0deg)) scaleX(var(--flip,1));
+  filter:drop-shadow(.5cqw 0 0 #fff) drop-shadow(-.5cqw 0 0 #fff) drop-shadow(0 .5cqw 0 #fff) drop-shadow(0 -.5cqw 0 #fff) drop-shadow(0 .8cqw 1.2cqw rgba(20,30,50,.28))}
+.letter .sticker[data-pos="0"]{right:9cqw;top:42cqw}
+.letter .sticker[data-pos="1"]{right:8cqw;top:62cqw}
+.letter .sticker[data-pos="2"]{right:10cqw;bottom:30cqw}
+.letter .sticker:not([src]){display:none}
+
+/* ===== 點房子 → 門口：街道放大推進、門口從遠處靠近；回城市時反過來 ===== */
+.lane{transition:transform .8s cubic-bezier(.65,0,.3,1),opacity .45s ease .3s}
+.lane.zoom{transform:scale(3.6)}
+#scene{transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+#scene.gone{transform:scale(.72)}
+@media (prefers-reduced-motion:reduce){#scene.gone{transform:none}.lane{transition:opacity .4s}}
