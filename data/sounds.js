@@ -64,7 +64,7 @@ window.SOUNDS = [
   { name:'炸豬油',       category:'人文', video:'炸豬油',               date:'', place:'', by:'', story:'' },
   { name:'美麗島公共鋼琴', category:'人文', video:'美麗島公共鋼琴',                   date:'', place:'高雄美麗島站', by:'', story:'' },
   { name:'套圈圈',       category:'人文', video:'套圈圈',               date:'', place:'', by:'', story:'', photos:['media/套圈圈-1.webp'] },
-  { name:'開票',         category:'人文', video:'開票',                     date:'', place:'', by:'', story:'', photos:['media/開票-1.webp'] },
+  { name:'開票',         category:'人文', video:'開票',                     date:'', place:'', by:'', story:'', photos:['media/開票-1.webp','media/開票-2.mp4'] },
   { name:'開椰子',       category:'人文', video:'開椰子',               date:'', place:'', by:'', story:'', photos:['media/開椰子-1.mp4'] },
   { name:'蝦子',         category:'人文', video:'',                 date:'', place:'', by:'', story:'', hidden:true },
   { name:'糖炒栗子',     category:'人文', video:'糖炒栗子',             date:'', place:'', by:'', story:'', photos:['media/糖炒栗子-1.webp'] },
