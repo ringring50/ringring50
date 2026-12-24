@@ -229,17 +229,7 @@ function openHouse(h,el){
   const r=el.getBoundingClientRect(),w=laneWrap.getBoundingClientRect();
   zoomOrigin=`${r.left+r.width/2-w.left+laneWrap.scrollLeft}px ${r.top+r.height*.62-w.top+laneWrap.scrollTop}px`;
   lane.style.transformOrigin=zoomOrigin;lane.classList.add('zoom');
-  if(REDUCED){setTimeout(()=>{setupScene(h);show(scene)},60);return}
-  /* 柔和轉場：橘色圓從點的那戶慢慢擴散蓋滿畫面 → 換到門口 → 橘色整片往上收（css 搜尋「柔和轉場」） */
-  wipe(r.left+r.width/2,r.top+r.height/2,()=>{setupScene(h);scene.hidden=false;scene.classList.remove('gone')});
-}
-let wiping=false;
-function wipe(x,y,mid){
-  const w=$('wipe');if(wiping)return;wiping=true;
-  w.style.setProperty('--x',x+'px');w.style.setProperty('--y',y+'px');
-  w.className='wipe';w.hidden=false;void w.offsetWidth;w.classList.add('cover');
-  setTimeout(()=>{mid();requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('lift')}))},760);
-  setTimeout(()=>{w.hidden=true;w.className='wipe';wiping=false},760+820);
+  setTimeout(()=>{setupScene(h);show(scene)},REDUCED?60:520);
 }
 function setBells(on){bell.setAttribute('aria-disabled',on?'false':'true');bell.classList.toggle('ready',on&&!REDUCED)}
 function setMailbox(has){mailbox.disabled=!has;mailbox.classList.toggle('has',has)}
@@ -337,12 +327,9 @@ function stopMedia(){try{vid.pause();vid.loop=false}catch(e){}}
 function backToStreet(){
   hideToast();
   clearTimers();stopMedia();closeLetter(true);phase='off';media.style.visibility='hidden';
-  const back=()=>{scene.classList.add('gone');scene.hidden=true;buildStreet();
-    lane.style.transformOrigin=zoomOrigin||'50% 50%';lane.classList.add('zoom');void lane.offsetWidth;
-    requestAnimationFrame(()=>lane.classList.remove('zoom'))};
-  if(REDUCED){hide(scene);buildStreet();return}
-  const b=$('backBtn').getBoundingClientRect();
-  wipe(b.left+b.width/2||innerWidth/2,b.top+b.height/2||innerHeight/2,back);
+  hide(scene);buildStreet();
+  lane.style.transformOrigin=zoomOrigin||'50% 50%';lane.classList.add('zoom');void lane.offsetWidth;
+  requestAnimationFrame(()=>lane.classList.remove('zoom'));
 }
 function goNext(){if(!cur)return;const i=houses.indexOf(cur);let j=i;for(let k=1;k<=houses.length;k++){j=(i+k)%houses.length;if(hasMedia(houses[j]))break}setupScene(houses[j])}
 function replay(){if(!cur)return;setupScene(cur);if(hasMedia(cur))later(ring,350)}
