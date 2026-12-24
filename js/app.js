@@ -689,6 +689,10 @@ function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!/#card=/.test(loca
 ['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
 
 updateEnvCount();buildStreet();checkHash();
+/* 一進來先停在整條街的正中間（房子的圖載完寬度會變，所以載完再對一次；觀眾自己滑過就不再動） */
+{let moved=false;const center=()=>{if(!moved)laneWrap.scrollLeft=Math.max(0,(laneWrap.scrollWidth-laneWrap.clientWidth)/2)};
+  ['wheel','pointerdown','keydown','touchstart'].forEach(ev=>laneWrap.addEventListener(ev,()=>{moved=true},{passive:true,once:true}));
+  requestAnimationFrame(center);addEventListener('load',()=>{center();setTimeout(center,300)})}
 /* 測試用：window.__ll50 讓開發時可以直接叫出明信片 */
 window.__ll50={houses,showCard,drawFront,drawBack};
 
