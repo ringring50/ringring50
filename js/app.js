@@ -104,7 +104,7 @@ function imageBuilding(def,list){
    圖在 art/pole1～3.webp；POLE_H 是高度（幾個樓層單位）；shaft 是桿子在圖裡的左右位置（0～1） */
 /* 街上的小東西：請勿停車的架子、三角錐，各 count 個，每次打開網頁隨機擺在不同房子前面（h 是高度） */
 /* 街上的小東西：src 圖、count 幾個、h 高度、edge 放在房子牆壁的左右邊緣，數字是離牆邊多遠（0～0.5，越小越貼牆） */
-const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38},{src:'art/prop-hose.webp',count:2,h:.5,edge:.035},{src:'art/prop-plant.webp',count:2,h:.62,edge:.09},{src:'art/prop-plant2.webp',count:2,h:.81,edge:.1},{src:'art/prop-plant3.webp',count:2,h:.54,edge:.08},{src:'art/prop-plant4.webp',count:2,h:.38,edge:.07}];
+const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38},{src:'art/prop-hose.webp',count:2,h:.5,edge:.035},{src:'art/prop-plant.webp',count:2,h:.62,edge:.09},{src:'art/prop-plant2.webp',count:2,h:.81,edge:.1},{src:'art/prop-plant3.webp',count:2,h:.54,edge:.08},{src:'art/prop-plant4.webp',count:2,h:.38,edge:.07},{src:'art/prop-plant5.webp',count:2,h:.46,edge:.08},{src:'art/prop-mirror.webp',count:1,h:1.9,edge:.04}];
 const POLES=[{src:'art/pole1.webp',h:749,shaft:.49},{src:'art/pole2.webp',h:752,shaft:.2},{src:'art/pole3.webp',h:760,shaft:.55}],POLE_H=2.6;
 function addPoles(){
   const box=document.createElement('div');box.className='poles';box.setAttribute('aria-hidden','true');
@@ -123,7 +123,7 @@ function placePoles(){
   const props=[...box.querySelectorAll('.prop')];
   if(props.some(im=>im.dataset.i==null)){
     const idx=bims.map((_,i)=>i).filter(i=>!/truck/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
-    props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(im.dataset.edge?(e=>Math.random()<.5?e:1-e)(+im.dataset.edge+Math.random()*.015):.25+Math.random()*.5).toFixed(3);if(!im.src.includes('barrier')&&Math.random()<.5)im.style.scale='-1 1'});
+    props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(im.dataset.edge?(e=>Math.random()<.5?e:1-e)(+im.dataset.edge+Math.random()*.015):.25+Math.random()*.5).toFixed(3);if(!/barrier|mirror/.test(im.src)&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
   const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth]}).sort((a,b)=>a[0]-b[0]);
