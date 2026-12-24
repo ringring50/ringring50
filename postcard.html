@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>你的聲音明信片｜聆鈴五0</title>
+<meta name="description" content="聆鈴五0 RING-RING 50 台灣日常聲音收藏：你帶走的聲音明信片。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 聲音明信片單獨頁（掃 QR code 打開）：網址 postcard.html#card=… ===== */
+@font-face{font-family:"ChenYuluoyan";src:url("fonts/ChenYuluoyan-2.0-Thin.woff") format("woff");font-display:swap}
+:root{--orange:#C0392B;--blue:#43649A;--paper:#F3F3F1;--hand:"ChenYuluoyan","Noto Sans TC",cursive;--sans:"Noto Sans TC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#E9E6DF;color:var(--orange);font-family:var(--sans)}
+body{min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 0px) 0 calc(env(safe-area-inset-bottom,0px) + 32px)}
+header{background:var(--orange);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 20px}
+header img{height:40px;width:auto;filter:brightness(0) invert(1)}
+header span{font-family:var(--hand);font-size:17px;letter-spacing:.3em}
+h1{margin:28px 20px 6px;text-align:center;font-size:20px;letter-spacing:.25em;font-weight:900}
+.sub{margin:0 20px 22px;text-align:center;color:var(--blue);font-size:14px;letter-spacing:.08em}
+.cards{display:grid;gap:34px;justify-items:center;padding:0 18px}
+.item{display:grid;gap:12px;justify-items:center;width:min(420px,100%)}
+.flip{width:100%;aspect-ratio:2/3;perspective:1600px;border:0;background:none;padding:0;cursor:pointer}
+.in{position:relative;display:block;width:100%;height:100%;transition:transform .8s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:var(--paper);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;
+  box-shadow:0 2px 3px rgba(0,0,0,.08),0 18px 36px rgba(20,30,50,.25);container-type:inline-size;text-align:left}
+.back{transform:rotateY(180deg)}
+/* 正面：影片＋分隔線＋logo */
+.front .hd{position:absolute;left:17%;top:4.2%;font-family:var(--hand);color:var(--blue);font-size:3.4cqw;letter-spacing:2cqw}
+.front video,.front .ph{position:absolute;left:0;top:8.3%;width:78.7%;height:77.7%;object-fit:cover;background:#222;display:block}
+.front .dv{position:absolute;left:5.2%;width:70.3%;top:92.2%;translate:0 -50%}
+.front .lg{position:absolute;right:4.2%;width:12.5%;top:92.2%;translate:0 -50%}
+/* 背面：故事＋屬於我的記憶 */
+.back .pad{position:absolute;inset:0;padding:10cqw 15.5cqw}
+.back .hd{font-family:var(--hand);color:var(--blue);font-size:3.7cqw;letter-spacing:2.6cqw;margin:2cqw 0 0}
+.back .tl{display:flex;justify-content:space-between;align-items:baseline;margin-top:15cqw}
+.back h2{margin:0;font-size:3.9cqw;font-weight:900;letter-spacing:.6cqw;color:var(--orange)}
+.back .dt{font-family:var(--hand);color:var(--blue);font-size:3cqw;letter-spacing:1cqw}
+.back .st{margin:6cqw 0 0;font-size:2.85cqw;line-height:7.2cqw;letter-spacing:.4cqw;font-weight:500;color:var(--orange)}
+.back .dv{display:block;width:100%;margin:6cqw 0 0}
+.back h3{margin:9cqw 0 0;font-size:3.35cqw;font-weight:900;letter-spacing:.6cqw}
+.back .mem{margin:4cqw 0 0;min-height:32cqw;font-family:var(--hand);color:var(--blue);font-size:3.7cqw;line-height:5.35cqw;letter-spacing:.3cqw;
+  background:repeating-linear-gradient(transparent 0 4.9cqw,rgba(192,57,43,.55) 4.9cqw calc(4.9cqw + 1.5px),transparent calc(4.9cqw + 1.5px) 5.35cqw)}
+.back .sp{position:absolute;right:7%;bottom:3.5%;width:23%;opacity:.8;rotate:-3deg}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.b,a.b{font:inherit;font-weight:700;font-size:15px;letter-spacing:.15em;min-height:44px;padding:0 18px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.b[aria-pressed=true]{background:var(--blue);color:#fff}
+.empty{margin:40px 24px;text-align:center;color:var(--blue);line-height:1.8}
+footer{margin:40px 20px 0;text-align:center}
+footer a{background:var(--orange);border-color:var(--orange);color:#fff}
+@media (prefers-reduced-motion:reduce){.in{transition:none}}
+</style>
+</head>
+<body>
+<header><img src="art/logo.png" alt="聆鈴五0"><span>台灣日常聲音收藏</span></header>
+<h1 id="title">你的聲音明信片</h1>
+<p class="sub">點明信片翻面，按「聲音」聽聽它</p>
+<main class="cards" id="cards"></main>
+<footer><a class="b" href="./">走進造音城市</a></footer>
+<script src="data/sounds.js"></script>
+<script>
+{
+const STORY_EMPTY='這個聲音的故事還在寫。';
+const $=id=>document.getElementById(id);
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+let items=[];
+try{const m=/#card=([\w-]+)/.exec(location.hash);if(m){const arr=JSON.parse(unb64u(m[1]));
+  items=(Array.isArray(arr)?arr:[]).filter(a=>Array.isArray(a)&&a[0]).slice(0,3).map(a=>({name:String(a[0]).slice(0,40),line:String(a[1]||'').slice(0,100)}))}}catch(e){}
+const S=window.SOUNDS||[];
+if(!items.length){$('cards').innerHTML='<p class="empty">這個連結裡沒有明信片。<br>到展場按門鈴、聽聲音，做一張屬於你的聲音明信片吧。</p>'}
+else{
+  $('title').textContent=items.length>1?`你的 ${items.length} 張聲音明信片`:'你的聲音明信片';
+  $('cards').innerHTML=items.map((it,i)=>{
+    const s=S.find(x=>x.name===it.name)||{};
+    const v=s.video?'videos/'+encodeURIComponent(s.video)+'.mp4':'';
+    const media=v?`<video src="${esc(v)}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="ph"></div>`;
+    return `<article class="item">
+      <button class="flip" type="button" aria-pressed="false" aria-label="${esc(it.name)} 的聲音明信片，按一下翻面">
+        <span class="in">
+          <span class="face front"><span class="hd">SOUND POSTCARD</span>${media}<img class="dv" src="art/divider.png" alt=""><img class="lg" src="art/logo.png" alt=""></span>
+          <span class="face back"><span class="pad">
+            <p class="hd">SOUND POSTCARD</p>
+            <span class="tl"><h2>${esc(it.name)}</h2><span class="dt">${esc(s.date||today())}</span></span>
+            <p class="st">${esc(s.story||STORY_EMPTY)}</p>
+            <img class="dv" src="art/divider.png" alt="">
+            <h3>屬於我的記憶</h3>
+            <p class="mem">${esc(it.line)}</p>
+          </span><img class="sp" src="art/stamp.png" alt=""></span>
+        </span>
+      </button>
+      <div class="acts">${v?`<button class="b snd" type="button" aria-pressed="false">聲音：關</button>`:''}<button class="b fl" type="button">翻面</button></div>
+    </article>`}).join('');
+  document.querySelectorAll('.item').forEach(el=>{
+    const f=el.querySelector('.flip'),vd=el.querySelector('video'),sb=el.querySelector('.snd');
+    const flip=()=>{const on=!f.classList.contains('on');f.classList.toggle('on',on);f.setAttribute('aria-pressed',on)};
+    f.addEventListener('click',flip);el.querySelector('.fl').addEventListener('click',flip);
+    if(sb)sb.addEventListener('click',()=>{const on=vd.muted;document.querySelectorAll('video').forEach(x=>{x.muted=true});document.querySelectorAll('.snd').forEach(x=>{x.setAttribute('aria-pressed','false');x.textContent='聲音：關'});
+      if(on){vd.muted=false;vd.play().catch(()=>{});sb.setAttribute('aria-pressed','true');sb.textContent='聲音：開'}});
+  });
+}
+}
+</script>
+</body>
+</html>

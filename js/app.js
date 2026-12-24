@@ -453,7 +453,9 @@ function b64u(s){const b=new TextEncoder().encode(s);let bin='';b.forEach(v=>{bi
 function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
 function cardLink(items){
   const data=b64u(JSON.stringify(items.map(i=>[i.name,(i.line||'').slice(0,LINE_MAX)])));
-  const base=ONLINE?location.origin+location.pathname:(IN_PREVIEW?ARTIFACT_URL:location.href.split('#')[0].split('?')[0]);
+  /* QR code 連到單獨的明信片頁 postcard.html。在自己電腦（Live Server）跑時，手機連不到 127.0.0.1，所以改用 GitHub Pages 的網址 */
+  const PUBLIC='https://ringring50.github.io/ringring50/';
+  const base=(/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,''):PUBLIC)+'postcard.html';
   return base+'#card='+data;
 }
 function qrCanvas(text,px){

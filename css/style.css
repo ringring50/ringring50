@@ -709,8 +709,7 @@ html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cu
 .led-seq .led-title{color:var(--blue);font-weight:900}
 
 /* 明信片頁：QR code 先拿掉；正面照片位置換成影片（位置對應明信片畫布 1200×1800 裡的照片框 0,149,944×1398） */
-.card-row .qr{display:none}
-.card-row{justify-content:flex-end}
+/* QR code 已加回來：連到單獨的明信片頁 postcard.html */
 .face .pc-video{position:absolute;left:0;top:8.278%;width:78.667%;height:77.667%;object-fit:cover;display:block;background:#222}
 
 /* 明信片：滑鼠移上去放大往前，跟著滑鼠微微傾斜（角度改 js/app.js 的 TILT，放大改 --sc） */
@@ -910,3 +909,9 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #letterWrap.sealed:not(.opened) .lstack,#letterWrap.sealed.opening:not(.opened) .lstack{opacity:0;pointer-events:none}
 #letterWrap.sealed .lstack{transition:opacity .5s .3s}
 @media (max-width:760px){.lcard{--off:30vw}.lcard img,.lcard video{max-width:60vw;max-height:40dvh}}
+
+/* 明信片頁的 QR code：放在「重新挑選」左邊 */
+.cardbox .card-row{justify-content:center;gap:28px}
+.cardbox .qr canvas{width:120px;height:120px}
+.cardbox .qr .qr-t{color:var(--orange)}
+.cardbox .qr .linkbtn{font-size:13px}
