@@ -104,7 +104,7 @@ function imageBuilding(def,list){
    圖在 art/pole1～3.webp；POLE_H 是高度（幾個樓層單位）；shaft 是桿子在圖裡的左右位置（0～1） */
 /* 街上的小東西：請勿停車的架子、三角錐，各 count 個，每次打開網頁隨機擺在不同房子前面（h 是高度） */
 /* 街上的小東西：src 圖、count 幾個、h 高度、edge:true 放在房子牆壁的左右邊緣（水管、盆栽） */
-const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38},{src:'art/prop-hose.webp',count:2,h:.75,edge:true},{src:'art/prop-plant.webp',count:3,h:.62,edge:true}];
+const PROPS=[{src:'art/prop-barrier.webp',count:3,h:.55},{src:'art/prop-cone.webp',count:3,h:.38},{src:'art/prop-hose.webp',count:2,h:.5,edge:true},{src:'art/prop-plant.webp',count:3,h:.62,edge:true}];
 const POLES=[{src:'art/pole1.webp',h:749,shaft:.49},{src:'art/pole2.webp',h:752,shaft:.2},{src:'art/pole3.webp',h:760,shaft:.55}],POLE_H=2.6;
 function addPoles(){
   const box=document.createElement('div');box.className='poles';box.setAttribute('aria-hidden','true');
