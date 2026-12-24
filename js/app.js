@@ -771,7 +771,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
 /* ---------- 背景房子：複製前面的房子，變成藍色調放在後面，捲動時移動得比較慢（視差）
    BACK.speed：跟前面房子比的移動速度（0～1，越小越慢、感覺越遠）
    BACK.scale：大小（前面房子的幾倍） ---------- */
-const BACK={speed:.4,scale:.72};
+const BACK={speed:.4,scale:.72,dark:[132,172,222],light:[222,235,248]}; /* dark、light：後排房子最深和最淺的顏色（RGB），越接近 255 越淡 */
+const backTint={};
+function tintBack(src,cb){
+  if(backTint[src])return cb(backTint[src]);
+  const img=new Image();img.onload=()=>{try{
+    const H=Math.min(img.naturalHeight,700),W=Math.round(img.naturalWidth*H/img.naturalHeight);
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+    const d=x.getImageData(0,0,W,H),p=d.data,[r0,g0,b0]=BACK.dark,[r1,g1,b1]=BACK.light;
+    for(let i=0;i<p.length;i+=4){const t=Math.min(1,(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/235);p[i]=r0+(r1-r0)*t;p[i+1]=g0+(g1-g0)*t;p[i+2]=b0+(b1-b0)*t}
+    x.putImageData(d,0,0);backTint[src]=c.toDataURL('image/webp',.85);
+  }catch(e){backTint[src]=src}cb(backTint[src])};img.onerror=()=>cb(src);img.src=src;
+}
 function buildBack(){
   let row=$('backrow');
   if(!row){row=document.createElement('div');row.id='backrow';row.className='backrow';row.setAttribute('aria-hidden','true');laneWrap.parentNode.insertBefore(row,laneWrap)}
@@ -780,7 +791,7 @@ function buildBack(){
   const need=Math.max(0,lane.scrollWidth-laneWrap.clientWidth)*BACK.speed+laneWrap.clientWidth+300;
   row.innerHTML='';let w=0,k=0;const order=src.slice().sort(()=>Math.random()-.5);
   while(w<need&&k<300){const s=order[k%order.length];const hh=s.h*BACK.scale*(.85+Math.random()*.4);
-    const im=document.createElement('img');im.src=s.src;im.alt='';im.draggable=false;im.style.height=hh.toFixed(1)+'px';row.appendChild(im);w+=s.r*hh;k++}
+    const im=document.createElement('img');im.alt='';im.draggable=false;im.style.height=hh.toFixed(1)+'px';im.style.width=(s.r*hh).toFixed(1)+'px';tintBack(s.src,u=>{im.src=u});row.appendChild(im);w+=s.r*hh;k++}
   moveBack();
 }
 function moveBack(){const row=$('backrow');if(row)row.style.transform=`translate3d(${(-laneWrap.scrollLeft*BACK.speed).toFixed(1)}px,0,0)`}
