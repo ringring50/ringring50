@@ -300,8 +300,20 @@ function openLetter(){
   if(!cur||mailbox.disabled)return;const h=cur;
   $('letterNo').textContent=noLabel(h);$('letterName').textContent=h.name;$('letterDate').textContent=h.date||'';
   const st=$('letterStory');st.textContent=h.story||STORY_EMPTY;st.classList.toggle('empty',!h.story);
-  renderOthers();syncKeep();letterWrap.hidden=false;$('keepBtn').focus();
+  renderOthers();syncKeep();
+  /* 每一戶第一次讀信：先出現信封，點了才打開；之後再讀就直接看信 */
+  const sealed=!REDUCED&&!openedLetters.has(h.name);
+  letterWrap.classList.remove('opening','opened');letterWrap.classList.toggle('sealed',sealed);
+  letterWrap.hidden=false;(sealed?$('envOpen'):$('keepBtn')).focus();
 }
+const openedLetters=new Set();
+$('envOpen').addEventListener('click',()=>{
+  if(!letterWrap.classList.contains('sealed')||letterWrap.classList.contains('opening'))return;
+  if(cur)openedLetters.add(cur.name);
+  letterWrap.classList.add('opening');                       /* 封口翻開 */
+  setTimeout(()=>letterWrap.classList.add('opened'),520);    /* 信紙滑出來 */
+  setTimeout(()=>{letterWrap.classList.remove('sealed','opening','opened');$('keepBtn').focus()},1350);
+});
 function closeLetter(silent){if(letterWrap.hidden)return;letterWrap.hidden=true;if(!silent&&cur)mailbox.focus()}
 mailbox.addEventListener('click',openLetter);
 $('letterClose').addEventListener('click',()=>{closeLetter();
@@ -309,7 +321,7 @@ $('letterClose').addEventListener('click',()=>{closeLetter();
   if(env.length>=ENV_MAX)state('信封滿了，到「我的信封」做聲音明信片');
   else if(heard>=3&&!env.length)state(`你已經聽了 ${heard} 戶，把最有記憶的放進信封吧`);
 });
-letterWrap.addEventListener('click',e=>{if(e.target===letterWrap)closeLetter()});
+letterWrap.addEventListener('click',e=>{if(e.target===letterWrap&&!letterWrap.classList.contains('sealed'))closeLetter()});
 function stopMedia(){try{vid.pause();vid.loop=false}catch(e){}}
 function backToStreet(){
   hideToast();

@@ -22,19 +22,31 @@
   <div class="loader-logo">
     <img src="art/loader_logo.webp" alt="聆鈴五0 RING-RING 50">
     <img class="loader-zero" src="art/loader_zero.webp" alt="">
+    <p class="loader-pct" aria-hidden="true">聲音收集中　<b id="loaderNum">0</b>%</p>
   </div>
 </div>
 <script>
-/* 讀取頁：網頁載完 + 至少顯示 MIN 毫秒後淡出 */
+/* 讀取頁：數字從 0% 跑到 100%（網頁載完才會到 100），跑完再往上收。MIN = 最少顯示幾毫秒 */
 (function(){
-  var MIN=1800, t0=Date.now(), el=document.getElementById('loader');
-  function done(){
-    setTimeout(function(){
-      el.classList.add('out');
-      setTimeout(function(){el.remove()},1000);
-    },Math.max(0,MIN-(Date.now()-t0)));
+  var MIN=2200, t0=Date.now(), el=document.getElementById('loader'), num=document.getElementById('loaderNum');
+  var shown=0, loaded=false, finished=false;
+  function target(){
+    if(loaded&&Date.now()-t0>=MIN)return 100;
+    var timeP=Math.min(1,(Date.now()-t0)/MIN)*92;
+    var imgs=document.images, n=imgs.length, ok=0;for(var i=0;i<n;i++)if(imgs[i].complete)ok++;
+    var imgP=n?ok/n*96:0;
+    return Math.min(99,Math.max(timeP,Math.min(imgP,timeP+15)));
   }
-  if(document.readyState==='complete')done();else window.addEventListener('load',done);
+  function tick(){
+    var t=target();shown+=Math.max(.4,(t-shown)*.12);if(shown>t)shown=t;
+    num.textContent=Math.floor(shown);
+    if(shown>=100){if(!finished){finished=true;setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},1000)},280)}return}
+    requestAnimationFrame(tick);
+  }
+  if(document.readyState==='complete')loaded=true;else window.addEventListener('load',function(){loaded=true});
+  requestAnimationFrame(tick);
+  /* 保險：就算有東西一直載不完，8 秒後也會進去 */
+  setTimeout(function(){loaded=true;t0=Math.min(t0,Date.now()-MIN)},8000);
 })();
 </script>
 
@@ -107,6 +119,14 @@
 
   <!-- 信：SOUND STORY -->
   <div class="overlay" id="letterWrap" hidden>
+    <!-- 信封：點一下才打開、信紙滑出來（css 搜尋「信封打開」） -->
+    <div class="ei" id="envIntro">
+      <button class="ei-env" id="envOpen" type="button" aria-label="點擊信封，打開這封信">
+        <span class="ei-back"></span><span class="ei-paper"></span><span class="ei-front"></span><span class="ei-flap"></span>
+        <img class="ei-seal" src="art/loader_zero.webp" alt="">
+      </button>
+      <p class="ei-hint">點擊信封，打開這封信</p>
+    </div>
     <article class="letter sheet" role="dialog" aria-modal="true" aria-labelledby="letterName">
       <div class="lin">
         <span class="stamp" aria-hidden="true"></span>

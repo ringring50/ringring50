@@ -828,3 +828,34 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 上方橫幅再寬（高）一點：上下留白加大 */
 #street>.topbar{padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:20px}
 @media (max-width:640px){#street>.topbar{padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:14px}}
+
+/* ===== 讀取頁的百分比（聲音收集中 0%→100%） ===== */
+.loader-pct{position:absolute;left:50%;top:100%;translate:-50% 0;margin:34px 0 0;white-space:nowrap;color:#fff;
+  font-family:"ChenYuluoyan","Noto Sans TC",cursive;font-size:20px;letter-spacing:.3em}
+.loader-pct b{font-family:var(--sans);font-weight:300;font-size:22px;letter-spacing:.04em;font-variant-numeric:tabular-nums;display:inline-block;min-width:2.2em;text-align:right}
+@media (max-width:640px){.loader-pct{font-size:16px;margin-top:24px}.loader-pct b{font-size:18px}}
+
+/* ===== 信封打開：每一戶第一次讀信時，先出現信封，點了封口翻開、信紙滑出來 ===== */
+.ei{display:none}
+#letterWrap.sealed .ei{display:grid;justify-items:center;gap:22px;grid-area:1/1;z-index:2}
+#letterWrap.sealed .letter{grid-area:1/1}
+#letterWrap.sealed:not(.opened) .letter{opacity:0;transform:translateY(22vh) scale(.42);pointer-events:none}
+#letterWrap.sealed .letter{transition:opacity .45s ease,transform .8s cubic-bezier(.2,.9,.25,1)}
+#letterWrap.opened .ei{opacity:0;transform:translateY(16vh) scale(.92);transition:opacity .45s ease,transform .6s ease}
+.ei-env{position:relative;width:min(420px,78vw);aspect-ratio:1.55;border:0;padding:0;background:none;perspective:900px;filter:drop-shadow(0 18px 28px rgba(20,30,50,.35))}
+.ei-env>span{position:absolute;inset:0;display:block}
+.ei-back{background:#E9E5DA;border-radius:6px}
+.ei-paper{inset:8% 7% 10% 7%!important;background:#F6F6F4;border-radius:3px;transition:transform .6s cubic-bezier(.2,.9,.25,1) .1s}
+.ei-front{background:linear-gradient(170deg,#FBFAF6,#EFEBE1);border-radius:6px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.ei-front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,rgba(120,110,90,.18) 50%,transparent 50.6%),linear-gradient(to top left,transparent 49.6%,rgba(120,110,90,.18) 50%,transparent 50.6%)}
+.ei-flap{z-index:3;background:linear-gradient(#F4F1E9,#E4DFD2);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:50% 0;border-radius:6px 6px 0 0;transition:transform .5s cubic-bezier(.5,0,.3,1)}
+.ei-seal{position:absolute;z-index:4;left:50%;top:60%;width:15%;translate:-50% -55%;filter:drop-shadow(0 2px 3px rgba(80,20,10,.35));transition:opacity .2s}
+.ei-hint{margin:0;color:#fff;font-family:"ChenYuluoyan","Noto Sans TC",cursive;font-size:20px;letter-spacing:.3em;text-shadow:0 1px 6px rgba(0,0,0,.35);animation:eiHint 1.8s ease-in-out infinite}
+@keyframes eiHint{50%{opacity:.45}}
+.ei-env:hover{animation:eiWiggle .6s ease-in-out}
+@keyframes eiWiggle{25%{rotate:-2deg}75%{rotate:2deg}}
+#letterWrap.opening .ei-seal{opacity:0}
+#letterWrap.opening .ei-flap{transform:rotateX(180deg);z-index:0;transition:transform .5s cubic-bezier(.5,0,.3,1),z-index 0s .25s}
+#letterWrap.opening .ei-paper{transform:translateY(-38%)}
+#letterWrap.opening .ei-hint{opacity:0;animation:none;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.ei{display:none!important}}
