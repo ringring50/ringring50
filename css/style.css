@@ -920,5 +920,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .cardbox .qr .qr-s,.cardbox .qr #cardLink{display:none}
 
 /* 房子後面的遠景（山和城市剪影 art/skyline.webp），跟著街道一起捲動。
-   高度改 var(--uh) * 2.6 的數字；bottom 80px 是馬路的高度 */
-.lane{background:linear-gradient(rgba(10,16,40,var(--tod-dark)),rgba(10,16,40,var(--tod-dark))) left bottom/100% 80px no-repeat,url("../art/road.jpg") left bottom/auto 80px repeat-x,url("../art/skyline.webp") left 0 bottom 78px/auto calc(var(--uh) * 2.6) repeat-x}
+   高度改 var(--uh) * 6 的數字；bottom 80px 是馬路的高度 */
+.lane{background:linear-gradient(rgba(10,16,40,var(--tod-dark)),rgba(10,16,40,var(--tod-dark))) left bottom/100% 80px no-repeat,url("../art/road.jpg") left bottom/auto 80px repeat-x,url("../art/skyline.webp") left 0 bottom 78px/auto calc(var(--uh) * 6) repeat-x}
