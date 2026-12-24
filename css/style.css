@@ -915,3 +915,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .cardbox .qr canvas{width:120px;height:120px}
 .cardbox .qr .qr-t{color:var(--orange)}
 .cardbox .qr .linkbtn{font-size:13px}
+
+/* 明信片頁 QR 區：只留 QR code 和「掃 QR code，用手機帶走這 N 張明信片」 */
+.cardbox .qr .qr-s,.cardbox .qr #cardLink{display:none}
