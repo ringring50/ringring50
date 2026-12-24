@@ -893,3 +893,20 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .mm-b.deco{background:#FFE9D6;border:0;opacity:.3}
 .mm-view{border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);box-shadow:none}
 .mm-view i{border-top-color:rgba(255,255,255,.7)}
+
+/* ===== 信旁邊的照片／影片明信片：躲在信後面、往旁邊露出來；點一下跟信換位置 ===== */
+#letterWrap .letter{position:relative;z-index:2;grid-area:1/1}
+.lstack{grid-area:1/1;position:relative;width:0;height:0;align-self:center;justify-self:center}
+.lcard{--off:min(300px,26vw);position:absolute;left:0;top:0;z-index:1;padding:10px 10px 34px;border:0;background:#FBFAF6;cursor:pointer;
+  box-shadow:0 2px 4px rgba(0,0,0,.1),0 18px 36px rgba(10,15,30,.35);
+  transform:translate(-50%,-50%) translateX(calc(var(--side)*(var(--off) + var(--n)*40px))) translateY(calc(var(--n)*-30px - 20px)) rotate(calc(var(--side)*(7deg + var(--n)*4deg)));
+  transition:transform .65s cubic-bezier(.2,.9,.25,1),box-shadow .3s}
+.lcard img,.lcard video{display:block;max-width:min(44vw,520px);max-height:min(52dvh,520px);width:auto;height:auto;background:#222}
+.lcard:hover{transform:translate(-50%,-50%) translateX(calc(var(--side)*(var(--off) + var(--n)*40px + 26px))) translateY(calc(var(--n)*-30px - 26px)) rotate(calc(var(--side)*(9deg + var(--n)*4deg)))}
+.lcard.front{z-index:3;transform:translate(-50%,-50%) rotate(-1.5deg) scale(1.08);box-shadow:0 4px 8px rgba(0,0,0,.12),0 30px 60px rgba(10,15,30,.45)}
+#letterWrap .letter{transition:transform .65s cubic-bezier(.2,.9,.25,1),filter .4s}
+#letterWrap.card-front .letter{transform:translateX(calc(-1*min(300px,26vw))) rotate(-6deg) scale(.9);filter:brightness(.93);cursor:pointer}
+#letterWrap.card-front[data-front="1"] .letter{transform:translateX(min(300px,26vw)) rotate(6deg) scale(.9)}
+#letterWrap.sealed:not(.opened) .lstack,#letterWrap.sealed.opening:not(.opened) .lstack{opacity:0;pointer-events:none}
+#letterWrap.sealed .lstack{transition:opacity .5s .3s}
+@media (max-width:760px){.lcard{--off:30vw}.lcard img,.lcard video{max-width:60vw;max-height:40dvh}}

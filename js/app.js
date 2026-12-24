@@ -301,6 +301,7 @@ function openLetter(){
   $('letterNo').textContent=noLabel(h);$('letterName').textContent=h.name;$('letterDate').textContent=h.date||'';
   const st=$('letterStory');st.textContent=h.story||STORY_EMPTY;st.classList.toggle('empty',!h.story);
   {const st=stickerFor(h.name),el=$('letterSticker');el.src=st.src;el.dataset.pos=st.pos;el.style.setProperty('--rot',st.rot+'deg');el.style.setProperty('--flip',st.flip?-1:1)}
+  renderStack(h);
   renderOthers();syncKeep();
   /* 每一戶第一次讀信：先出現信封，點了才打開；之後再讀就直接看信 */
   const sealed=!REDUCED&&!openedLetters.has(h.name);
@@ -308,6 +309,26 @@ function openLetter(){
   letterWrap.hidden=false;(sealed?$('envOpen'):$('keepBtn')).focus();
 }
 const openedLetters=new Set();
+/* ---------- 信旁邊的照片／影片明信片：躲在信後面露出一角，點一下跟信換位置 ---------- */
+function renderStack(h){
+  const st=$('lstack');st.innerHTML='';setFront(-1);
+  (h.photos||[]).forEach((src,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='lcard';b.style.setProperty('--side',i%2?-1:1);b.style.setProperty('--n',Math.floor(i/2));
+    b.setAttribute('aria-label',`${h.name} 的${/\.(mp4|webm|mov|m4v)$/i.test(src)?'影片':'照片'}明信片，按一下拿到前面`);
+    if(/\.(mp4|webm|mov|m4v)$/i.test(src)){const v=document.createElement('video');v.src=src;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';b.appendChild(v);v.play().catch(()=>{})}
+    else{const im=document.createElement('img');im.src=src;im.alt='';im.loading='eager';b.appendChild(im)}
+    b.addEventListener('click',e=>{e.stopPropagation();setFront(+letterWrap.dataset.front===i?-1:i)});
+    st.appendChild(b);
+  });
+}
+function setFront(i){
+  const st=$('lstack');if(!st)return;
+  if(i<0){delete letterWrap.dataset.front;letterWrap.classList.remove('card-front')}else{letterWrap.dataset.front=i;letterWrap.classList.add('card-front')}
+  [...st.children].forEach((c,k)=>{const on=k===i;c.classList.toggle('front',on);const v=c.querySelector('video');if(v)v.muted=!on;
+    c.setAttribute('aria-label',c.getAttribute('aria-label').replace(/按一下.*$/,on?'按一下放回後面':'按一下拿到前面'))});
+}
+/* 照片在前面時，點信就把信換回前面 */
+document.querySelector('#letterWrap .letter').addEventListener('click',e=>{if(letterWrap.classList.contains('card-front')){e.preventDefault();e.stopPropagation();setFront(-1)}},true);
 $('envOpen').addEventListener('click',()=>{
   if(!letterWrap.classList.contains('sealed')||letterWrap.classList.contains('opening'))return;
   if(cur)openedLetters.add(cur.name);
@@ -315,7 +336,7 @@ $('envOpen').addEventListener('click',()=>{
   setTimeout(()=>letterWrap.classList.add('opened'),520);    /* 信紙滑出來 */
   setTimeout(()=>{letterWrap.classList.remove('sealed','opening','opened');$('keepBtn').focus()},1350);
 });
-function closeLetter(silent){if(letterWrap.hidden)return;letterWrap.hidden=true;if(!silent&&cur)mailbox.focus()}
+function closeLetter(silent){if(letterWrap.hidden)return;setFront(-1);$('lstack').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});letterWrap.hidden=true;if(!silent&&cur)mailbox.focus()}
 mailbox.addEventListener('click',openLetter);
 $('letterClose').addEventListener('click',()=>{closeLetter();
   const heard=Object.keys(heardNow).length;
