@@ -768,6 +768,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
   const fit=()=>{const w=track.firstChild.getBoundingClientRect().width;if(!w)return;
     track.style.setProperty('--led-w',w+'px');track.style.animationDuration=(w/SPEED)+'s'};
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('resize',fit);
+/* ---------- 背景房子：複製前面的房子，變成藍色調放在後面，捲動時移動得比較慢（視差）
+   BACK.speed：跟前面房子比的移動速度（0～1，越小越慢、感覺越遠）
+   BACK.scale：大小（前面房子的幾倍） ---------- */
+const BACK={speed:.4,scale:.72};
+function buildBack(){
+  let row=$('backrow');
+  if(!row){row=document.createElement('div');row.id='backrow';row.className='backrow';row.setAttribute('aria-hidden','true');laneWrap.parentNode.insertBefore(row,laneWrap)}
+  const src=[...lane.querySelectorAll('.bimg>img')].filter(im=>im.offsetHeight&&!/truck|stall|sale|temple/.test(im.src)).map(im=>({src:im.src,r:im.offsetWidth/im.offsetHeight,h:im.offsetHeight}));
+  if(!src.length)return;
+  const need=Math.max(0,lane.scrollWidth-laneWrap.clientWidth)*BACK.speed+laneWrap.clientWidth+300;
+  row.innerHTML='';let w=0,k=0;const order=src.slice().sort(()=>Math.random()-.5);
+  while(w<need&&k<300){const s=order[k%order.length];const hh=s.h*BACK.scale*(.85+Math.random()*.4);
+    const im=document.createElement('img');im.src=s.src;im.alt='';im.draggable=false;im.style.height=hh.toFixed(1)+'px';row.appendChild(im);w+=s.r*hh;k++}
+  moveBack();
+}
+function moveBack(){const row=$('backrow');if(row)row.style.transform=`translate3d(${(-laneWrap.scrollLeft*BACK.speed).toFixed(1)}px,0,0)`}
+laneWrap.addEventListener('scroll',moveBack,{passive:true});
+{const _bs2=buildStreet;buildStreet=function(){_bs2.apply(this,arguments);setTimeout(buildBack,120)}}
+window.addEventListener('load',()=>setTimeout(buildBack,200));
+{let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(buildBack,300)})}
 })();
 
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
@@ -814,3 +834,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
 
 /* 按上方橫幅的 logo：重新整理頁面 */
 (function(){const a=document.getElementById('brandLink');if(a)a.addEventListener('click',e=>{e.preventDefault();location.reload()})})();
+

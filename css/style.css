@@ -918,3 +918,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 
 /* 明信片頁 QR 區：只留 QR code 和「掃 QR code，用手機帶走這 N 張明信片」 */
 .cardbox .qr .qr-s,.cardbox .qr #cardLink{display:none}
+
+/* 背景房子（js/app.js 搜尋 BACK 調速度和大小）：藍色調、半透明，站在前面房子後面 */
+.backrow{position:absolute;left:0;bottom:78px;z-index:0;display:flex;align-items:flex-end;gap:10px;padding-left:10px;pointer-events:none;will-change:transform;transition:opacity .4s}
+.backrow img{display:block;flex:none;width:auto;user-select:none;filter:grayscale(1) sepia(1) hue-rotate(178deg) saturate(2) brightness(1.12) contrast(.6) blur(.6px);opacity:.55}
+.city-area:has(.lane.zoom) .backrow{opacity:0}
