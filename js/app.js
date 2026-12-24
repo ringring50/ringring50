@@ -771,7 +771,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b||RE
 /* ---------- 背景房子：複製前面的房子，變成藍色調放在後面，捲動時移動得比較慢（視差）
    BACK.speed：跟前面房子比的移動速度（0～1，越小越慢、感覺越遠）
    BACK.scale：大小（前面房子的幾倍） ---------- */
-const BACK={speed:.4,scale:.72,dark:[132,172,222],light:[222,235,248]}; /* dark、light：後排房子最深和最淺的顏色（RGB），越接近 255 越淡 */
+const BACK={speed:.25,scale:.72,dark:[132,172,222],light:[222,235,248]}; /* dark、light：後排房子最深和最淺的顏色（RGB），越接近 255 越淡 */
 const backTint={};
 function tintBack(src,cb){
   if(backTint[src])return cb(backTint[src]);
