@@ -1071,3 +1071,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #envWrap.back .env{animation:envBack .48s cubic-bezier(.6,0,.8,.4) both}
 @keyframes envBack{to{transform:translate(var(--fx,0),var(--fy,0)) scale(.06) rotate(-8deg);opacity:.2}}
 @keyframes envFadeOut{to{background-color:rgba(36,52,80,0)}}
+/* 「編輯明信片」改成大的圓角橘色塊、細字靠左 */
+.btn-edit{width:min(440px,100%);margin:6px 0;padding:22px 36px;border-radius:22px;background:#C1530F;color:#fff;font:400 22px var(--sans);letter-spacing:.06em;text-indent:0;text-align:left;box-shadow:none}
+.btn-edit:hover{background:#A9470B}
+.btn-edit:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media (max-width:760px){.btn-edit{padding:14px 20px;border-radius:16px;font-size:17px}}
