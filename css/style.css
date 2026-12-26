@@ -994,3 +994,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   .porch .bell-wrap #backBtn{order:4;grid-column:1/-1;justify-self:center;margin-top:6px}
   .porch .state{order:5}.porch .side-actions{order:6}
 }
+/* 手機：信箱、門鈴縮小（zoom 越小越小） */
+@media (max-width:760px){.porch #mailbox,.porch #bell{zoom:.8;margin-top:14px}}
