@@ -1001,7 +1001,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
    --plate 面板顏色；primary／主按鈕的字是橘紅色，其他是深灰 */
 .btn,.btn.primary,.btn-main,.linkbtn{
   --plate:#ECE8DE;position:relative;border:0!important;border-radius:5px;clip-path:none!important;
-  background:linear-gradient(180deg,#FFFFFF 0%,#F5F3EE 100%)!important;color:#2B2B2B!important;text-decoration:none;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F5F3EE 100%)!important;color:var(--blue)!important;text-decoration:none;
   box-shadow:0 0 0 1px rgba(0,0,0,.07),0 0 0 6px var(--plate),0 0 0 7px rgba(0,0,0,.09),0 4px 10px 6px rgba(20,25,35,.14),inset 0 -3px 0 rgba(0,0,0,.07),inset 0 1px 0 #fff;
   margin:7px;transition:transform .1s ease,box-shadow .1s ease,background .2s}
 .btn::after,.btn-main::after{display:none!important}
@@ -1012,3 +1012,9 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .linkbtn{padding:6px 14px;font-weight:700;font-size:13px}
 .btn-main{font-weight:800}
 .btn.torn{animation:none!important;pointer-events:auto} /* 門鈴按鍵風格不用撕掉的動畫 */
+
+/* 「回到城市」放在門口畫面的右上角 */
+.porch .bell-wrap #backBtn,#scene #backBtn{position:fixed!important;top:max(24px,env(safe-area-inset-top,0px));right:max(24px,env(safe-area-inset-right,0px));left:auto;bottom:auto;translate:none;margin:7px;z-index:6}
+/* 門鈴下面的提示字改成從門鈴上方彈出的對話框（跟「有一封信投進信箱了」一樣）；原本的字只留給螢幕閱讀器 */
+#scene .state{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.bell-tip p{max-width:min(260px,70vw);white-space:normal!important;text-align:center;line-height:1.45}

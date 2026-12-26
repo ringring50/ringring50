@@ -238,7 +238,15 @@ const scene=$('scene'),door=$('door'),media=$('media'),vid=$('vid'),bell=$('bell
 let cur=null,phase='off',timers=[],zoomOrigin=null;
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
 const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
-const state=t=>{$('state').textContent=t};
+const state=t=>{$('state').textContent=t;bellTip(t)};
+/* 門鈴上方彈出的提示（跟信箱的「有一封信投進信箱了」同樣式），3.2 秒後收起 */
+let tipT;
+function bellTip(t){const el=$('bellTip');if(!el)return;clearTimeout(tipT);
+  if(!t||scene.hidden){el.classList.remove('on');tipT=setTimeout(()=>{el.hidden=true},300);return}
+  el.querySelector('p').textContent=t;el.hidden=false;el.classList.remove('on');
+  const b=$('bell'),r=b&&b.getBoundingClientRect();if(r&&r.width){el.style.left=(r.left+r.width/2)+'px';el.style.top=r.top+'px'}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  tipT=setTimeout(()=>bellTip(''),3200)}
 function openHouse(h,el){
   const r=el.getBoundingClientRect(),w=laneWrap.getBoundingClientRect();
   zoomOrigin=`${r.left+r.width/2-w.left+laneWrap.scrollLeft}px ${r.top+r.height*.62-w.top+laneWrap.scrollTop}px`;
@@ -847,7 +855,7 @@ const SWAY={move:8,tilt:1.6};
   paint();
  }}
 {const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
- const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();return r}}
+ const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();bellTip('');return r}}
 })();
 
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
