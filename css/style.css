@@ -966,3 +966,9 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .vol-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #C0392B;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .vol-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #C0392B}
 @media (max-width:640px){.vol-range{height:120px}}
+/* 音量桿縮小、往上移、半透明白底 */
+.volctl{top:40%;gap:8px;padding:12px 6px 6px;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(20,30,50,.15)}
+.vol-ic{width:26px;height:26px}.vol-ic svg{width:18px;height:18px}
+.vol-range{width:4px;height:110px;background:linear-gradient(0deg,#E8743C 0 var(--p,50%),rgba(255,255,255,.7) var(--p,50%) 100%)}
+.vol-range::-webkit-slider-thumb{width:14px;height:14px;border-width:2.5px}
+@media (max-width:640px){.vol-range{height:90px}}
