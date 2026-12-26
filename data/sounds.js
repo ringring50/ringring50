@@ -38,7 +38,7 @@ window.SOUNDS = [
   { name:'白沙屯出轎',   category:'宗教民俗', video:'白沙屯出轎',       date:'', place:'苗栗白沙屯', by:'', story:'', vol:0.35, hidden:true },
   { name:'白沙屯',       category:'宗教民俗', video:'白沙屯',           date:'', place:'苗栗白沙屯', by:'', story:'', photos:['videos/白沙屯出轎.mp4'], vol:0.36 },
   { name:'牽亡歌',       category:'宗教民俗', video:'牽亡歌遊花園',                 date:'', place:'', by:'', story:'', vol:0.53, hidden:true },
-  { name:'唸歌',         category:'宗教民俗', video:'唸歌五孔小調',                 date:'', place:'', by:'', story:'', photos:['media/唸歌-1.webp','videos/牽亡歌遊花園.mp4'], vol:0.37 },
+  { name:'唸歌',         category:'宗教民俗', video:'唸歌五孔小調',                 date:'', place:'', by:'', story:'', photos:['media/唸歌-1.webp','videos/牽亡歌遊花園.mp4'], vol:0.2 },
   { name:'點香',         category:'宗教民俗', video:'點香',             date:'', place:'', by:'', story:'', vol:0.55, hidden:true },
   { name:'廟宇音樂',     category:'宗教民俗', video:'廟宇音樂',         date:'', place:'', by:'', story:'', photos:['videos/點香.mp4'], vol:0.58 },
   { name:'涼傘',         category:'宗教民俗', video:'涼傘',             date:'', place:'', by:'', story:'', photos:['media/涼傘-1.webp','media/涼傘-2.mp4'], vol:0.21 },
