@@ -78,6 +78,7 @@ window.SOUNDS = [
   { name:'北捷入站',     category:'交通', video:'北捷進站',         date:'', place:'台北捷運藍線', by:'', story:'' },
   { name:'歌友會',       category:'人文', video:'歌友會',               date:'', place:'', by:'', story:'', photos:['media/歌友會-1.mp4'] },
   { name:'平交道',       category:'交通', video:'平交道',               date:'', place:'', by:'', story:'' },
+  { name:'輕軌警示',     category:'交通', video:'輕軌警示',             date:'', place:'', by:'', story:'' },
   { name:'麵包夾',       category:'人文', video:'麵包夾',               date:'', place:'', by:'', story:'' },
   { name:'煮泡麵',       category:'人文', video:'煮泡麵',               date:'', place:'', by:'', story:'' },
 ];

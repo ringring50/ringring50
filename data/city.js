@@ -37,7 +37,7 @@ window.CITY = {
                 聲音會從第一棟的一樓開始往上住，住滿再換下一棟；房子不夠會從頭再用一次 */
   zones: [
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
-    { id:'traffic', label:'交通',     buildings:['b1416-1','b1423-1'] },
+    { id:'traffic', label:'交通',     buildings:['b1416-1','b1423-1','b1415-1'] },
     { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1414-1','b1425-1'] },
     { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b1422-0','b1422-1','b1422-2','b1423-0','b1423-2','b1420-1'] }
   ],
