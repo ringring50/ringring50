@@ -1018,3 +1018,4 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 門鈴下面的提示字改成從門鈴上方彈出的對話框（跟「有一封信投進信箱了」一樣）；原本的字只留給螢幕閱讀器 */
 #scene .state{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .bell-tip p{max-width:min(260px,70vw);white-space:normal!important;text-align:center;line-height:1.45}
+.ei-hint{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:18px} /* 「點擊信封打開」改黑體 */
