@@ -77,7 +77,7 @@ else{
   $('cards').innerHTML=items.map((it,i)=>{
     const s=S.find(x=>x.name===it.name)||{};
     const v=s.video?'videos/'+encodeURIComponent(s.video)+'.mp4':'';
-    const media=v?`<video src="${esc(v)}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="ph"></div>`;
+    const media=v?`<video src="${esc(v)}" data-vol="${s.vol||1}" muted loop playsinline autoplay preload="metadata"></video>`:`<div class="ph"></div>`;
     return `<article class="item">
       <button class="flip" type="button" aria-pressed="false" aria-label="${esc(it.name)} 的聲音明信片，按一下翻面">
         <span class="in">
@@ -99,7 +99,7 @@ else{
     const flip=()=>{const on=!f.classList.contains('on');f.classList.toggle('on',on);f.setAttribute('aria-pressed',on)};
     f.addEventListener('click',flip);el.querySelector('.fl').addEventListener('click',flip);
     if(sb)sb.addEventListener('click',()=>{const on=vd.muted;document.querySelectorAll('video').forEach(x=>{x.muted=true});document.querySelectorAll('.snd').forEach(x=>{x.setAttribute('aria-pressed','false');x.textContent='聲音：關'});
-      if(on){vd.muted=false;vd.play().catch(()=>{});sb.setAttribute('aria-pressed','true');sb.textContent='聲音：開'}});
+      if(on){vd.volume=+vd.dataset.vol||1;vd.muted=false;vd.play().catch(()=>{});sb.setAttribute('aria-pressed','true');sb.textContent='聲音：開'}});
   });
 }
 }

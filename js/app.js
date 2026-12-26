@@ -273,7 +273,7 @@ async function ring(){
 }
 function showAsk(){if(phase!=='listen')return;ask.classList.remove('off');state('寫下你聽到的，門就會打開');try{$('guess').focus({preventScroll:true})}catch(e){}}
 async function playVideo(){
-  vid.muted=false;vid.volume=1;vid.src=cur.url;vid.currentTime=0;vid.loop=true;vid.onended=onEnded;
+  vid.muted=false;vid.volume=cur.vol||1;vid.src=cur.url;vid.currentTime=0;vid.loop=true;vid.onended=onEnded;
   try{await vid.play();return true}catch(e){return false}
 }
 ask.addEventListener('submit',e=>{
@@ -322,7 +322,7 @@ function renderStack(h){
   (h.photos||[]).forEach((src,i)=>{
     const b=document.createElement('button');b.type='button';b.className='lcard';b.style.setProperty('--side',i%2?-1:1);b.style.setProperty('--n',Math.floor(i/2));
     b.setAttribute('aria-label',`${h.name} 的${/\.(mp4|webm|mov|m4v)$/i.test(src)?'影片':'照片'}明信片，按一下拿到前面`);
-    if(/\.(mp4|webm|mov|m4v)$/i.test(src)){const v=document.createElement('video');v.src=src;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';b.appendChild(v);v.play().catch(()=>{})}
+    if(/\.(mp4|webm|mov|m4v)$/i.test(src)){const v=document.createElement('video');v.src=src;v.muted=true;v.volume=h.vol||1;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';b.appendChild(v);v.play().catch(()=>{})}
     else{const im=document.createElement('img');im.src=src;im.alt='';im.loading='eager';b.appendChild(im)}
     b.addEventListener('click',e=>{e.stopPropagation();setFront(+letterWrap.dataset.front===i?-1:i)});
     st.appendChild(b);
@@ -584,7 +584,7 @@ async function showCard(items,fromLink){
     fl.addEventListener('click',()=>{const on=!fl.classList.contains('on');fl.classList.toggle('on',on);fl.setAttribute('aria-pressed',on?'true':'false')});
     /* 下載正面／背面的連結先拿掉 */
     /* 正面中間的照片換成這個聲音的影片（靜音、自動循環播放） */
-    {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.volume=hv.vol||1;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
       v.addEventListener('error',()=>v.remove());fl.querySelector('.face.front').appendChild(v);v.play().catch(()=>{})}}
     box.append(fl);grid.appendChild(box);
     /* 滑鼠移上去：這張放大往前、跟著滑鼠微微傾斜，影片出聲（其他張靜音） */
@@ -604,7 +604,7 @@ async function showCard(items,fromLink){
   const list=$('cardList');list.innerHTML='';list.hidden=!fromLink;
   if(fromLink)items.forEach(it=>{
     const h=houseBy(it.name),a=document.createElement('article'),t=document.createElement('h4');t.textContent=it.name;a.appendChild(t);
-    if(h&&h.url){const v=document.createElement('video');v.src=h.url;v.controls=true;v.playsInline=true;v.preload='metadata';a.appendChild(v)}
+    if(h&&h.url){const v=document.createElement('video');v.src=h.url;v.volume=h.vol||1;v.controls=true;v.playsInline=true;v.preload='metadata';a.appendChild(v)}
     else{const p=document.createElement('p');p.textContent='這個聲音的影片還沒上線，走進造音城市聽聽看別的聲音。';a.appendChild(p)}
     list.appendChild(a);
   });
