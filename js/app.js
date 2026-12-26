@@ -307,7 +307,7 @@ function openDoor(text){
   if(text){y.append('你寫的：');const b=document.createElement('b');b.textContent=`「${text}」`;y.append(b);later(()=>{y.hidden=true},4500)}
   vid.loop=false;
   state(`門開了，原來是「${cur.name}」`);
-  later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('');showToast('有一封信投進信箱了')}},1300);
+  later(()=>{if(phase==='watch'||phase==='done'){setMailbox(true);state('');showToast('有一封信投進信箱了',Infinity)}},1300);
 }
 function onEnded(){if(phase==='watch'){phase='done';state('播完了，可以讀信，或再按一次門鈴重聽')}}
 
@@ -384,10 +384,10 @@ bell.addEventListener('click',()=>{if(phase==='ready')ring();else if(cur&&hasMed
 /* 全螢幕提示，2 秒後自動消失（改 ms=2000 的數字，1000 = 1 秒） */
 let toastT=null;
 /* 彈窗從出現到完全消失總共 2 秒（含淡入淡出），改 ms 就好 */
-function showToast(t,ms=2000){ms=Math.max(300,ms-350);const el=$('toast');el.querySelector('p').textContent=t;el.hidden=false;
+function showToast(t,ms=2000){if(ms!==Infinity)ms=Math.max(300,ms-350);const el=$('toast');el.querySelector('p').textContent=t;el.hidden=false;
   /* 從信箱上方彈出來 */const mb=$('mailbox'),r=mb&&mb.getBoundingClientRect();if(r&&r.width){el.classList.add('at-box');el.style.left=(r.left+r.width/2)+'px';el.style.top=r.top+'px'}else el.classList.remove('at-box');
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
-  clearTimeout(toastT);toastT=setTimeout(hideToast,ms)}
+  clearTimeout(toastT);if(ms!==Infinity)toastT=setTimeout(hideToast,ms)}
 function hideToast(){const el=$('toast');clearTimeout(toastT);el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},400)}
 $('backBtn').addEventListener('click',()=>backToStreet());
 addEventListener('resize',()=>{if(!scene.hidden)placeMediaAtDoor()});
@@ -844,6 +844,8 @@ const SWAY={move:8,tilt:1.6};
     L.style.setProperty('--sx',(nx*SWAY.move).toFixed(1)+'px');L.style.setProperty('--sy',(ny*SWAY.move*.6).toFixed(1)+'px');L.style.setProperty('--sr',(nx*SWAY.tilt).toFixed(2)+'deg')});
   letterWrap.addEventListener('pointerleave',()=>{['--sx','--sy','--sr'].forEach(k=>L.style.removeProperty(k))});
  }}
+/* 「有一封信投進信箱了」一直留著，直到按下信箱 */
+$('mailbox').addEventListener('click',()=>{if(!$('toast').hidden)hideToast()});
 /* 左邊音量桿：調整整個網站的音量（影片＋街道背景音），每次打開都在中間 */
 {const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
  if(box&&r){

@@ -1019,3 +1019,10 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #scene .state{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .bell-tip p{max-width:min(260px,70vw);white-space:normal!important;text-align:center;line-height:1.45}
 .ei-hint{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:18px} /* 「點擊信封打開」改黑體 */
+/* 跑馬燈放大 */
+.led{height:36px}.led-seq{font-size:19px}
+@media (max-width:640px){.led{height:28px}.led-seq{font-size:15px}}
+/* 信投進信箱後，信箱周圍一閃一閃地發亮 */
+.mailbox.has .mbx{animation:nudge .6s ease-out 1,boxGlow 2s ease-in-out .6s infinite}
+@keyframes boxGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,120,.3))}50%{filter:drop-shadow(0 0 8px rgba(255,200,70,1)) drop-shadow(0 0 22px rgba(255,180,50,.85))}}
+@media (prefers-reduced-motion:reduce){.mailbox.has .mbx{animation:none;filter:drop-shadow(0 0 12px rgba(255,205,100,.8))}}
