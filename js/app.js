@@ -374,7 +374,7 @@ function showToast(t,ms=2000){ms=Math.max(300,ms-350);const el=$('toast');el.que
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   clearTimeout(toastT);toastT=setTimeout(hideToast,ms)}
 function hideToast(){const el=$('toast');clearTimeout(toastT);el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},400)}
-$('backBtn').addEventListener('click',backToStreet);
+$('backBtn').addEventListener('click',()=>backToStreet());
 addEventListener('resize',()=>{if(!scene.hidden)placeMediaAtDoor()});
 
 /* ---------- 一樓公佈欄 ---------- */
@@ -805,6 +805,23 @@ laneWrap.addEventListener('scroll',moveBack,{passive:true});
 {const _bs2=buildStreet;buildStreet=function(){_bs2.apply(this,arguments);setTimeout(buildBack,120)}}
 window.addEventListener('load',()=>setTimeout(buildBack,200));
 {let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(buildBack,300)})}
+
+/* ---------- 街道背景音（media/street-ambience.m4a，頭尾已經接好，可以無縫循環）
+   AMB.vol 音量（0～1）；AMB.fade 淡入淡出幾秒。進房子時淡出，回到街上再淡入。
+   瀏覽器規定要先點一下畫面才會有聲音（展覽時可在 Chrome 網址列左邊的設定把「音訊」改成允許，就能一打開就播） ---------- */
+const AMB={src:'media/street-ambience.m4a',vol:.6,fade:1.5};
+const amb=(()=>{let ctx,gain,src,want=true,ready=false;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return{on(){},off(){}};
+  ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
+  fetch(AMB.src).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{
+    src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();ready=true;if(want)ramp(AMB.vol)}).catch(()=>{});
+  function ramp(v){const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(v,t+AMB.fade)}
+  const wake=()=>{if(ctx.state==='suspended')ctx.resume().then(()=>{if(ready&&want)ramp(AMB.vol)})};
+  ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
+  return{on(){want=true;wake();if(ready)ramp(AMB.vol)},off(){want=false;if(ready)ramp(0)}};
+})();
+{const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
+ const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();return r}}
 })();
 
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
