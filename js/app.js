@@ -442,6 +442,8 @@ keepBtn.addEventListener('click',()=>{
   saveEnv();syncKeep();updateEnvCount();
   keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;
 });
+/* 每個聲音都寫好記憶後，「做成明信片」變成橘底白字 */
+function makeReady(){$('makeCard').classList.toggle('ready',!!env.length&&env.every(x=>(x.line||'').trim()))}
 function renderEnv(){
   const body=$('envBody');body.innerHTML='';
   if(!env.length){const p=document.createElement('p');p.className='env-empty';p.textContent='信封還是空的。按門鈴、開門、讀完信以後，按「放進信封」。';body.appendChild(p)}
@@ -456,7 +458,7 @@ function renderEnv(){
     const ta=document.createElement('textarea');ta.id=id;ta.maxLength=LINE_MAX;ta.rows=3;ta.value=item.line||'';ta.placeholder='這個聲音讓我想起……';
     const row=document.createElement('div');row.className='row';
     const cnt=document.createElement('small');const upd=()=>{cnt.textContent=`${ta.value.length}/${LINE_MAX}`};upd();
-    ta.addEventListener('input',()=>{item.line=ta.value.slice(0,LINE_MAX);saveEnv();upd()});
+    ta.addEventListener('input',()=>{item.line=ta.value.slice(0,LINE_MAX);saveEnv();upd();makeReady()});
     const rm=document.createElement('button');rm.type='button';rm.className='linkbtn';rm.textContent='拿出來';
     rm.addEventListener('click',()=>{env=env.filter(x=>x!==item);saveEnv();updateEnvCount();renderEnv()});
     /* 還沒寫的先顯示橘色「編輯明信片」按鈕，按下去才出現打字的地方 */
@@ -466,6 +468,7 @@ function renderEnv(){
     row.append(ed,cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
   });
   $('makeCard').disabled=!env.length;
+  makeReady();
   $('envFoot').textContent=env.length?`（${env.length}/${ENV_MAX}）`:'';
 }
 function openEnv(){renderEnv();const w=$('envWrap');w.hidden=false;
