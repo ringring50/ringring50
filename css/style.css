@@ -984,3 +984,13 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 }
 /* 手機、平板（觸控螢幕）都不顯示音量桿，橫拿也一樣 */
 @media (hover:none) and (pointer:coarse){.volctl{display:none}}
+/* 手機：信箱和字的比例、「回到城市」放在畫面中間 */
+@media (max-width:760px){
+  .mbx{width:84px;height:118px}
+  .mailbox .mbx-label,.mailbox.green .mbx-label{font-size:14px;gap:.7em}
+  .mailbox.steel .mbx-label{font-size:14px;gap:1em}
+  .porch .bell-wrap{display:contents}
+  .porch .bell-wrap #bell{order:3;justify-self:start;align-self:center}
+  .porch .bell-wrap #backBtn{order:4;grid-column:1/-1;justify-self:center;margin-top:6px}
+  .porch .state{order:5}.porch .side-actions{order:6}
+}
