@@ -99,7 +99,7 @@ else{
     const flip=()=>{const on=!f.classList.contains('on');f.classList.toggle('on',on);f.setAttribute('aria-pressed',on)};
     f.addEventListener('click',flip);el.querySelector('.fl').addEventListener('click',flip);
     if(sb)sb.addEventListener('click',()=>{const on=vd.muted;document.querySelectorAll('video').forEach(x=>{x.muted=true});document.querySelectorAll('.snd').forEach(x=>{x.setAttribute('aria-pressed','false');x.textContent='聲音：關'});
-      if(on){vd.volume=+vd.dataset.vol||1;vd.muted=false;vd.play().catch(()=>{});sb.setAttribute('aria-pressed','true');sb.textContent='聲音：開'}});
+      if(on){vd.volume=(+vd.dataset.vol||1)*.7; /* .7 = 總音量，跟 js/app.js 的 MASTER 一樣 */vd.muted=false;vd.play().catch(()=>{});sb.setAttribute('aria-pressed','true');sb.textContent='聲音：開'}});
   });
 }
 }
