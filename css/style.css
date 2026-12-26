@@ -945,3 +945,10 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .porch .bell-wrap{position:relative}
 .porch .bell-wrap #backBtn{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:22px;white-space:nowrap}
 .porch .bell-wrap{margin-top:30px} /* 讓門鈴中心跟信箱中心同高 */
+
+/* 信的頁面：背景更黑；旁邊的明信片往外推，不要被信擋住太多（--off 是離中間多遠） */
+#letterWrap,#letterWrap.sealed{background-color:rgba(8,10,16,.86)}
+.lcard{--off:min(430px,34vw)}
+#letterWrap.card-front .letter{transform:translateX(calc(-1*min(430px,34vw))) rotate(-6deg) scale(.9)}
+#letterWrap.card-front[data-front="1"] .letter{transform:translateX(min(430px,34vw)) rotate(6deg) scale(.9)}
+@media (max-width:760px){.lcard{--off:30vw}}
