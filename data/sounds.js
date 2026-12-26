@@ -58,7 +58,7 @@ window.SOUNDS = [
   { name:'高雄同志遊行',         category:'人文', video:'高雄同志遊行',                     date:'', place:'', by:'', story:'2015年5月20日，當時尚未通過同婚的台灣，高雄率先開放同性伴侶註記，在平權的路上邁開一大步；2026的今天，熱鬧的高雄有你我勇敢的身影，就像映照在天空的一道彩虹，是整座城市最美的風景。', photos:['media/高雄同志遊行-1.webp','media/高雄同志遊行-2.webp'], vol:0.27 },
   { name:'刨冰',         category:'人文', video:'刨冰',                 date:'', place:'', by:'', story:'', photos:['media/刨冰-1.webp'] },
   { name:'夜市釣魚遊戲', category:'人文', video:'夜市釣魚',             date:'', place:'', by:'', story:'' },
-  { name:'夜市彈珠（電子）', category:'人文', video:'夜市彈珠',                 date:'', place:'', by:'', story:'', photos:['videos/打彈珠.mp4'] },
+  { name:'夜市彈珠台', category:'人文', video:'夜市彈珠',                 date:'', place:'', by:'', story:'', photos:['videos/打彈珠.mp4'] },
   { name:'果汁機',       category:'人文', video:'果汁機',               date:'', place:'', by:'', story:'' },
   { name:'剉冰機',       category:'人文', video:'刨冰機',               date:'', place:'', by:'', story:'', vol:0.45 },
   { name:'洗魚',         category:'人文', video:'洗魚',                 date:'', place:'', by:'', story:'一走進港口漁市，熟悉的洗魚聲與叫賣聲便貫穿周遭。此處為台中梧棲漁港，其魚貨直銷中心有全台最大之稱。水流沖過魚身，嘩嘩作響，檯前的師傅低頭清洗、整理，一旁的招呼與問價此起彼落。伴著海的鮮味，這樣的潮濕嘈雜，正是最貼切漁港與海線居民的日常。' },
