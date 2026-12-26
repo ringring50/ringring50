@@ -32,8 +32,8 @@ const videoUrl=stem=>{if(!stem)return null;const m=window.VIDEO_PATHS;if(m&&m[st
 const MASTER=.7;
 /* 影片另外再乘上這個（只影響影片，不影響街道背景音） */
 const VIDEO=.7;
-/* 觀眾用左下角音量桿調的大小（0～1，會記住） */
-let USER=(()=>{try{const v=localStorage.getItem('rr-vol');return v==null?1:Math.min(1,Math.max(0,+v))}catch(e){return 1}})();
+/* 觀眾用左邊音量桿調的大小：每次打開都從中間開始（中間＝1，最上面＝2 倍，最下面＝靜音） */
+let USER=1;
 const vidVol=base=>Math.min(1,base*MASTER*VIDEO*USER);
 let houses=[];
 (function makeHouses(){
@@ -836,13 +836,13 @@ const SWAY={move:8,tilt:1.6};
     L.style.setProperty('--sx',(nx*SWAY.move).toFixed(1)+'px');L.style.setProperty('--sy',(ny*SWAY.move*.6).toFixed(1)+'px');L.style.setProperty('--sr',(nx*SWAY.tilt).toFixed(2)+'deg')});
   letterWrap.addEventListener('pointerleave',()=>{['--sx','--sy','--sr'].forEach(k=>L.style.removeProperty(k))});
  }}
-/* 左下角音量桿：調整整個網站的音量（影片＋街道背景音），會記住上次的大小 */
+/* 左邊音量桿：調整整個網站的音量（影片＋街道背景音），每次打開都在中間 */
 {const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
  if(box&&r){
-  const paint=()=>{r.value=Math.round(USER*100);r.style.setProperty('--p',r.value+'%');box.classList.toggle('mute',USER===0);r.setAttribute('aria-valuetext',r.value+'%')};
-  const apply=()=>{document.querySelectorAll('video[data-base]').forEach(v=>{v.volume=vidVol(+v.dataset.base||1)});amb.set();try{localStorage.setItem('rr-vol',USER)}catch(e){}paint()};
+  const paint=()=>{r.value=Math.round(USER*50);r.style.setProperty('--p',r.value+'%');box.classList.toggle('mute',USER===0);r.setAttribute('aria-valuetext',r.value+'%')};
+  const apply=()=>{document.querySelectorAll('video[data-base]').forEach(v=>{v.volume=vidVol(+v.dataset.base||1)});amb.set();paint()};
   let last=USER||1;
-  r.addEventListener('input',()=>{USER=r.value/100;if(USER>0)last=USER;apply()});
+  r.addEventListener('input',()=>{USER=r.value/50;if(USER>0)last=USER;apply()});
   if(ic)ic.addEventListener('click',()=>{USER=USER>0?0:last;apply()});
   paint();
  }}
