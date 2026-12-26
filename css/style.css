@@ -982,3 +982,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   .porch .bell-wrap #backBtn{position:static;translate:none;margin-top:10px}
   .volctl{display:none} /* 手機用實體音量鍵就好，音量桿會擋到畫面 */
 }
+/* 手機、平板（觸控螢幕）都不顯示音量桿，橫拿也一樣 */
+@media (hover:none) and (pointer:coarse){.volctl{display:none}}
