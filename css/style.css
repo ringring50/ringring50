@@ -946,6 +946,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .porch .bell-wrap #backBtn{position:absolute;top:100%;left:50%;translate:-50% 0;margin-top:22px;white-space:nowrap}
 /* 門鈴可以按的時候發亮更明顯：外圈一閃一閃的暖光 */
 .porch .bellplate.ready{animation:bellHalo 1.8s ease-in-out infinite}
-@keyframes bellHalo{0%,100%{filter:drop-shadow(0 0 4px rgba(255,150,40,.5)) brightness(1)}50%{filter:drop-shadow(0 0 12px rgba(255,140,30,1)) drop-shadow(0 0 32px rgba(255,120,20,.95)) brightness(1.06)}}
+@keyframes bellHalo{0%,100%{filter:drop-shadow(0 0 3px rgba(255,196,90,.35))}50%{filter:drop-shadow(0 0 16px rgba(255,190,70,.95)) drop-shadow(0 0 34px rgba(255,170,60,.6))}}
 .porch .bell-wrap{margin-top:30px} /* 讓門鈴中心跟信箱中心同高 */
 @media (prefers-reduced-motion:reduce){.porch .bellplate.ready{animation:none;filter:drop-shadow(0 0 14px rgba(255,190,70,.85))}}
