@@ -23,7 +23,7 @@ window.SOUNDS = [
   { name:'礫石海灘',     category:'自然', video:'礫石海灘粉鳥林漁港',   date:'', place:'粉鳥林漁港', by:'', story:'' },
 
   /* ---------- 交通 ---------- */
-  { name:'公車上下車',   category:'交通', video:'公車',             date:'', place:'', by:'', story:'' },
+  { name:'公車刷卡',     category:'交通', video:'公車',             date:'', place:'', by:'', story:'' },
   { name:'北捷',         category:'交通', video:'北捷關門',             date:'', place:'台北捷運藍線', by:'', story:'' },
   { name:'中捷',         category:'交通', video:'',                 date:'', place:'台中捷運', by:'', story:'', hidden:true },
   { name:'高捷',         category:'交通', video:'高捷',                 date:'', place:'高雄捷運', by:'', story:'' },
@@ -41,7 +41,7 @@ window.SOUNDS = [
   { name:'唸歌',         category:'宗教民俗', video:'唸歌五孔小調',                 date:'', place:'', by:'', story:'', photos:['media/唸歌-1.webp','videos/牽亡歌遊花園.mp4'], vol:0.2 },
   { name:'點香',         category:'宗教民俗', video:'點香',             date:'', place:'', by:'', story:'', vol:0.55, hidden:true },
   { name:'廟宇音樂',     category:'宗教民俗', video:'廟宇音樂',         date:'', place:'', by:'', story:'', photos:['videos/點香.mp4'], vol:0.58 },
-  { name:'涼傘',         category:'宗教民俗', video:'涼傘',             date:'', place:'', by:'', story:'', photos:['media/涼傘-1.webp','media/涼傘-2.mp4'], vol:0.21 },
+  { name:'踏涼傘',       category:'宗教民俗', video:'涼傘',             date:'', place:'', by:'', story:'', photos:['media/涼傘-1.webp','media/涼傘-2.mp4'], vol:0.21 },
   { name:'許願鐘',       category:'宗教民俗', video:'許願鐘',           date:'', place:'', by:'', story:'', photos:['media/許願鐘-1.webp'] },
   { name:'普渡',         category:'宗教民俗', video:'普渡',                 date:'', place:'', by:'', story:'', photos:['media/普渡-1.webp','media/普渡-2.mp4'], vol:0.7 },
 
@@ -62,7 +62,7 @@ window.SOUNDS = [
   { name:'果汁機',       category:'人文', video:'果汁機',               date:'', place:'', by:'', story:'' },
   { name:'剉冰機',       category:'人文', video:'刨冰機',               date:'', place:'', by:'', story:'', vol:0.45 },
   { name:'洗魚',         category:'人文', video:'洗魚',                 date:'', place:'', by:'', story:'' },
-  { name:'炸豬油',       category:'人文', video:'炸豬油',               date:'', place:'', by:'', story:'' },
+  { name:'炸豬油',       category:'人文', video:'炸豬油',               date:'', place:'', by:'', story:'', hidden:true },
   { name:'美麗島公共鋼琴', category:'人文', video:'美麗島公共鋼琴',                   date:'', place:'高雄美麗島站', by:'', story:'' },
   { name:'套圈圈',       category:'人文', video:'套圈圈',               date:'', place:'', by:'', story:'', photos:['media/套圈圈-1.webp'] },
   { name:'開票',         category:'人文', video:'開票',                     date:'', place:'', by:'', story:'', photos:['media/開票-1.webp','media/開票-2.mp4'] },
