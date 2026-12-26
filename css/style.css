@@ -955,3 +955,14 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 信隨滑鼠稍微晃動（js/app.js 搜尋 SWAY 調幅度） */
 #letterWrap .letter{translate:var(--sx,0) var(--sy,0);rotate:var(--sr,0deg)}
 #letterWrap .letter,#letterWrap.sealed .letter{transition-property:opacity,transform,filter,translate,rotate;transition-duration:.45s,.8s,.45s,.6s,.6s;transition-timing-function:ease,cubic-bezier(.2,.9,.25,1),ease,cubic-bezier(.2,.7,.3,1),cubic-bezier(.2,.7,.3,1)}
+
+/* 音量桿：畫面左下角，調整整個網站的音量 */
+.volctl{position:fixed;left:max(24px,env(safe-area-inset-left,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(20,22,30,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.vol-ic{width:34px;height:34px;display:grid;place-items:center;border:0;padding:0;background:none;color:#fff;border-radius:50%}
+.vol-ic svg{width:24px;height:24px}
+.vol-ic .x{display:none}.volctl.mute .vol-ic .x{display:block}.volctl.mute .vol-ic .w1,.volctl.mute .vol-ic .w2{display:none}
+.vol-ic:focus-visible,.vol-range:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.vol-range{-webkit-appearance:none;appearance:none;width:150px;height:6px;border-radius:3px;margin:0;background:linear-gradient(90deg,#E8743C 0 var(--p,100%),rgba(255,255,255,.35) var(--p,100%) 100%)}
+.vol-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #C0392B;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.vol-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #C0392B}
+@media (max-width:640px){.vol-range{width:100px}}

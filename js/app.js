@@ -32,6 +32,9 @@ const videoUrl=stem=>{if(!stem)return null;const m=window.VIDEO_PATHS;if(m&&m[st
 const MASTER=.7;
 /* 影片另外再乘上這個（只影響影片，不影響街道背景音） */
 const VIDEO=.7;
+/* 觀眾用左下角音量桿調的大小（0～1，會記住） */
+let USER=(()=>{try{const v=localStorage.getItem('rr-vol');return v==null?1:Math.min(1,Math.max(0,+v))}catch(e){return 1}})();
+const vidVol=base=>Math.min(1,base*MASTER*VIDEO*USER);
 let houses=[];
 (function makeHouses(){
   const list=(window.SOUNDS||[]).filter(s=>s&&s.name&&!s.hidden);
@@ -277,7 +280,7 @@ async function ring(){
 }
 function showAsk(){if(phase!=='listen')return;ask.classList.remove('off');state('寫下你聽到的，門就會打開');try{$('guess').focus({preventScroll:true})}catch(e){}}
 async function playVideo(){
-  vid.muted=false;vid.volume=(cur.vol||1)*MASTER*VIDEO;vid.src=cur.url;vid.currentTime=0;vid.loop=true;vid.onended=onEnded;
+  vid.muted=false;vid.dataset.base=cur.vol||1;vid.volume=vidVol(cur.vol||1);vid.src=cur.url;vid.currentTime=0;vid.loop=true;vid.onended=onEnded;
   try{await vid.play();return true}catch(e){return false}
 }
 ask.addEventListener('submit',e=>{
@@ -326,7 +329,7 @@ function renderStack(h){
   (h.photos||[]).forEach((src,i)=>{
     const b=document.createElement('button');b.type='button';b.className='lcard';b.style.setProperty('--side',i%2?-1:1);b.style.setProperty('--n',Math.floor(i/2));
     b.setAttribute('aria-label',`${h.name} 的${/\.(mp4|webm|mov|m4v)$/i.test(src)?'影片':'照片'}明信片，按一下拿到前面`);
-    if(/\.(mp4|webm|mov|m4v)$/i.test(src)){const v=document.createElement('video');v.src=src;v.muted=true;v.volume=(h.vol||1)*MASTER*VIDEO;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';b.appendChild(v);v.play().catch(()=>{})}
+    if(/\.(mp4|webm|mov|m4v)$/i.test(src)){const v=document.createElement('video');v.src=src;v.muted=true;v.dataset.base=h.vol||1;v.volume=vidVol(h.vol||1);v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';b.appendChild(v);v.play().catch(()=>{})}
     else{const im=document.createElement('img');im.src=src;im.alt='';im.loading='eager';b.appendChild(im)}
     b.addEventListener('click',e=>{e.stopPropagation();setFront(+letterWrap.dataset.front===i?-1:i)});
     st.appendChild(b);
@@ -588,7 +591,7 @@ async function showCard(items,fromLink){
     fl.addEventListener('click',()=>{const on=!fl.classList.contains('on');fl.classList.toggle('on',on);fl.setAttribute('aria-pressed',on?'true':'false')});
     /* 下載正面／背面的連結先拿掉 */
     /* 正面中間的照片換成這個聲音的影片（靜音、自動循環播放） */
-    {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.volume=(hv.vol||1)*MASTER*VIDEO;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    {const hv=houseBy(it.name);if(hv&&hv.url){const v=document.createElement('video');v.className='pc-video';v.src=hv.url;v.muted=true;v.dataset.base=hv.vol||1;v.volume=vidVol(hv.vol||1);v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
       v.addEventListener('error',()=>v.remove());fl.querySelector('.face.front').appendChild(v);v.play().catch(()=>{})}}
     box.append(fl);grid.appendChild(box);
     /* 滑鼠移上去：這張放大往前、跟著滑鼠微微傾斜，影片出聲（其他張靜音） */
@@ -608,7 +611,7 @@ async function showCard(items,fromLink){
   const list=$('cardList');list.innerHTML='';list.hidden=!fromLink;
   if(fromLink)items.forEach(it=>{
     const h=houseBy(it.name),a=document.createElement('article'),t=document.createElement('h4');t.textContent=it.name;a.appendChild(t);
-    if(h&&h.url){const v=document.createElement('video');v.src=h.url;v.volume=(h.vol||1)*MASTER*VIDEO;v.controls=true;v.playsInline=true;v.preload='metadata';a.appendChild(v)}
+    if(h&&h.url){const v=document.createElement('video');v.src=h.url;v.dataset.base=h.vol||1;v.volume=vidVol(h.vol||1);v.controls=true;v.playsInline=true;v.preload='metadata';a.appendChild(v)}
     else{const p=document.createElement('p');p.textContent='這個聲音的影片還沒上線，走進造音城市聽聽看別的聲音。';a.appendChild(p)}
     list.appendChild(a);
   });
@@ -818,11 +821,12 @@ const amb=(()=>{let ctx,gain,src,want=true,ready=false;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return{on(){},off(){}};
   ctx=new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
   fetch(AMB.src).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{
-    src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();ready=true;if(want)ramp(AMB.vol*MASTER)}).catch(()=>{});
+    src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();ready=true;if(want)ramp(AMB.vol*MASTER*USER)}).catch(()=>{});
   function ramp(v){const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(v,t+AMB.fade)}
-  const wake=()=>{if(ctx.state==='suspended')ctx.resume().then(()=>{if(ready&&want)ramp(AMB.vol*MASTER)})};
+  const wake=()=>{if(ctx.state==='suspended')ctx.resume().then(()=>{if(ready&&want)ramp(AMB.vol*MASTER*USER)})};
   ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
-  return{on(){want=true;wake();if(ready)ramp(AMB.vol*MASTER)},off(){want=false;if(ready)ramp(0)}};
+  return{on(){want=true;wake();if(ready)ramp(AMB.vol*MASTER*USER)},off(){want=false;if(ready)ramp(0)},
+    set(){if(ready&&want){const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(AMB.vol*MASTER*USER,t,.05)}}};
 })();
 /* 信隨滑鼠位置稍微晃動（SWAY.move 移動幾 px、SWAY.tilt 轉幾度） */
 const SWAY={move:8,tilt:1.6};
@@ -831,6 +835,16 @@ const SWAY={move:8,tilt:1.6};
   letterWrap.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
     L.style.setProperty('--sx',(nx*SWAY.move).toFixed(1)+'px');L.style.setProperty('--sy',(ny*SWAY.move*.6).toFixed(1)+'px');L.style.setProperty('--sr',(nx*SWAY.tilt).toFixed(2)+'deg')});
   letterWrap.addEventListener('pointerleave',()=>{['--sx','--sy','--sr'].forEach(k=>L.style.removeProperty(k))});
+ }}
+/* 左下角音量桿：調整整個網站的音量（影片＋街道背景音），會記住上次的大小 */
+{const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
+ if(box&&r){
+  const paint=()=>{r.value=Math.round(USER*100);r.style.setProperty('--p',r.value+'%');box.classList.toggle('mute',USER===0);r.setAttribute('aria-valuetext',r.value+'%')};
+  const apply=()=>{document.querySelectorAll('video[data-base]').forEach(v=>{v.volume=vidVol(+v.dataset.base||1)});amb.set();try{localStorage.setItem('rr-vol',USER)}catch(e){}paint()};
+  let last=USER||1;
+  r.addEventListener('input',()=>{USER=r.value/100;if(USER>0)last=USER;apply()});
+  if(ic)ic.addEventListener('click',()=>{USER=USER>0?0:last;apply()});
+  paint();
  }}
 {const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
  const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();return r}}
