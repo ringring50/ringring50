@@ -952,3 +952,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #letterWrap.card-front .letter{transform:translateX(calc(-1*min(430px,34vw))) rotate(-6deg) scale(.9)}
 #letterWrap.card-front[data-front="1"] .letter{transform:translateX(min(430px,34vw)) rotate(6deg) scale(.9)}
 @media (max-width:760px){.lcard{--off:30vw}}
+/* 信隨滑鼠稍微晃動（js/app.js 搜尋 SWAY 調幅度） */
+#letterWrap .letter{translate:var(--sx,0) var(--sy,0);rotate:var(--sr,0deg)}
+#letterWrap .letter,#letterWrap.sealed .letter{transition-property:opacity,transform,filter,translate,rotate;transition-duration:.45s,.8s,.45s,.6s,.6s;transition-timing-function:ease,cubic-bezier(.2,.9,.25,1),ease,cubic-bezier(.2,.7,.3,1),cubic-bezier(.2,.7,.3,1)}

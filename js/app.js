@@ -820,6 +820,14 @@ const amb=(()=>{let ctx,gain,src,want=true,ready=false;
   ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
   return{on(){want=true;wake();if(ready)ramp(AMB.vol)},off(){want=false;if(ready)ramp(0)}};
 })();
+/* 信隨滑鼠位置稍微晃動（SWAY.move 移動幾 px、SWAY.tilt 轉幾度） */
+const SWAY={move:8,tilt:1.6};
+{const L=letterWrap.querySelector('.letter');
+ if(L&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  letterWrap.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
+    L.style.setProperty('--sx',(nx*SWAY.move).toFixed(1)+'px');L.style.setProperty('--sy',(ny*SWAY.move*.6).toFixed(1)+'px');L.style.setProperty('--sr',(nx*SWAY.tilt).toFixed(2)+'deg')});
+  letterWrap.addEventListener('pointerleave',()=>{['--sx','--sy','--sr'].forEach(k=>L.style.removeProperty(k))});
+ }}
 {const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
  const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();return r}}
 })();
