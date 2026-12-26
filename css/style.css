@@ -1076,3 +1076,4 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .btn-edit:hover{background:#A9470B}
 .btn-edit:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media (max-width:760px){.btn-edit{padding:14px 20px;border-radius:16px;font-size:17px}}
+.btn-edit{font-weight:600} /* 編輯明信片字粗一點 */
