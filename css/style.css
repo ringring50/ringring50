@@ -682,7 +682,7 @@ button[disabled],button[disabled] *,[aria-disabled="true"],[aria-disabled="true"
    有它的時候把系統游標藏起來；打字的地方仍用一般游標 */
 html.own-cursor,html.own-cursor *{cursor:none!important}
 html.own-cursor input[type="text"],html.own-cursor input:not([type]),html.own-cursor textarea{cursor:text!important}
-.cur{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:32px;height:27px;margin:-13px 0 0 -16px;will-change:transform;opacity:0;transition:opacity .2s}
+.cur{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:45px;height:38px;margin:-19px 0 0 -22px;will-change:transform;opacity:0;transition:opacity .2s}
 .cur.on{opacity:1}
 .cur i{position:absolute;inset:0;background:url("../art/cursor/ring@2x.png") center/contain no-repeat;transform:scale(var(--s,1));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
 .cur i+i{background-image:url("../art/cursor/ring-hover@2x.png");opacity:0}
