@@ -937,3 +937,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #street>.topbar{padding-top:max(40px,env(safe-area-inset-top,0px))}
 #street>.topbar .tools,.minimap{top:calc(50% + 7px)}
 @media (max-width:640px){#street>.topbar{padding-top:max(20px,env(safe-area-inset-top,0px))}#street>.topbar .tools{top:calc(50% + 3px)}}
+
+/* 門口的信箱、門鈴放大（zoom 數字越大越大） */
+.porch #mailbox,.porch #bell{zoom:1.3}
