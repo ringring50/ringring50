@@ -972,3 +972,13 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .vol-range{width:4px;height:110px;background:linear-gradient(0deg,#E8743C 0 var(--p,50%),rgba(255,255,255,.7) var(--p,50%) 100%)}
 .vol-range::-webkit-slider-thumb{width:14px;height:14px;border-width:2.5px}
 @media (max-width:640px){.vol-range{height:90px}}
+
+/* ===== 手機版調整（寬度 760px 以下） ===== */
+@media (max-width:760px){
+  .porch{--porch-dh:min(40vh,360px);padding-top:max(64px,env(safe-area-inset-top,0px));padding-bottom:24px;align-items:center}
+  .porch #mailbox,.porch #bell{zoom:1}
+  .porch .bell-wrap{margin-top:0;align-self:center}
+  .porch>.side-l{align-self:center}
+  .porch .bell-wrap #backBtn{position:static;translate:none;margin-top:10px}
+  .volctl{display:none} /* 手機用實體音量鍵就好，音量桿會擋到畫面 */
+}
