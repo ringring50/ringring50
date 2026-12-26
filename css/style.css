@@ -1066,3 +1066,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   .pick{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}.pick img{width:64px;height:114px}
   .pick h4{font-size:19px}.pick .story{font-size:13px}.btn-edit{font-size:14px;padding:9px 16px}
 }
+/* 我的信封：關掉時飛回小信封 */
+#envWrap.back{animation:envFadeOut .45s ease both}
+#envWrap.back .env{animation:envBack .48s cubic-bezier(.6,0,.8,.4) both}
+@keyframes envBack{to{transform:translate(var(--fx,0),var(--fy,0)) scale(.06) rotate(-8deg);opacity:.2}}
+@keyframes envFadeOut{to{background-color:rgba(36,52,80,0)}}

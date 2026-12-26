@@ -475,8 +475,15 @@ function openEnv(){renderEnv();const w=$('envWrap');w.hidden=false;
   sec.classList.remove('fly');w.classList.remove('fly');void sec.offsetWidth;sec.classList.add('fly');w.classList.add('fly');
   $('envClose').focus({preventScroll:true})}
 $('envBtn').addEventListener('click',openEnv);
-$('envClose').addEventListener('click',()=>{$('envWrap').hidden=true});
-$('envWrap').addEventListener('click',e=>{if(e.target===$('envWrap'))$('envWrap').hidden=true});
+/* 關掉時飛回右上角的小信封 */
+function closeEnv(){const w=$('envWrap');if(w.hidden||w.classList.contains('back'))return;const sec=w.querySelector('.env');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){w.hidden=true;return}
+  const b=$('envBtn').getBoundingClientRect(),r=sec.getBoundingClientRect();
+  sec.style.setProperty('--fx',(b.left+b.width/2-(r.left+r.width/2)).toFixed(0)+'px');sec.style.setProperty('--fy',(b.top+b.height/2-(r.top+r.height/2)).toFixed(0)+'px');
+  sec.classList.remove('fly');w.classList.remove('fly');void sec.offsetWidth;w.classList.add('back');
+  setTimeout(()=>{w.hidden=true;w.classList.remove('back')},480)}
+$('envClose').addEventListener('click',closeEnv);
+$('envWrap').addEventListener('click',e=>{if(e.target===$('envWrap'))closeEnv()});
 $('makeCard').addEventListener('click',()=>{if(!env.length)return;recordMemories(env);$('envWrap').hidden=true;showCard(env.map(x=>({name:x.name,line:x.line||'',frame:x.frame||null})),false)});
 
 /* ---------- 連結 + QR（挑的聲音和寫的話都放在連結裡，不經過伺服器） ---------- */
@@ -716,7 +723,7 @@ if(PARAMS.has('admin'))(function admin(){
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(!$('cardWrap').hidden){closeCard();return}
-    if(!$('envWrap').hidden){$('envWrap').hidden=true;return}
+    if(!$('envWrap').hidden){closeEnv();return}
     if(!$('boardWrap').hidden){$('boardWrap').hidden=true;return}
     if(!letterWrap.hidden){closeLetter();return}
     if(!scene.hidden){backToStreet();return}
