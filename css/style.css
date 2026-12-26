@@ -1077,3 +1077,10 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .btn-edit:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media (max-width:760px){.btn-edit{padding:14px 20px;border-radius:16px;font-size:17px}}
 .btn-edit{font-weight:600} /* 編輯明信片字粗一點 */
+/* 「編輯明信片」不要色塊：橘色字＋後面一條閃爍的打字游標 */
+.btn-edit{width:auto;background:none;color:#C1530F;padding:10px 4px;border-radius:4px;box-shadow:none}
+.btn-edit:hover{background:none;color:#A9470B}
+.btn-edit::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:6px;vertical-align:-.15em;background:currentColor;animation:caretBlink 1s steps(1) infinite}
+@keyframes caretBlink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.btn-edit::after{animation:none}}
+@media (max-width:760px){.btn-edit{padding:8px 2px}}
