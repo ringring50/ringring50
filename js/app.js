@@ -459,12 +459,21 @@ function renderEnv(){
     ta.addEventListener('input',()=>{item.line=ta.value.slice(0,LINE_MAX);saveEnv();upd()});
     const rm=document.createElement('button');rm.type='button';rm.className='linkbtn';rm.textContent='拿出來';
     rm.addEventListener('click',()=>{env=env.filter(x=>x!==item);saveEnv();updateEnvCount();renderEnv()});
-    row.append(cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
+    /* 還沒寫的先顯示橘色「編輯明信片」按鈕，按下去才出現打字的地方 */
+    const ed=document.createElement('button');ed.type='button';ed.className='btn-edit';ed.textContent='編輯明信片';
+    ed.addEventListener('click',()=>{art.classList.add('editing');try{ta.focus()}catch(e){}});
+    if(item.line)art.classList.add('editing');
+    row.append(ed,cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
   });
   $('makeCard').disabled=!env.length;
   $('envFoot').textContent=env.length?`（${env.length}/${ENV_MAX}）`:'';
 }
-function openEnv(){renderEnv();$('envWrap').hidden=false;$('envClose').focus()}
+function openEnv(){renderEnv();const w=$('envWrap');w.hidden=false;
+  /* 從右上角的小信封飛出來 */
+  const sec=w.querySelector('.env'),b=$('envBtn').getBoundingClientRect(),r=sec.getBoundingClientRect();
+  sec.style.setProperty('--fx',(b.left+b.width/2-(r.left+r.width/2)).toFixed(0)+'px');sec.style.setProperty('--fy',(b.top+b.height/2-(r.top+r.height/2)).toFixed(0)+'px');
+  sec.classList.remove('fly');w.classList.remove('fly');void sec.offsetWidth;sec.classList.add('fly');w.classList.add('fly');
+  $('envClose').focus({preventScroll:true})}
 $('envBtn').addEventListener('click',openEnv);
 $('envClose').addEventListener('click',()=>{$('envWrap').hidden=true});
 $('envWrap').addEventListener('click',e=>{if(e.target===$('envWrap'))$('envWrap').hidden=true});

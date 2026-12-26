@@ -1029,3 +1029,40 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 「回到城市」再往內、放大 */
 .porch .bell-wrap #backBtn,#scene #backBtn{top:max(60px,env(safe-area-inset-top,0px));right:max(64px,env(safe-area-inset-right,0px));font-size:18px;padding:12px 24px;letter-spacing:.14em}
 @media (max-width:760px){.porch .bell-wrap #backBtn,#scene #backBtn{top:max(30px,env(safe-area-inset-top,0px));right:max(30px,env(safe-area-inset-right,0px));font-size:15px;padding:9px 16px}}
+
+/* ===== 我的信封：放大、從小信封飛出來、「編輯明信片」按鈕 ===== */
+.env{width:min(900px,100%)}
+.env header{padding:52px 40px 14px}
+.env .t-title{font-size:38px}
+.env .esub{font-size:16px}
+.env-body{padding:10px 40px 16px;gap:18px}
+.env footer{padding:14px 40px 32px}
+.pick{grid-template-columns:100px minmax(0,1fr);gap:22px;padding:18px}
+.pick img{width:100px;height:178px}
+.pick h4{font-size:23px}.pick h4 span{font-size:14px}
+.pick .story{font-size:15px}
+.pick label{font-size:15px}
+.pick textarea{font-size:18px}
+.pick .row small{font-size:13px}
+.pick:not(.editing) label,.pick:not(.editing) textarea,.pick:not(.editing) .row small{display:none}
+.pick.editing .btn-edit{display:none}
+.pick .row{margin-top:6px}
+.btn-edit{position:relative;border:0;border-radius:5px;cursor:pointer;font:800 16px var(--sans);letter-spacing:.2em;text-indent:.2em;padding:11px 24px;margin:7px;color:#fff;
+  background:linear-gradient(180deg,#D4573D 0%,#C0392B 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.08),0 0 0 6px #ECE8DE,0 0 0 7px rgba(0,0,0,.09),0 4px 10px 6px rgba(20,25,35,.14),inset 0 -3px 0 rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .1s ease,background .2s}
+.btn-edit:hover{background:linear-gradient(180deg,#C94E35 0%,#A93224 100%)}
+.btn-edit:active{transform:translateY(1.5px)}
+.btn-edit:focus-visible{outline:2px solid var(--blue);outline-offset:9px}
+/* 飛出來的動畫 */
+#envWrap.fly{animation:envFade .45s ease both}
+.env.fly{animation:envFly .6s cubic-bezier(.2,.9,.25,1.05) both}
+@keyframes envFly{from{transform:translate(var(--fx,0),var(--fy,0)) scale(.06) rotate(-8deg);opacity:.3}to{transform:none;opacity:1}}
+@keyframes envFade{from{background-color:rgba(36,52,80,0)}}
+@media (prefers-reduced-motion:reduce){.env.fly,#envWrap.fly{animation:none}}
+@media (max-width:760px){
+  .env header{padding:40px 18px 10px}.env .t-title{font-size:28px}.env .esub{font-size:14px}
+  .env-body,.env footer{padding-left:16px;padding-right:16px}
+  .pick{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}.pick img{width:64px;height:114px}
+  .pick h4{font-size:19px}.pick .story{font-size:13px}.btn-edit{font-size:14px;padding:9px 16px}
+}
