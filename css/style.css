@@ -933,3 +933,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #envBtn .env-img{max-width:66px;max-height:66px}
 .minimap{right:calc(var(--bar-r) + 124px);width:min(360px,28vw);height:72px}
 @media (max-width:640px){#street>.topbar{--bar-r:18px;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:14px;padding-left:20px}#street>.topbar .brand{height:48px}.brand-sub{font-size:18px;margin-left:16px}}
+/* 橫幅內容整體往下一點（上面留白 40px，下面 26px）；信封和小地圖跟著往下 7px 對齊 */
+#street>.topbar{padding-top:max(40px,env(safe-area-inset-top,0px))}
+#street>.topbar .tools,.minimap{top:calc(50% + 7px)}
+@media (max-width:640px){#street>.topbar{padding-top:max(20px,env(safe-area-inset-top,0px))}#street>.topbar .tools{top:calc(50% + 3px)}}
