@@ -1216,3 +1216,25 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-rip i{animation-delay:.12s}.i-rip i:nth-child(2){animation-delay:.37s}.i-rip i:nth-child(3){animation-delay:.62s}.i-rip i:nth-child(4){animation-delay:.87s}
 @media (max-width:760px){.i-bell .bellplate{zoom:1.2}}
 @media (prefers-reduced-motion:reduce){.i-bell .bellkey{animation:none}}
+/* 說明頁調整：房子一排左右滑動；字小一點、字距開一點；ㄈㄉ放大、跟著滑鼠微動 */
+.intro-t{font-size:clamp(17px,1.85vw,36px);letter-spacing:.48em}
+.i-blds{left:0;right:0;overflow:visible}
+.i-row{display:flex;align-items:flex-end;gap:1.4vw;width:max-content;padding-left:3vw;
+  transform:translateX(calc(var(--g,0) * -38vw));transition:transform .15s linear}
+.i-row>.i-b{flex:none;width:21vw}
+.intro-stage[data-step="0"] .i-row,.intro-stage[data-step="1"] .i-row{animation:iDrift 9s ease-in-out infinite alternate}
+@keyframes iDrift{from{translate:0 0}to{translate:-12vw 0}}
+.intro .ask.i-ask{width:min(720px,52vw)}
+.intro .ask.i-ask .ask-paper{translate:var(--px,0) var(--py,0);rotate:calc(-2deg + var(--pr,0deg));transform:none;transition:translate .5s cubic-bezier(.2,.7,.3,1),rotate .5s cubic-bezier(.2,.7,.3,1)}
+.i-env{width:min(900px,60vw)}
+.i-env .env{translate:var(--px,0) var(--py,0);rotate:var(--pr,0deg);transition:translate .5s cubic-bezier(.2,.7,.3,1),rotate .5s cubic-bezier(.2,.7,.3,1)}
+.i-env .env header{padding:38px 34px 10px}.i-env .t-title{font-size:34px}.i-env .esub{font-size:15px}
+.i-env .env-body{padding:10px 34px 14px}.i-env .env footer{padding:10px 34px 26px}
+.i-env .pick{grid-template-columns:90px minmax(0,1fr);gap:18px;padding:16px}.i-env .pick img{width:90px;height:160px}
+.i-env .pick h4{font-size:22px}.i-env .pick .story{font-size:15px}.i-env .btn-edit{font-size:18px;padding:11px 16px}
+@media (max-width:760px){.intro-t{font-size:16px;letter-spacing:.24em}.i-row>.i-b{width:44vw}.intro .ask.i-ask,.i-env{width:auto}}
+.intro-t{z-index:3}
+.i-row>.i-b{width:16vw}
+.i-b img{max-height:58vh}
+.i-env{width:min(860px,54vw);bottom:4vh}
+@media (max-width:760px){.i-row>.i-b{width:36vw}}

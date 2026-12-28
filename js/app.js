@@ -966,7 +966,11 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   {const src=document.getElementById('bell'),slot=st.querySelector('.i-bell img');
    if(src&&slot){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('ready','hit');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.disabled=true;slot.replaceWith(c)}}
   /* ㄆ：每 0.7 秒隨機挑一間房子變橘色再回復 */
-  const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),650)},700);
+  const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const n=1+Math.floor(Math.random()*3);
+    for(let k=0;k<n;k++){const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600+Math.random()*400)}},900);
+  /* ㄈ、ㄉ 的頁面跟著滑鼠稍微移動 */
+  intro.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
+    st.style.setProperty('--px',(nx*10).toFixed(1)+'px');st.style.setProperty('--py',(ny*7).toFixed(1)+'px');st.style.setProperty('--pr',(nx*1.2).toFixed(2)+'deg')});
   const close=()=>{if(!open)return;open=false;intro.style.opacity='0';intro.classList.add('done');clearInterval(flashT);
     setTimeout(()=>{intro.hidden=true},650)};
   const upd=()=>{const t=intro.scrollTop/(intro.clientHeight||1);
