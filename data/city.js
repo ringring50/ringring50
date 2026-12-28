@@ -37,9 +37,9 @@ window.CITY = {
                 聲音會從第一棟的一樓開始往上住，住滿再換下一棟；房子不夠會從頭再用一次 */
   zones: [
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
-    { id:'traffic', label:'交通',     buildings:['b1416-1','b1419-1','b-bus'] },
+    { id:'traffic', label:'交通',     buildings:['b1416-1','b-krt','b-stall','b-bus'] },
     { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1414-1','b1425-1'] },
-    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1414-0','b1422-2','b-mk1','b-mk2','b-mk3','b1425-0','b1423-2','b1420-1','b1415-0'] }
+    { id:'people',  label:'人文',     buildings:['b-truck','b-mrt','b1414-0','b1422-2','b-mk1','b-mk2','b-mk3','b1425-0','b1423-2','b1420-1','b1419-0'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
@@ -68,6 +68,8 @@ window.CITY = {
     'b-mk1': { kind:'image', image:'art/buildings/b-mk1.webp', span:.86, sound:'市場', slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-mk2': { kind:'image', image:'art/buildings/b-mk2.webp', span:.78, sound:'糖炒栗子', slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-mk3': { kind:'image', image:'art/buildings/b-mk3.webp', span:.81, sound:'開椰子', slots:[{x:.0,y:.0,w:1,h:1}] },
+    /* 高捷站出入口立牌：只住「高捷」 */
+    'b-krt': { kind:'image', image:'art/buildings/b-krt.webp', span:.22, sound:'高捷', slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-truck': { kind:'image', image:'art/buildings/b-truck.webp', span:1.5, sound:'垃圾車',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-stall': { kind:'image', image:'art/buildings/b-stall.webp',

@@ -1144,3 +1144,4 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .bimg>img[src*="b-truck"]{transform-origin:50% 100%;animation:truckIdle 3s ease-in-out infinite}
 @keyframes truckIdle{0%,22%,100%{translate:0 0;rotate:0deg}3%{translate:0 -.7px;rotate:-.08deg}6%{translate:0 0;rotate:0deg}9%{translate:0 -.6px;rotate:.07deg}12%{translate:0 0;rotate:0deg}15%{translate:0 -.5px;rotate:-.05deg}18%{translate:0 0;rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.bimg>img[src*="b-truck"]{animation:none}}
+.bimg:has(>img[src*="b-krt"]){margin-inline:calc(var(--uh) * .25);translate:0 8px} /* 高捷立牌左右留空、站在路邊 */
