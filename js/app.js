@@ -995,7 +995,7 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
     demoT.push(setTimeout(()=>{cur.style.transition='';cur.classList.add('show');cur.style.left=(br.left-pr.left+br.width*.5)+'px';cur.style.top=(br.top-pr.top+br.height*.5)+'px'},900));
     demoT.push(setTimeout(()=>{cur.classList.add('down');ed.classList.add('press')},2300));
     demoT.push(setTimeout(()=>{cur.classList.remove('down');ed.classList.remove('press')},2650));
-    demoT.push(setTimeout(()=>{cur.classList.remove('show');pick.classList.add('editing')},2900));
+    demoT.push(setTimeout(()=>{cur.classList.remove('show');const h0=pick.offsetHeight;pick.classList.add('editing');const env=pick.closest('.i-env');if(env)env.style.setProperty('--grow',Math.max(0,pick.offsetHeight-h0)+'px')},2900));
     [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},4300+i*95)))};
   const _upd=upd;
   intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='4')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
