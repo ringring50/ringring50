@@ -970,6 +970,11 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
     st.style.setProperty('--g',Math.max(0,Math.min(1,t)).toFixed(3));st.dataset.step=String(Math.min(4,Math.floor(t+.5)));
     if(open)intro.style.opacity=t>4.5?String(Math.max(0,1-(t-4.5)/.45)):'';if(t>=4.9)close()};
   intro.addEventListener('scroll',upd,{passive:true});upd();
+  /* 滑鼠滾輪：往「上」滾 = 下一頁（INTRO_REVERSE 改成 false 就變回往下滾 = 下一頁）。一次滾動只翻一頁 */
+  const INTRO_REVERSE=true;let lock=0;
+  intro.addEventListener('wheel',e=>{if(!open)return;e.preventDefault();const now=Date.now();if(now<lock||Math.abs(e.deltaY)<4)return;
+    const dir=(e.deltaY<0?1:-1)*(INTRO_REVERSE?1:-1);const cur=Math.round(intro.scrollTop/intro.clientHeight);
+    intro.scrollTo({top:Math.max(0,cur+dir)*intro.clientHeight,behavior:'smooth'});lock=now+750},{passive:false});
   const skip=document.getElementById('introSkip');if(skip)skip.addEventListener('click',close);
   /* 鍵盤也能翻頁（方向鍵、空白鍵、Page Down），Esc 直接略過 */
   addEventListener('keydown',e=>{if(!open)return;const k=e.key;
