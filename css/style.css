@@ -1290,3 +1290,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 @keyframes tipPop{0%{transform:scale(.3) translateY(-24px);opacity:0}60%{transform:scale(1.06) translateY(3px);opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.env-tip.on p{animation:none;opacity:1}}
 @media (max-width:760px){.env-tip p{font-size:14px;padding:7px 12px}}
+
+.env-tip.off p{animation:tipOut .35s ease-in forwards}
+@keyframes tipOut{from{transform:none;opacity:1}to{transform:scale(.4) translateY(-20px);opacity:0}}

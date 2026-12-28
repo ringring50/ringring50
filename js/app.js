@@ -911,13 +911,14 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
  }}
 {const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
  const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();bellTip('');return r}}
-/* 回到街道時，如果剛剛有新的信放進信封：右上「我的信封」下面彈出「有新的信件」，按信封後才消失 */
+/* 回到街道時，如果剛剛有新的信放進信封：右上「我的信封」下面彈出「有新的信件」（三個滿了改成「編輯屬於你的回憶」），2 秒後收回去 */
 {const tip=document.createElement('div');tip.className='env-tip';tip.setAttribute('role','status');tip.hidden=true;tip.innerHTML='<p>有新的信件</p>';document.body.appendChild(tip);
- const eb=$('envBtn');const place=()=>{const r=eb.getBoundingClientRect();tip.style.right=Math.max(8,innerWidth-r.right-6)+'px';tip.style.top=(r.bottom+26)+'px';
+ const eb=$('envBtn');let tipT=0;const place=()=>{const r=eb.getBoundingClientRect();tip.style.right=Math.max(8,innerWidth-r.right-6)+'px';tip.style.top=(r.bottom+26)+'px';
    tip.style.setProperty('--ax',Math.max(18,r.width/2+6)+'px')};
  const _b2=backToStreet;backToStreet=function(){const r=_b2.apply(this,arguments);
-   if(newMail&&env.length){newMail=false;setTimeout(()=>{place();tip.hidden=false;tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on')},450)}else newMail=false;return r};
- eb.addEventListener('click',()=>{tip.hidden=true;tip.classList.remove('on')});addEventListener('resize',()=>{if(!tip.hidden)place()})}
+   if(newMail&&env.length){newMail=false;clearTimeout(tipT);tipT=setTimeout(()=>{tip.querySelector('p').textContent=env.length>=ENV_MAX?'編輯屬於你的回憶':'有新的信件';place();tip.hidden=false;tip.classList.remove('on','off');void tip.offsetWidth;tip.classList.add('on');
+     tipT=setTimeout(()=>{tip.classList.add('off');tipT=setTimeout(()=>{tip.hidden=true;tip.classList.remove('on','off')},350)},2000)},450)}else newMail=false;return r};
+ eb.addEventListener('click',()=>{clearTimeout(tipT);tip.hidden=true;tip.classList.remove('on','off')});addEventListener('resize',()=>{if(!tip.hidden)place()})}
 })();
 
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
