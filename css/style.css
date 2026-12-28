@@ -1145,3 +1145,66 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 @keyframes truckIdle{0%,22%,100%{translate:0 0;rotate:0deg}3%{translate:0 -.7px;rotate:-.08deg}6%{translate:0 0;rotate:0deg}9%{translate:0 -.6px;rotate:.07deg}12%{translate:0 0;rotate:0deg}15%{translate:0 -.5px;rotate:-.05deg}18%{translate:0 0;rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.bimg>img[src*="b-truck"]{animation:none}}
 .bimg:has(>img[src*="b-krt"]){margin-inline:calc(var(--uh) * .25);translate:0 8px} /* 高捷立牌左右留空、站在路邊 */
+
+/* ===== 使用說明（讀取完先出現；滾輪往下：ㄅ→ㄆ→ㄇ→ㄈ→ㄉ→街道） ===== */
+.intro{position:fixed;inset:0;z-index:9000;overflow-y:auto;overflow-x:hidden;background:#D4533A;color:#fff;scrollbar-width:none;outline:none;transition:opacity .6s ease}
+.intro::-webkit-scrollbar{display:none}
+.intro.done{opacity:0;pointer-events:none}
+.intro-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+.intro-space i{display:block;height:100vh;height:100dvh;scroll-snap-align:start}
+.intro{scroll-snap-type:y mandatory}
+.intro-stage{scroll-snap-align:start}
+/* 文字：五段都在同一個高度 */
+.intro-t{position:absolute;left:14vw;top:30vh;margin:0;font:400 clamp(22px,2.5vw,48px)/1.7 var(--sans);letter-spacing:.32em;white-space:nowrap;opacity:0;translate:0 14px;transition:opacity .5s ease,translate .5s ease}
+.intro-t .ind{display:inline-block;padding-left:1.95em}
+.intro-stage[data-step="0"] .intro-t[data-s="0"],.intro-stage[data-step="1"] .intro-t[data-s="1"],.intro-stage[data-step="2"] .intro-t[data-s="2"],
+.intro-stage[data-step="3"] .intro-t[data-s="3"],.intro-stage[data-step="4"] .intro-t[data-s="4"]{opacity:1;translate:0 0}
+/* ㄅ 滑鼠：滾輪上下動、上下箭頭閃 */
+.i-mouse{position:absolute;right:15vw;top:32vh;width:clamp(48px,5vw,92px);display:grid;justify-items:center;gap:10px;transition:opacity .5s}
+.i-mouse svg{width:100%;height:auto;display:block}
+.i-wheel{animation:iWheel 1.6s ease-in-out infinite}
+@keyframes iWheel{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+.i-arr{width:0;height:0;border:9px solid transparent;opacity:.9}
+.i-arr.up{border-bottom:12px solid #fff;border-top:0;animation:iArr 1.6s ease-in-out infinite}
+.i-arr.down{border-top:12px solid #fff;border-bottom:0;animation:iArr 1.6s ease-in-out .8s infinite}
+@keyframes iArr{0%,100%{opacity:.25}50%{opacity:1}}
+.intro-stage:not([data-step="0"]) .i-mouse{opacity:0}
+/* ㄅ→ㄆ 房子從下面長出來（--g 0～1 跟著滾動）；ㄆ 隨機變橘 */
+.i-blds{position:absolute;left:3vw;right:2vw;bottom:0;display:flex;align-items:flex-end;gap:1.2vw;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .6s}
+.i-b{position:relative;flex:1;isolation:isolate;transform:translateY(calc((1 - var(--g,0)) * var(--drop)))}
+.i-b img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;object-position:bottom}
+.i-b .hot{position:absolute;inset:0;background:var(--orange);mix-blend-mode:color;opacity:0;transition:opacity .35s;-webkit-mask:var(--m) center bottom/contain no-repeat;mask:var(--m) center bottom/contain no-repeat}
+.i-b.on .hot{opacity:.95}
+.intro-stage[data-step="2"] .i-blds,.intro-stage[data-step="3"] .i-blds,.intro-stage[data-step="4"] .i-blds{transform:translateY(110%);opacity:0}
+/* ㄇ 門鈴＋間歇的同心圓 */
+.i-bell{position:absolute;right:22vw;top:50%;width:clamp(120px,13vw,240px);translate:0 -50%;opacity:0;scale:.9;transition:opacity .5s,scale .5s}
+.i-bell img{position:relative;z-index:1;display:block;width:100%;height:auto}
+.i-rip{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.i-rip i{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0;scale:.2;animation:iRip 3.2s cubic-bezier(.2,.6,.35,1) infinite}
+.i-rip i:nth-child(2){animation-delay:.25s}.i-rip i:nth-child(3){animation-delay:.5s}.i-rip i:nth-child(4){animation-delay:.75s}
+@keyframes iRip{0%{scale:.2;opacity:0}5%{opacity:.9}55%{scale:1;opacity:0}100%{scale:1;opacity:0}}
+.intro-stage[data-step="2"] .i-bell{opacity:1;scale:1}
+/* ㄈ 你聽到了什麼：從右下角滑進來 */
+.intro .ask.i-ask{position:absolute;inset:auto;right:6vw;bottom:9vh;left:auto;top:auto;width:min(560px,42vw);padding:0;display:block;background:none;box-shadow:none;overflow:visible;z-index:2;
+  opacity:0;transform:translate(45vw,45vh) rotate(8deg);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s}
+.intro .ask.i-ask .ask-paper{width:100%;transform:rotate(-2deg)}
+.intro-stage[data-step="3"] .i-ask{opacity:1;transform:none}
+/* ㄉ 編輯明信片（我的信封）頁面 */
+.i-env{position:absolute;right:5vw;bottom:7vh;width:min(760px,50vw);opacity:0;transform:translateY(60vh);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s;pointer-events:none}
+.i-env .env{width:100%;max-height:none;font-size:13px}
+.i-env .env header{padding:30px 28px 8px}.i-env .t-title{font-size:28px}.i-env .esub{font-size:13px}
+.i-env .env-body{padding:8px 28px 10px}.i-env .env footer{padding:8px 28px 20px}
+.i-env .pick{grid-template-columns:70px minmax(0,1fr);gap:14px;padding:12px}.i-env .pick img{width:70px;height:124px}
+.i-env .pick h4{font-size:19px}.i-env .pick .story{font-size:13px}.i-env .btn-edit{font-size:16px;padding:9px 14px}
+.intro-stage[data-step="4"] .i-env{opacity:1;transform:none}
+/* 略過 */
+.i-skip{position:absolute;right:2.4vw;bottom:2.4vh;z-index:5;border:0;background:none;color:#fff;opacity:.75;font:500 14px var(--sans);letter-spacing:.2em;padding:8px 10px;cursor:pointer}
+.i-skip:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+@media (max-width:760px){
+  .intro-t{left:8vw;top:16vh;font-size:19px;letter-spacing:.18em;white-space:normal;right:8vw}
+  .i-mouse{right:auto;left:50%;translate:-50% 0;top:40vh;width:54px}
+  .i-bell{right:auto;left:50%;translate:-50% -50%;width:150px}
+  .intro .ask.i-ask{right:5vw;left:5vw;width:auto;bottom:12vh}
+  .i-env{right:4vw;left:4vw;width:auto;bottom:6vh}
+}
+@media (prefers-reduced-motion:reduce){.i-wheel,.i-arr,.i-rip i{animation:none}}

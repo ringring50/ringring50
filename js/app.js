@@ -958,3 +958,23 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
 /* 按上方橫幅的 logo：重新整理頁面 */
 (function(){const a=document.getElementById('brandLink');if(a)a.addEventListener('click',e=>{e.preventDefault();location.reload()})})();
 
+
+/* ---------- INTRO：使用說明。讀取完先出現，滾輪往下一頁一頁看（ㄅ→ㄆ→ㄇ→ㄈ→ㄉ），看完自動進到街道 ---------- */
+(function(){const intro=document.getElementById('intro'),st=document.getElementById('introStage');if(!intro||!st)return;
+  let open=true;const bs=[...st.querySelectorAll('.i-b')];
+  /* ㄆ：每 0.7 秒隨機挑一間房子變橘色再回復 */
+  const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),650)},700);
+  const close=()=>{if(!open)return;open=false;intro.style.opacity='0';intro.classList.add('done');clearInterval(flashT);
+    setTimeout(()=>{intro.hidden=true},650)};
+  const upd=()=>{const t=intro.scrollTop/(intro.clientHeight||1);
+    st.style.setProperty('--g',Math.max(0,Math.min(1,t)).toFixed(3));st.dataset.step=String(Math.min(4,Math.floor(t+.5)));
+    if(open)intro.style.opacity=t>4.5?String(Math.max(0,1-(t-4.5)/.45)):'';if(t>=4.9)close()};
+  intro.addEventListener('scroll',upd,{passive:true});upd();
+  const skip=document.getElementById('introSkip');if(skip)skip.addEventListener('click',close);
+  /* 鍵盤也能翻頁（方向鍵、空白鍵、Page Down），Esc 直接略過 */
+  addEventListener('keydown',e=>{if(!open)return;const k=e.key;
+    if(['ArrowDown','PageDown',' ','ArrowRight','Enter'].includes(k)){intro.scrollBy({top:innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
+    else if(['ArrowUp','PageUp','ArrowLeft'].includes(k)){intro.scrollBy({top:-innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
+    else if(k==='Escape'){close();e.stopImmediatePropagation()}},true);
+  setTimeout(()=>{try{intro.focus({preventScroll:true})}catch(e){}},400);
+})();
