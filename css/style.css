@@ -1397,3 +1397,6 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-ph-rip{top:calc(var(--pt) + (var(--tl) + 22px + var(--pw) * 1.095 + 26px + 28px) / 2)}
 @media (max-width:760px){.intro-stage{--pw:84px}}
 .i-phones{scale:1;transition:opacity .5s}
+/* 耳機線拿掉後圖比較扁（高 ≈ 寬 × .93） */
+.i-ph-hint{top:calc(var(--pt) + var(--tl) + 22px + var(--pw) * .93 + 26px)}
+.i-ph-rip{top:calc(var(--pt) + (var(--tl) + 22px + var(--pw) * .93 + 26px + 28px) / 2)}
