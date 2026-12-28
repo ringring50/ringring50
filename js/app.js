@@ -129,7 +129,7 @@ function placePoles(){
   /* 第一次排的時候隨機挑房子（每棟最多一個），之後視窗改大小只重新算位置、不重新抽 */
   const props=[...box.querySelectorAll('.prop')];
   if(props.some(im=>im.dataset.i==null)){
-    const idx=bims.map((_,i)=>i).filter(i=>!/truck/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
+    const idx=bims.map((_,i)=>i).filter(i=>!/truck|b-mrt|b-bus/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
     props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(im.dataset.edge?(e=>Math.random()<.5?e:1-e)(+im.dataset.edge+Math.random()*.015):.25+Math.random()*.5).toFixed(3);if(!/barrier|mirror/.test(im.src)&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
@@ -168,6 +168,8 @@ function buildStreet(){
         const list=all.slice(k,k+def.slots.length);k+=def.slots.length;
         g.appendChild(imageBuilding(def,list));
       }
+      /* 清單後面還有指定聲音的房子（例如公車站），一樣蓋出來 */
+      for(;i<z.buildings.length;i++){const def=CITY.buildings[z.buildings[i]];if(def&&def.kind==='image'&&def.sound){const pin=zoneAll.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin))}}
       if(CITY.zoneSigns!==false){const sign=document.createElement('span');sign.className='zone-sign';sign.textContent=z.label;g.appendChild(sign)}
       lane.appendChild(g);bi++;return;
     }
@@ -826,7 +828,7 @@ function tintBack(src,cb){
 function buildBack(){
   let row=$('backrow');
   if(!row){row=document.createElement('div');row.id='backrow';row.className='backrow';row.setAttribute('aria-hidden','true');laneWrap.parentNode.insertBefore(row,laneWrap)}
-  const src=[...lane.querySelectorAll('.bimg>img')].filter(im=>im.offsetHeight&&!/truck|stall|sale|temple/.test(im.src)).map(im=>({src:im.src,r:im.offsetWidth/im.offsetHeight,h:im.offsetHeight}));
+  const src=[...lane.querySelectorAll('.bimg>img')].filter(im=>im.offsetHeight&&!/truck|stall|sale|temple|b-mrt|b-bus/.test(im.src)).map(im=>({src:im.src,r:im.offsetWidth/im.offsetHeight,h:im.offsetHeight}));
   if(!src.length)return;
   const need=Math.max(0,lane.scrollWidth-laneWrap.clientWidth)*BACK.speed+laneWrap.clientWidth+300;
   row.innerHTML='';let w=0,k=0;const order=src.slice().sort(()=>Math.random()-.5);
