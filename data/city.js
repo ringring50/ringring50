@@ -60,7 +60,7 @@ window.CITY = {
     /* 小吃攤的兩層樓房子 */
     /* 垃圾車：只住「垃圾車」這個聲音（sound 指定聲音名稱）；span 是寬度倍數 */
     /* 捷運站入口：只住「北捷」（放在人文區垃圾車右邊）；公車站：只住「公車刷卡」 */
-    'b-mrt': { kind:'image', image:'art/buildings/b-mrt.webp', span:.85, sound:'北捷',
+    'b-mrt': { kind:'image', image:'art/buildings/b-mrt.webp', span:1.05, sound:'北捷',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-bus': { kind:'image', image:'art/buildings/b-bus.webp', span:1, sound:'公車刷卡',
       slots:[{x:.0,y:.0,w:1,h:1}] },
