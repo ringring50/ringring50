@@ -453,32 +453,31 @@ keepBtn.addEventListener('click',()=>{
   saveEnv();syncKeep();updateEnvCount();
   keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;mini.show(h.name);
 });
-/* 按「放進信封」後：左下角滑進一個小信封 → 打開，看到現在裡面有哪些，可以拿出來；滿了可以選一個換掉 */
+/* 按「放進信封」後：左下角滑進一個真的信封 → 封口打開、明信片（靜止畫面）冒出來，看得到現在裡面有哪些；
+   滑鼠移到明信片上按 ✕ 可以拿出來；滿了再放，就點一張明信片換掉 */
 const mini=(()=>{const w=document.createElement('div');w.className='mini-env';w.hidden=true;
-  w.innerHTML='<button class="me-icon" type="button" aria-label="打開我的信封"><img class="c" src="art/envelope.webp" alt=""><img class="o" src="art/envelope-open.webp" alt=""><b class="me-n"></b></button>'+
-    '<div class="me-panel" role="group" aria-label="信封裡的聲音"><div class="me-head"><strong>我的信封</strong><small class="me-c"></small><button class="me-x" type="button" aria-label="收起來">✕</button></div><ul class="me-list"></ul><p class="me-note"></p></div>';
+  w.innerHTML='<div class="me-env" role="button" tabindex="0" aria-label="我的信封"><span class="me-back"></span><div class="me-cards"></div><span class="me-front"></span><span class="me-flap"></span></div><p class="me-note"></p>';
   letterWrap.appendChild(w);
-  const list=w.querySelector('.me-list'),note=w.querySelector('.me-note');let t=0,t2=0,pending=null,fresh='';
+  const box=w.querySelector('.me-env'),cards=w.querySelector('.me-cards'),note=w.querySelector('.me-note');let t=0,t2=0,pending=null,fresh='';
   const thumb=item=>{const h=houseBy(item.name);return item.frame||(h&&h.img)||''};
-  const render=()=>{w.querySelector('.me-c').textContent=`${env.length}/${ENV_MAX}`;w.querySelector('.me-n').textContent=env.length;list.innerHTML='';
-    env.forEach(item=>{const li=document.createElement('li');if(item.name===fresh)li.className='fresh';
-      const im=document.createElement('img');im.alt='';const src=thumb(item);if(src)im.src=src;
-      const nm=document.createElement('span');nm.textContent=item.name;
-      const bt=document.createElement('button');bt.type='button';
-      if(pending){bt.className='me-swap';bt.textContent='換掉';bt.addEventListener('click',()=>{const i=env.indexOf(item);if(i<0)return;env.splice(i,1,pending);fresh=pending.name;pending=null;newMail=true;commit()})}
-      else{bt.className='me-rm';bt.textContent='拿出來';bt.addEventListener('click',()=>{env=env.filter(x=>x!==item);commit()})}
-      li.append(im,nm,bt);list.appendChild(li)});
-    if(!env.length){const li=document.createElement('li');li.className='me-empty';li.textContent='信封還是空的';list.appendChild(li)}
-    note.textContent=pending?`信封滿了，選一個換成「${pending.name}」`:'';note.hidden=!pending};
-  const shut=()=>{clearTimeout(t);w.classList.remove('open');pending=null;fresh=''};
+  const render=()=>{cards.innerHTML='';cards.style.setProperty('--n',env.length);
+    env.forEach((item,k)=>{const c=document.createElement('div');c.className='me-card'+(item.name===fresh?' fresh':'');c.style.setProperty('--k',k);c.title=item.name;
+      const im=document.createElement('img');im.alt=item.name;const src=thumb(item);if(src)im.src=src;c.appendChild(im);
+      if(pending){c.classList.add('swap');const b=document.createElement('button');b.type='button';b.className='me-swap';b.textContent='換掉';b.setAttribute('aria-label',`把「${item.name}」換成「${pending.name}」`);
+        b.addEventListener('click',e=>{e.stopPropagation();const i=env.indexOf(item);if(i<0)return;env.splice(i,1,pending);fresh=pending.name;pending=null;newMail=true;commit()});c.appendChild(b)}
+      else{const b=document.createElement('button');b.type='button';b.className='me-rm';b.textContent='✕';b.setAttribute('aria-label',`把「${item.name}」拿出來`);
+        b.addEventListener('click',e=>{e.stopPropagation();env=env.filter(x=>x!==item);commit()});c.appendChild(b)}
+      cards.appendChild(c)});
+    note.textContent=pending?`信封滿了，點一張換成「${pending.name}」`:'';note.hidden=!pending};
+  const shut=()=>{clearTimeout(t);w.classList.remove('open');pending=null;fresh='';setTimeout(()=>{if(!w.classList.contains('open'))render()},400)};
   const hold=()=>{clearTimeout(t);if(!pending)t=setTimeout(()=>{if(w.matches(':hover'))hold();else shut()},3500)};
   const commit=()=>{saveEnv();updateEnvCount();syncKeep();makeReady();render();keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;hold()};
   const pop=()=>{render();w.classList.add('open');hold()};
-  w.querySelector('.me-icon').addEventListener('click',()=>{if(w.classList.contains('open'))shut();else pop()});
-  w.querySelector('.me-x').addEventListener('click',shut);
+  const toggle=()=>{if(w.classList.contains('open'))shut();else pop()};
+  box.addEventListener('click',toggle);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
   return{show(f,p){fresh=f||'';pending=p||null;clearTimeout(t2);
       if(w.classList.contains('in')){pop();return}
-      render();w.hidden=false;void w.offsetWidth;w.classList.add('in');t2=setTimeout(pop,500)},
+      render();w.hidden=false;void w.offsetWidth;w.classList.add('in');t2=setTimeout(pop,650)},
     refresh(){if(!w.hidden)render()},
     reset(){clearTimeout(t);clearTimeout(t2);w.classList.remove('in','open');w.hidden=true;pending=null;fresh=''}}})();
 /* 每個聲音都寫好記憶後，「做成明信片」變成橘底白字 */

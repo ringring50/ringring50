@@ -1294,28 +1294,32 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .env-tip.off p{animation:tipOut .35s ease-in forwards}
 @keyframes tipOut{from{transform:none;opacity:1}to{transform:scale(.4) translateY(-20px);opacity:0}}
 
-/* 放進信封後，左下角滑進來的小信封（打開可以看裡面有哪些、拿出來、滿了選一個換掉） */
-.mini-env{position:fixed;left:28px;bottom:28px;z-index:60;display:flex;align-items:flex-end;gap:12px;translate:calc(-100% - 60px) 0;transition:translate .5s cubic-bezier(.2,.9,.25,1)}
-.mini-env.in{translate:0 0}
-.me-icon{position:relative;width:78px;height:62px;border:0;background:none;padding:0;cursor:pointer;flex:none}
-.me-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:opacity .2s}
-.me-icon .o,.mini-env.open .me-icon .c{opacity:0}.mini-env.open .me-icon .o{opacity:1}
-.me-n{position:absolute;right:-6px;top:-6px;min-width:22px;background:#fff;color:#C0392B;border-radius:99px;font:700 13px/1 var(--sans);padding:5px 6px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.me-panel{width:320px;background:#F4F1EC;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.4);padding:14px 16px 16px;transform-origin:0 100%;scale:.3;opacity:0;pointer-events:none;transition:scale .35s cubic-bezier(.3,1.4,.5,1),opacity .2s}
-.mini-env.open .me-panel{scale:1;opacity:1;pointer-events:auto}
-.me-head{display:flex;align-items:baseline;gap:10px;color:#B8452A}
-.me-head strong{font:800 19px var(--sans);letter-spacing:.12em}.me-head small{color:var(--blue);font-size:14px}
-.me-x{margin-left:auto;border:0;background:none;color:var(--blue);font-size:17px;cursor:pointer;padding:2px 4px}
-.me-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.me-list li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;background:#fff;padding:6px 10px 6px 6px;transition:box-shadow .3s}
-.me-list li.fresh{box-shadow:inset 0 0 0 2px #C1530F}
-.me-list img{width:42px;height:58px;object-fit:cover;background:#E6E2DA;display:block}
-.me-list span{font-size:16px;color:#333;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.me-rm{border:0;background:none;color:var(--blue);cursor:pointer;font-size:14px;letter-spacing:.06em}
-.me-rm:hover{text-decoration:underline}
-.me-swap{border:0;background:#C1530F;color:#fff;cursor:pointer;font-size:14px;padding:7px 14px;letter-spacing:.1em}
-.me-swap:hover{background:#A9470B}
-.me-note{margin:12px 0 0;color:#B8452A;font-size:14px;letter-spacing:.04em}
-.me-list li.me-empty{grid-template-columns:1fr;color:#888;text-align:center;padding:14px}
-@media (max-width:760px){.mini-env{left:12px;bottom:12px}.me-panel{width:min(300px,calc(100vw - 110px))}.me-icon{width:60px;height:48px}}
-@media (prefers-reduced-motion:reduce){.mini-env,.me-panel{transition:none}}
+/* 放進信封後，左下角滑進來的信封：封口打開、明信片（靜止畫面）冒出來 */
+.mini-env{position:fixed;left:3vw;bottom:-2vh;z-index:60;width:min(330px,30vw);translate:-130% 30%;rotate:-14deg;transition:translate .65s cubic-bezier(.2,.9,.25,1),rotate .65s cubic-bezier(.2,.9,.25,1)}
+.mini-env.in{translate:0 0;rotate:-4deg}
+.me-env{position:relative;width:100%;aspect-ratio:1.55;cursor:pointer;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));outline:none}
+.me-env:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.me-env>span{position:absolute;inset:0;display:block}
+.me-back{background:#E9E5DA;border-radius:6px}
+.me-front{z-index:2;background:linear-gradient(170deg,#FBFAF6,#EFEBE1);border-radius:6px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);pointer-events:none}
+.me-front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,rgba(120,110,90,.18) 50%,transparent 50.6%),linear-gradient(to top left,transparent 49.6%,rgba(120,110,90,.18) 50%,transparent 50.6%)}
+.me-flap{z-index:3;background:linear-gradient(#F4F1E9,#E4DFD2);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:50% 0;border-radius:6px 6px 0 0;transition:transform .45s cubic-bezier(.5,0,.3,1),z-index 0s .22s;pointer-events:none}
+.mini-env.open .me-flap{transform:rotateX(180deg);z-index:0;transition:transform .45s cubic-bezier(.5,0,.3,1),z-index 0s .22s}
+.me-cards{position:absolute;inset:0;z-index:1}
+.me-card{position:absolute;left:50%;bottom:12%;width:27%;aspect-ratio:9/16;background:#fff;padding:4px;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.3);
+  --off:calc(var(--k) - (var(--n) - 1) / 2);translate:calc(-50% + var(--off) * 6%) 0;rotate:calc(var(--off) * 3deg);transition:translate .5s cubic-bezier(.2,.9,.25,1),rotate .5s cubic-bezier(.2,.9,.25,1),box-shadow .2s}
+.mini-env.open .me-card{translate:calc(-50% + var(--off) * 105%) -78%;rotate:calc(var(--off) * 9deg);transition-delay:calc(.25s + var(--k) * .07s)}
+.mini-env.open .me-card:hover{translate:calc(-50% + var(--off) * 105%) -88%;z-index:2}
+.me-card.fresh{box-shadow:0 0 0 3px #C1530F,0 6px 14px rgba(0,0,0,.3)}
+.me-card img{display:block;width:100%;height:100%;object-fit:cover;background:#E6E2DA}
+.me-rm{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;border:0;background:#fff;color:var(--blue);font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
+.mini-env.open .me-card:hover .me-rm,.me-rm:focus-visible{opacity:1}
+.me-swap{position:absolute;inset:4px;border:0;background:rgba(193,83,15,.0);color:#fff;font:700 15px var(--sans);letter-spacing:.12em;cursor:pointer;transition:background .2s}
+.me-card.swap .me-swap{background:rgba(193,83,15,.55)}
+.me-card.swap .me-swap:hover{background:rgba(193,83,15,.85)}
+.me-note{position:absolute;left:0;right:-30%;bottom:calc(100% + 150%);margin:0;color:#fff;font-size:15px;letter-spacing:.08em;text-shadow:0 1px 6px rgba(0,0,0,.5);white-space:nowrap;rotate:4deg}
+.mini-env:not(.open) .me-note{opacity:0}
+@media (max-width:760px){.mini-env{width:52vw;left:2vw}}
+@media (prefers-reduced-motion:reduce){.mini-env,.me-card,.me-flap{transition:none}}
+.mini-env{bottom:3vh}
+.me-note{left:8%;right:8%;bottom:9%;z-index:4;white-space:normal;text-align:center;color:#B8452A;text-shadow:none;font-size:14px;font-weight:700;rotate:0deg;pointer-events:none}
