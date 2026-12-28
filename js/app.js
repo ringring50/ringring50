@@ -992,11 +992,11 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   const startDemo=()=>{if(demoOn||!pick||!ta)return;demoOn=true;const ed=pick.querySelector('.btn-edit');
     const pr=pick.getBoundingClientRect(),br=ed.getBoundingClientRect();
     cur.style.transition='none';cur.style.left=(pr.width*.92)+'px';cur.style.top=(pr.height+60)+'px';cur.className='i-cur';
-    demoT.push(setTimeout(()=>{cur.style.transition='';cur.classList.add('show');cur.style.left=(br.left-pr.left+br.width*.5)+'px';cur.style.top=(br.top-pr.top+br.height*.5)+'px'},900));
-    demoT.push(setTimeout(()=>{cur.classList.add('down');ed.classList.add('press')},2300));
-    demoT.push(setTimeout(()=>{cur.classList.remove('down');ed.classList.remove('press')},2650));
-    demoT.push(setTimeout(()=>{cur.classList.remove('show');const h0=pick.offsetHeight;pick.classList.add('editing');const env=pick.closest('.i-env');if(env)env.style.setProperty('--grow',Math.max(0,pick.offsetHeight-h0)+'px')},2900));
-    [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},4300+i*95)))};
+    demoT.push(setTimeout(()=>{cur.style.transition='';cur.classList.add('show');cur.style.left=(br.left-pr.left+br.width*.5)+'px';cur.style.top=(br.top-pr.top+br.height*.5)+'px'},450));
+    demoT.push(setTimeout(()=>{cur.classList.add('down');ed.classList.add('press')},1250));
+    demoT.push(setTimeout(()=>{cur.classList.remove('down');ed.classList.remove('press')},1500));
+    demoT.push(setTimeout(()=>{cur.classList.remove('show');const h0=pick.offsetHeight;pick.classList.add('editing');const env=pick.closest('.i-env');if(env)env.style.setProperty('--grow',Math.max(0,pick.offsetHeight-h0)+'px')},1650));
+    [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},2500+i*55)))};
   const _upd=upd;
   intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='4')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
   /* 滑鼠滾輪：往「上」滾 = 下一頁（INTRO_REVERSE 改成 false 就變回往下滾 = 下一頁）。一次滾動只翻一頁 */

@@ -1269,3 +1269,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-env{top:calc(100vh - 345px);top:calc(100dvh - 345px);bottom:auto}
 .i-env .env{transition:translate .5s cubic-bezier(.2,.7,.3,1),rotate .5s cubic-bezier(.2,.7,.3,1),margin-top .6s cubic-bezier(.2,.7,.3,1)}
 .i-env:has(.pick.editing) .env{margin-top:calc(-1 * var(--grow,0px))}
+
+/* ㄉ 動畫加快 */
+.i-cur{transition:left .7s cubic-bezier(.3,.1,.2,1),top .7s cubic-bezier(.3,.1,.2,1),opacity .25s,scale .15s}
+.i-env{transition:transform .6s cubic-bezier(.2,.9,.25,1),opacity .4s}
