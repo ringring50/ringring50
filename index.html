@@ -49,9 +49,10 @@
     </div></div>
     <div class="i-env" aria-hidden="true"><section class="env sheet">
       <header><div><h3 class="t-title">我的信封</h3><p class="esub">挑出最有記憶的聲音（最多 3 個），寫下它讓你想起什麼。</p></div></header>
-      <div class="env-body"><article class="pick"><img src="media/普渡-1.webp" alt=""><div class="pk"><h4>普渡<span>no.20</span></h4>
+      <div class="env-body"><article class="pick" id="introPick"><img class="i-logo" src="art/logo.png" alt=""><div class="pk"><h4>聆鈴五〇<span>no.20</span></h4>
         <p class="story">農曆7月15日aka中元節，雖說是要準備給神明祖先和孤魂們，但選的其實都是自己愛吃的洋芋片、餅乾棒等等……</p>
-        <div class="row"><button class="btn-edit" type="button" tabindex="-1">按此編輯明信片</button></div></div></article></div>
+        <label>屬於我的記憶</label><textarea id="introType" rows="3" tabindex="-1" readonly placeholder="這個聲音讓我想起……"></textarea>
+        <div class="row"><button class="btn-edit" type="button" tabindex="-1">按此編輯明信片</button><small id="introCount">0/100</small></div></div></article></div>
       <footer><small>（1/3）</small><button class="btn-main" type="button" tabindex="-1"><span>做成明信片</span></button></footer>
     </section></div>
     <button class="i-skip" id="introSkip" type="button">略過說明</button>

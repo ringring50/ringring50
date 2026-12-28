@@ -976,7 +976,16 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   const upd=()=>{const t=intro.scrollTop/(intro.clientHeight||1);
     st.style.setProperty('--g',Math.max(0,Math.min(1,t)).toFixed(3));st.dataset.step=String(Math.min(4,Math.floor(t+.5)));
     if(open)intro.style.opacity=t>4.5?String(Math.max(0,1-(t-4.5)/.45)):'';if(t>=4.9)close()};
-  intro.addEventListener('scroll',upd,{passive:true});upd();
+  /* ㄉ：自動示範「按此編輯明信片」→ 開始打字（INTRO_TEXT 是示範的文字） */
+  const INTRO_TEXT='文化，是這個地方的人共同持有的風俗、價值、規範、知識和符號，換句話說，我們生活的一切都是我們的文化，隨著時間積累建構成屬於我們的符號。';
+  const pick=document.getElementById('introPick'),ta=document.getElementById('introType'),cnt=document.getElementById('introCount');let demoT=[],demoOn=false;
+  const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];demoOn=false;if(pick){pick.classList.remove('editing');pick.querySelector('.btn-edit').classList.remove('press')}if(ta)ta.value='';if(cnt)cnt.textContent='0/100'};
+  const startDemo=()=>{if(demoOn||!pick||!ta)return;demoOn=true;const ed=pick.querySelector('.btn-edit');
+    demoT.push(setTimeout(()=>ed.classList.add('press'),1100));
+    demoT.push(setTimeout(()=>{ed.classList.remove('press');pick.classList.add('editing')},1400));
+    [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},1800+i*95)))};
+  const _upd=upd;
+  intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='4')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
   /* 滑鼠滾輪：往「上」滾 = 下一頁（INTRO_REVERSE 改成 false 就變回往下滾 = 下一頁）。一次滾動只翻一頁 */
   const INTRO_REVERSE=true;let lock=0;
   intro.addEventListener('wheel',e=>{if(!open)return;e.preventDefault();const now=Date.now();if(now<lock||Math.abs(e.deltaY)<4)return;

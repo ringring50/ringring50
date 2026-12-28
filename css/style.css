@@ -1238,3 +1238,15 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-b img{max-height:58vh}
 .i-env{width:min(860px,54vw);bottom:4vh}
 @media (max-width:760px){.i-row>.i-b{width:36vw}}
+/* 說明頁 ㄉ：logo 當圖、按下編輯明信片、打字示範 */
+.i-env .pick img.i-logo{object-fit:contain;background:#F4F1EC;padding:10px;box-sizing:border-box}
+.i-env .btn-edit.press{background:#8E3A08;transform:translateY(2px) scale(.98)}
+.i-env .pick textarea{font-size:17px;pointer-events:none;caret-color:transparent}
+.i-env .pick.editing textarea{animation:iFocus .3s ease both}
+@keyframes iFocus{from{opacity:0}to{opacity:1}}
+.i-env .pick .row small{font-size:13px;color:var(--blue)}
+.i-env .pick:not(.editing) .row small{display:none}
+/* ㄉ 打字時頁面不要往上長、蓋到說明文字：頁面從固定高度往下長，故事先收起來 */
+.i-env{top:42vh;bottom:auto}
+.i-env .pick.editing .story{display:none}
+@media (max-width:760px){.i-env{top:auto;bottom:6vh}}
