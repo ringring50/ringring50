@@ -1338,3 +1338,9 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .me-card.fresh{box-shadow:0 0 0 3px #C1530F,0 4px 10px rgba(0,0,0,.25)}
 .me-note{bottom:7%}
 @media (max-width:760px){.mini-env{width:58vw}}
+/* 封口完全掀開後，明信片才冒出來；收起來時明信片先縮回去，封口再蓋上 */
+.mini-env.open .me-card{transition-delay:calc(.62s + var(--k) * .09s)}
+.mini-env.open .me-card:hover{transition-delay:0s}
+.me-card{transition:transform .4s cubic-bezier(.5,0,.75,0)}
+.me-flap{transition:transform .5s cubic-bezier(.45,0,.2,1) .4s,z-index 0s .65s}
+.mini-env.open .me-flap{transition:transform .55s cubic-bezier(.45,0,.2,1),z-index 0s .27s}

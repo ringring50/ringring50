@@ -472,7 +472,7 @@ const mini=(()=>{const w=document.createElement('div');w.className='mini-env';w.
   const shut=()=>{clearTimeout(t);w.classList.remove('open');pending=null;fresh='';setTimeout(()=>{if(!w.classList.contains('open'))render()},400)};
   const hold=()=>{clearTimeout(t);if(!pending)t=setTimeout(()=>{if(w.matches(':hover'))hold();else shut()},3500)};
   const commit=()=>{saveEnv();updateEnvCount();syncKeep();makeReady();render();keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;hold()};
-  const pop=()=>{render();w.classList.add('open');hold()};
+  const pop=()=>{w.classList.remove('open');render();void cards.offsetWidth;w.classList.add('open');hold()};/* 先畫好收在信封裡的明信片，再掀開，明信片才會在封口打開後冒出來 */
   const toggle=()=>{if(w.classList.contains('open'))shut();else pop()};
   box.addEventListener('click',toggle);box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
   return{show(f,p){fresh=f||'';pending=p||null;clearTimeout(t2);
