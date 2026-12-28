@@ -1278,3 +1278,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 #envBtn{overflow:visible}
 #envBtn .env-label{position:absolute;left:50%;top:100%;translate:-50% 0;margin-top:2px;white-space:nowrap;color:#fff;font:500 13px/1 var(--sans);letter-spacing:.12em;text-indent:.12em;text-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
 @media (max-width:760px){#envBtn .env-label{font-size:11px;letter-spacing:.06em}}
+/* 信封圖示連同字往上，字的底部跟左邊小地圖底部齊平 */
+@media (min-width:761px){#street>.topbar #envBtn{translate:0 -9px}}
