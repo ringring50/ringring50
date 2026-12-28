@@ -1363,3 +1363,14 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 @keyframes phBob{50%{translate:0 -6px}}
 @media (max-width:760px){.i-phones{right:auto;left:50%;translate:-50% 0;top:44vh;width:110px}}
 @media (prefers-reduced-motion:reduce){.i-phones .wave,.intro-stage[data-step="0"] .i-phones{animation:none}.i-phones .wave{opacity:1}}
+
+/* 戴上耳機頁：文字和耳機置中，後面發散同心圓 */
+.intro-t[data-s="0"]{left:50%;top:auto;bottom:34vh;translate:-50% 14px;text-indent:.48em;text-align:center;z-index:2}
+.intro-stage[data-step="0"] .intro-t[data-s="0"]{translate:-50% 0}
+.i-phones{right:auto;left:50%;top:auto;bottom:calc(34vh + 4.2em + 24px);translate:-50% 0;width:clamp(110px,9vw,170px);z-index:2;font-size:clamp(17px,1.85vw,36px)}
+.intro-stage[data-step="0"] .i-phones{animation:phBob2 2.4s ease-in-out infinite}
+@keyframes phBob2{50%{translate:-50% -6px}}
+.i-ph-rip{--ripple:min(90vmin,900px);top:52%;z-index:0;opacity:0;transition:opacity .6s}
+.intro-stage[data-step="0"] .i-ph-rip{opacity:1}
+.i-ph-rip i{border-color:rgba(255,255,255,.55)}
+@media (max-width:760px){.i-phones{top:auto;bottom:calc(34vh + 3em + 20px);width:100px}.intro-t[data-s="0"]{white-space:nowrap}}
