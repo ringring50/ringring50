@@ -118,7 +118,8 @@ function addPoles(){
   POLES.forEach(p=>{const im=document.createElement('img');im.src=p.src;im.alt='';im.draggable=false;
     im.style.height=`calc(var(--uh) * ${POLE_H*p.h/760})`;im.style.translate=`${-p.shaft*100}% 0`;box.appendChild(im)});
   PROPS.forEach(p=>{for(let n=0;n<p.count;n++){const im=document.createElement('img');im.className='prop';im.src=p.src;im.alt='';im.draggable=false;
-    im.style.height=`calc(var(--uh) * ${p.h})`;if(p.edge)im.dataset.edge=p.edge;box.appendChild(im)}});
+    im.style.height=`calc(var(--uh) * ${p.h})`;if(p.edge)im.dataset.edge=p.edge;
+    /* 花盆的草隨風輕輕搖（底部不動、上面擺） */if(/prop-plant/.test(p.src)){im.classList.add('sway');im.style.animationDuration=(3.2+Math.random()*1.8).toFixed(2)+'s';im.style.animationDelay=(-Math.random()*4).toFixed(2)+'s'}box.appendChild(im)}});
   lane.appendChild(box);requestAnimationFrame(placePoles);
 }
 function placePoles(){

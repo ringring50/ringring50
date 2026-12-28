@@ -1344,3 +1344,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .me-card{transition:transform .4s cubic-bezier(.5,0,.75,0)}
 .me-flap{transition:transform .5s cubic-bezier(.45,0,.2,1) .4s,z-index 0s .65s}
 .mini-env.open .me-flap{transition:transform .55s cubic-bezier(.45,0,.2,1),z-index 0s .27s}
+
+/* 花盆的草隨風搖曳：底部固定，上面左右輕擺 */
+.poles img.prop.sway{transform-origin:50% 100%;animation:plantSway 4s ease-in-out infinite}
+@keyframes plantSway{0%,100%{transform:skewX(0deg)}25%{transform:skewX(2.4deg)}55%{transform:skewX(-1.6deg)}80%{transform:skewX(1deg)}}
+@media (prefers-reduced-motion:reduce){.poles img.prop.sway{animation:none}}
