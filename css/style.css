@@ -1140,3 +1140,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 街道最下面的橫向捲軸隱藏（一樣可以用滑鼠滾輪、觸控板、小地圖移動） */
 .lane-wrap{scrollbar-width:none;-ms-overflow-style:none}
 .lane-wrap::-webkit-scrollbar{display:none;width:0;height:0}
+/* 垃圾車引擎發動的小抖動 */
+.bimg>img[src*="b-truck"]{transform-origin:50% 100%;animation:truckIdle .24s linear infinite}
+@keyframes truckIdle{0%{translate:0 0;rotate:0deg}25%{translate:.4px -1.2px;rotate:-.15deg}50%{translate:0 -.4px;rotate:0deg}75%{translate:-.4px -1px;rotate:.12deg}100%{translate:0 0;rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.bimg>img[src*="b-truck"]{animation:none}}
