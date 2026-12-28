@@ -870,14 +870,17 @@ const SWAY={move:8,tilt:1.6};
 /* 「有一封信投進信箱了」一直留著，直到按下信箱 */
 $('mailbox').addEventListener('click',()=>{if(!$('toast').hidden)hideToast()});
 /* 門鈴可以按的時候，門鈴上方一直顯示「點擊門鈴」（取代原本的發光） */
-{const hint=$('bellHint');
- const sync=()=>{if(!hint)return;const on=bell.classList.contains('ready')&&!scene.hidden&&letterWrap.hidden;
+{const hint=$('bellHint');let enterAt=0,wasHidden=true;
+ /* 進入門口頁面 3 秒後才跳出（HINT_DELAY 毫秒） */
+ const HINT_DELAY=3000;
+ const sync=()=>{if(!hint)return;if(wasHidden&&!scene.hidden)enterAt=Date.now();wasHidden=scene.hidden;
+   const on=bell.classList.contains('ready')&&!scene.hidden&&letterWrap.hidden&&Date.now()-enterAt>=HINT_DELAY;
    if(on){const r=bell.getBoundingClientRect();if(!r.width)return;hint.style.left=(r.left+r.width/2)+'px';hint.style.top=r.top+'px';
      if(hint.hidden){hint.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>hint.classList.add('on')))}}
    else{hint.classList.remove('on');hint.hidden=true}};
  const mo=new MutationObserver(()=>setTimeout(sync,60));
  mo.observe(bell,{attributes:true,attributeFilter:['class']});mo.observe(scene,{attributes:true,attributeFilter:['hidden','class']});mo.observe(letterWrap,{attributes:true,attributeFilter:['hidden']});
- addEventListener('resize',sync);setInterval(sync,700);}
+ addEventListener('resize',sync);setInterval(sync,250);}
 /* 左邊音量桿：調整整個網站的音量（影片＋街道背景音），每次打開都在中間 */
 {const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
  if(box&&r){
