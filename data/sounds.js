@@ -80,5 +80,6 @@ window.SOUNDS = [
   { name:'平交道',       category:'交通', video:'平交道',               date:'', place:'', by:'', story:'' },
   { name:'輕軌警示',     category:'交通', video:'輕軌警示',             date:'', place:'', by:'', story:'' },
   { name:'麵包夾',       category:'人文', video:'麵包夾',               date:'', place:'', by:'', story:'' },
+  { name:'手搖飲',       category:'人文', video:'手搖飲',               date:'', place:'', by:'', story:'' },
   { name:'煮泡麵',       category:'人文', video:'煮泡麵',               date:'', place:'', by:'', story:'' },
 ];
