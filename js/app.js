@@ -962,6 +962,9 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
 /* ---------- INTRO：使用說明。讀取完先出現，滾輪往下一頁一頁看（ㄅ→ㄆ→ㄇ→ㄈ→ㄉ），看完自動進到街道 ---------- */
 (function(){const intro=document.getElementById('intro'),st=document.getElementById('introStage');if(!intro||!st)return;
   let open=true;const bs=[...st.querySelectorAll('.i-b')];
+  /* ㄇ：門鈴用網站上真正的門鈴（複製一份），中間的鈕會配合同心圓間歇按下去 */
+  {const src=document.getElementById('bell'),slot=st.querySelector('.i-bell img');
+   if(src&&slot){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('ready','hit');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.disabled=true;slot.replaceWith(c)}}
   /* ㄆ：每 0.7 秒隨機挑一間房子變橘色再回復 */
   const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),650)},700);
   const close=()=>{if(!open)return;open=false;intro.style.opacity='0';intro.classList.add('done');clearInterval(flashT);

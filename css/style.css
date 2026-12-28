@@ -1208,3 +1208,11 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   .i-env{right:4vw;left:4vw;width:auto;bottom:6vh}
 }
 @media (prefers-reduced-motion:reduce){.i-wheel,.i-arr,.i-rip i{animation:none}}
+/* 說明頁 ㄇ：真正的門鈴，中間鈕配合同心圓按下去 */
+.i-bell{width:auto}
+.i-bell .bellplate{position:relative;z-index:1;zoom:1.7;pointer-events:none;cursor:default;display:grid}
+.i-bell .bellkey{animation:iPress 3.2s ease-in-out infinite}
+@keyframes iPress{0%,14%,100%{translate:0 0;scale:1;filter:none}4%,8%{translate:0 2px;scale:.93;filter:brightness(.96)}}
+.i-rip i{animation-delay:.12s}.i-rip i:nth-child(2){animation-delay:.37s}.i-rip i:nth-child(3){animation-delay:.62s}.i-rip i:nth-child(4){animation-delay:.87s}
+@media (max-width:760px){.i-bell .bellplate{zoom:1.2}}
+@media (prefers-reduced-motion:reduce){.i-bell .bellkey{animation:none}}
