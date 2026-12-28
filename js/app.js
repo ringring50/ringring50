@@ -871,8 +871,8 @@ const SWAY={move:8,tilt:1.6};
 $('mailbox').addEventListener('click',()=>{if(!$('toast').hidden)hideToast()});
 /* 門鈴可以按的時候，門鈴上方一直顯示「點擊門鈴」（取代原本的發光） */
 {const hint=$('bellHint');let enterAt=0,wasHidden=true;
- /* 進入門口頁面 3 秒後才跳出（HINT_DELAY 毫秒） */
- const HINT_DELAY=3000;
+ /* 進入門口頁面 2 秒後才跳出（HINT_DELAY 毫秒） */
+ const HINT_DELAY=2000;
  const sync=()=>{if(!hint)return;if(wasHidden&&!scene.hidden)enterAt=Date.now();wasHidden=scene.hidden;
    const on=bell.classList.contains('ready')&&!scene.hidden&&letterWrap.hidden&&Date.now()-enterAt>=HINT_DELAY;
    if(on){const r=bell.getBoundingClientRect();if(!r.width)return;hint.style.left=(r.left+r.width/2)+'px';hint.style.top=r.top+'px';
