@@ -65,9 +65,9 @@ window.CITY = {
     'b-bus': { kind:'image', image:'art/buildings/b-bus.webp', span:1, sound:'公車刷卡',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     /* 市場攤位（陽傘）：三攤稍微疊在一起；各只住一個聲音 */
-    'b-mk1': { kind:'image', image:'art/buildings/b-mk1.webp', span:1.08, sound:'市場', slots:[{x:.0,y:.0,w:1,h:1}] },
-    'b-mk2': { kind:'image', image:'art/buildings/b-mk2.webp', span:.98, sound:'糖炒栗子', slots:[{x:.0,y:.0,w:1,h:1}] },
-    'b-mk3': { kind:'image', image:'art/buildings/b-mk3.webp', span:1.01, sound:'開椰子', slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-mk1': { kind:'image', image:'art/buildings/b-mk1.webp', span:.86, sound:'市場', slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-mk2': { kind:'image', image:'art/buildings/b-mk2.webp', span:.78, sound:'糖炒栗子', slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-mk3': { kind:'image', image:'art/buildings/b-mk3.webp', span:.81, sound:'開椰子', slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-truck': { kind:'image', image:'art/buildings/b-truck.webp', span:1.5, sound:'垃圾車',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-stall': { kind:'image', image:'art/buildings/b-stall.webp',

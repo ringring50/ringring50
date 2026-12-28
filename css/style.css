@@ -1096,5 +1096,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .bimg:has(>img[src*="b-mrt"]){translate:0 28px;margin-inline:calc(var(--uh) * .35)}
 /* 市場攤位：稍微往下站在路邊，三攤左右疊一點 */
 .bimg:has(>img[src*="b-mk"]){translate:0 14px}
-.bimg:has(>img[src*="b-mk2"]),.bimg:has(>img[src*="b-mk3"]){margin-left:calc(var(--uh) * -.45)}
+.bimg:has(>img[src*="b-mk2"]),.bimg:has(>img[src*="b-mk3"]){margin-left:calc(var(--uh) * -.36)}
 .bimg:has(>img[src*="b-mk2"]){z-index:1}
