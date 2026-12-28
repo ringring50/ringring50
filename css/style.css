@@ -1109,3 +1109,11 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .toast.at-box.bell-hint.on p{animation:bubblePop .5s cubic-bezier(.3,1.6,.5,1) forwards,hintBob 1.6s ease-in-out .5s infinite}
 @keyframes hintBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media (prefers-reduced-motion:reduce){.toast.at-box.bell-hint.on p{animation:none;opacity:1;transform:none}}
+
+/* 信：返回箭頭改成右上角的 ✕；上方兩行字距離縮小；「其他人聽到」往上 */
+.letter #letterClose{position:absolute;top:3cqw;right:3cqw;z-index:3;width:8cqw;height:8cqw;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--blue);line-height:1;transition:background .2s,color .2s,rotate .3s}
+.letter #letterClose svg{display:none}
+.letter #letterClose::before{content:"✕";font-size:4.6cqw}
+.letter #letterClose:hover{background:var(--blue);color:#fff;rotate:90deg}
+.letter .hand-label{margin-bottom:3.6cqw}
+.letter .divider{margin-bottom:6.5cqw}
