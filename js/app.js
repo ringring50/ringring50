@@ -881,6 +881,17 @@ $('mailbox').addEventListener('click',()=>{if(!$('toast').hidden)hideToast()});
  const mo=new MutationObserver(()=>setTimeout(sync,60));
  mo.observe(bell,{attributes:true,attributeFilter:['class']});mo.observe(scene,{attributes:true,attributeFilter:['hidden','class']});mo.observe(letterWrap,{attributes:true,attributeFilter:['hidden']});
  addEventListener('resize',sync);setInterval(sync,250);}
+/* ---------- 機車：偶爾從路中間騎過去（由右往左）
+   SCOOTER.every 隔幾秒出現一次（最短～最長）、SCOOTER.ride 騎過畫面要幾秒、SCOOTER.h 高度（樓層單位） ---------- */
+const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'],every:[7,16],ride:[5,8],h:.72};
+{const area=laneWrap.parentNode;let t;
+ const go=()=>{clearTimeout(t);t=setTimeout(go,(SCOOTER.every[0]+Math.random()*(SCOOTER.every[1]-SCOOTER.every[0]))*1000);
+   if(document.hidden||!scene.hidden||!letterWrap.hidden||lane.classList.contains('zoom'))return;
+   const im=document.createElement('img');im.className='scooter';im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
+   im.src=SCOOTER.imgs[Math.floor(Math.random()*SCOOTER.imgs.length)];im.style.height=`calc(var(--uh) * ${SCOOTER.h})`;
+   const d=SCOOTER.ride[0]+Math.random()*(SCOOTER.ride[1]-SCOOTER.ride[0]);im.style.animationDuration=d.toFixed(1)+'s';
+   im.addEventListener('animationend',()=>im.remove());area.appendChild(im)};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setTimeout(go,4000)}
 /* 左邊音量桿：調整整個網站的音量（影片＋街道背景音），每次打開都在中間 */
 {const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
  if(box&&r){
