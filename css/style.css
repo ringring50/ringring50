@@ -1273,3 +1273,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* ㄉ 動畫加快 */
 .i-cur{transition:left .7s cubic-bezier(.3,.1,.2,1),top .7s cubic-bezier(.3,.1,.2,1),opacity .25s,scale .15s}
 .i-env{transition:transform .6s cubic-bezier(.2,.9,.25,1),opacity .4s}
+
+/* 主頁右上「我的信封」圖示下面加白字 */
+#envBtn{overflow:visible}
+#envBtn .env-label{position:absolute;left:50%;top:100%;translate:-50% 0;margin-top:2px;white-space:nowrap;color:#fff;font:500 13px/1 var(--sans);letter-spacing:.12em;text-indent:.12em;text-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+@media (max-width:760px){#envBtn .env-label{font-size:11px;letter-spacing:.06em}}
