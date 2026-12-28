@@ -466,10 +466,10 @@ function renderEnv(){
     const rm=document.createElement('button');rm.type='button';rm.className='linkbtn';rm.textContent='拿出來';
     rm.addEventListener('click',()=>{env=env.filter(x=>x!==item);saveEnv();updateEnvCount();renderEnv()});
     /* 還沒寫的先顯示橘色「編輯明信片」按鈕，按下去才出現打字的地方 */
-    const ed=document.createElement('button');ed.type='button';ed.className='btn-edit';ed.textContent='編輯明信片';
+    const ed=document.createElement('button');ed.type='button';ed.className='btn-edit';ed.textContent='按此編輯明信片';
     ed.addEventListener('click',()=>{art.classList.add('editing');try{ta.focus()}catch(e){}});
     if(item.line)art.classList.add('editing');
-    row.append(ed,cnt,rm);pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
+    row.append(ed,cnt); /* 「拿出來」按鈕拿掉了 */pk.append(t,st,lb,ta,row);art.append(img,pk);body.appendChild(art);
   });
   $('makeCard').disabled=!env.length;
   makeReady();
