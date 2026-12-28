@@ -129,7 +129,7 @@ function placePoles(){
   /* 第一次排的時候隨機挑房子（每棟最多一個），之後視窗改大小只重新算位置、不重新抽 */
   const props=[...box.querySelectorAll('.prop')];
   if(props.some(im=>im.dataset.i==null)){
-    const idx=bims.map((_,i)=>i).filter(i=>!/truck|b-mrt|b-bus/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
+    const idx=bims.map((_,i)=>i).filter(i=>!/truck|b-mrt|b-bus|b-mk/.test(bims[i].querySelector('img').src)).sort(()=>Math.random()-.5); /* 拒馬、三角錐不要擺在垃圾車前面 */
     props.forEach((im,k)=>{im.dataset.i=idx[k%idx.length];im.dataset.x=(im.dataset.edge?(e=>Math.random()<.5?e:1-e)(+im.dataset.edge+Math.random()*.015):.25+Math.random()*.5).toFixed(3);if(!/barrier|mirror/.test(im.src)&&Math.random()<.5)im.style.scale='-1 1'});
   }
   props.forEach(im=>{const b=bims[+im.dataset.i];if(b)im.style.left=(off(b)+b.offsetWidth*(+im.dataset.x))+'px';else im.style.display='none'});
@@ -139,8 +139,9 @@ function placePoles(){
     props.forEach(im=>{const b=bims[+im.dataset.i];if(!b)return;im.style.display='';let x=off(b)+b.offsetWidth*(+im.dataset.x);
       if(hit(im,x)){im.dataset.x=(1-im.dataset.x).toFixed(3);x=off(b)+b.offsetWidth*(+im.dataset.x);im.style.left=x+'px'}
       if(hit(im,x))im.style.display='none'})}}
-  const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth]}).sort((a,b)=>a[0]-b[0]);
-  const gaps=[];for(let i=0;i<bs.length-1;i++)gaps.push((bs[i][1]+bs[i+1][0])/2);
+  const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth,/b-mk/.test(b.querySelector('img').src)]}).sort((a,b)=>a[0]-b[0]);
+  /* 電線桿不要插在市場攤位中間 */
+  const gaps=[];for(let i=0;i<bs.length-1;i++)if(!bs[i][2]&&!bs[i+1][2])gaps.push((bs[i][1]+bs[i+1][0])/2);
   const W=lane.scrollWidth,used=new Set();
   [...box.children].filter(e=>!e.classList.contains('prop')).forEach((im,i)=>{const t=W*(i*2+1)/6;let best=null;
     gaps.forEach((g,k)=>{if(used.has(k))return;if(best==null||Math.abs(g-t)<Math.abs(gaps[best]-t))best=k});
@@ -828,7 +829,7 @@ function tintBack(src,cb){
 function buildBack(){
   let row=$('backrow');
   if(!row){row=document.createElement('div');row.id='backrow';row.className='backrow';row.setAttribute('aria-hidden','true');laneWrap.parentNode.insertBefore(row,laneWrap)}
-  const src=[...lane.querySelectorAll('.bimg>img')].filter(im=>im.offsetHeight&&!/truck|stall|sale|temple|b-mrt|b-bus/.test(im.src)).map(im=>({src:im.src,r:im.offsetWidth/im.offsetHeight,h:im.offsetHeight}));
+  const src=[...lane.querySelectorAll('.bimg>img')].filter(im=>im.offsetHeight&&!/truck|stall|sale|temple|b-mrt|b-bus|b-mk/.test(im.src)).map(im=>({src:im.src,r:im.offsetWidth/im.offsetHeight,h:im.offsetHeight}));
   if(!src.length)return;
   const need=Math.max(0,lane.scrollWidth-laneWrap.clientWidth)*BACK.speed+laneWrap.clientWidth+300;
   row.innerHTML='';let w=0,k=0;const order=src.slice().sort(()=>Math.random()-.5);

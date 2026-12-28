@@ -39,7 +39,7 @@ window.CITY = {
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
     { id:'traffic', label:'交通',     buildings:['b1416-1','b1419-1','b-bus'] },
     { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1414-1','b1425-1'] },
-    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1422-0','b1419-0','b1422-2','b1425-0','b1423-2','b1420-1'] }
+    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1422-0','b1422-2','b-mk1','b-mk2','b-mk3','b1425-0','b1423-2','b1420-1'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
@@ -64,6 +64,10 @@ window.CITY = {
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-bus': { kind:'image', image:'art/buildings/b-bus.webp', span:1, sound:'公車刷卡',
       slots:[{x:.0,y:.0,w:1,h:1}] },
+    /* 市場攤位（陽傘）：三攤稍微疊在一起；各只住一個聲音 */
+    'b-mk1': { kind:'image', image:'art/buildings/b-mk1.webp', span:1.08, sound:'市場', slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-mk2': { kind:'image', image:'art/buildings/b-mk2.webp', span:.98, sound:'糖炒栗子', slots:[{x:.0,y:.0,w:1,h:1}] },
+    'b-mk3': { kind:'image', image:'art/buildings/b-mk3.webp', span:1.01, sound:'開椰子', slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-truck': { kind:'image', image:'art/buildings/b-truck.webp', span:1.5, sound:'垃圾車',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-stall': { kind:'image', image:'art/buildings/b-stall.webp',
