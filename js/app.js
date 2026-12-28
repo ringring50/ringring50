@@ -139,6 +139,13 @@ function placePoles(){
     props.forEach(im=>{const b=bims[+im.dataset.i];if(!b)return;im.style.display='';let x=off(b)+b.offsetWidth*(+im.dataset.x);
       if(hit(im,x)){im.dataset.x=(1-im.dataset.x).toFixed(3);x=off(b)+b.offsetWidth*(+im.dataset.x);im.style.left=x+'px'}
       if(hit(im,x))im.style.display='none'})}}
+  /* 小物件不要擋到房子上的播放圖標（▶）：擋到就換個位置，都擋到就不放 */
+  {const badges=[...lane.querySelectorAll('.slot .ubadge')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+   const hits=im=>{const r=im.getBoundingClientRect();if(!r.width)return false;return badges.some(b=>r.left<b.right+4&&r.right>b.left-4&&r.top<b.bottom+2&&r.bottom>b.top-2)};
+   const tries=[.12,.88,.3,.7,.5,.2,.8];
+   props.forEach(im=>{const b=bims[+im.dataset.i];if(!b||im.style.display==='none'||!hits(im))return;
+     for(const x of tries){im.style.left=(off(b)+b.offsetWidth*x)+'px';if(!hits(im)){im.dataset.x=x;return}}
+     im.style.display='none'})}
   const bs=[...lane.querySelectorAll('.bimg')].map(b=>{const l=off(b);return[l,l+b.offsetWidth,/b-mk/.test(b.querySelector('img').src)]}).sort((a,b)=>a[0]-b[0]);
   /* 電線桿不要插在市場攤位中間 */
   const gaps=[];for(let i=0;i<bs.length-1;i++)if(!bs[i][2]&&!bs[i+1][2])gaps.push((bs[i][1]+bs[i+1][0])/2);
