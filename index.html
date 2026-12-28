@@ -19,11 +19,15 @@
 <!-- ============ 使用說明（讀取完先出現，滾輪往下一路看完才進到街道；樣式在 css/style.css 搜尋「使用說明」，程式在 js/app.js 搜尋 INTRO） ============ -->
 <div class="intro" id="intro" tabindex="-1" role="dialog" aria-label="使用說明：用滑鼠滾輪往下看">
   <div class="intro-stage" id="introStage" data-step="0">
-    <p class="intro-t" data-s="0">ㄅ.使用滑鼠滾輪上下探索城市</p>
-    <p class="intro-t" data-s="1">ㄆ.隨喜點進一間房</p>
-    <p class="intro-t" data-s="2">ㄇ.按下門鈴，聆聽聲音</p>
-    <p class="intro-t" data-s="3">ㄈ.寫下你聽到了什麼聲音</p>
-    <p class="intro-t" data-s="4">ㄉ.選擇一～三個喜歡的聲音<br><span class="ind">加上自己的回憶，完成聲音明信片</span></p>
+    <p class="intro-t" data-s="0">戴上耳機，開始體驗</p>
+    <div class="i-phones" aria-hidden="true"><svg viewBox="0 0 120 110"><path d="M18 66V56a42 42 0 0 1 84 0v10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <rect x="10" y="60" width="22" height="38" rx="9" fill="#F4F1EC"/><rect x="88" y="60" width="22" height="38" rx="9" fill="#F4F1EC"/>
+      <path class="wave" d="M-2 68q-6 11 0 22"/><path class="wave w2" d="M-12 62q-10 17 0 34"/><path class="wave" d="M122 68q6 11 0 22"/><path class="wave w2" d="M132 62q10 17 0 34"/></svg></div>
+    <p class="intro-t" data-s="1">ㄅ.使用滑鼠滾輪上下探索城市</p>
+    <p class="intro-t" data-s="2">ㄆ.隨喜點進一間房</p>
+    <p class="intro-t" data-s="3">ㄇ.按下門鈴，聆聽聲音</p>
+    <p class="intro-t" data-s="4">ㄈ.寫下你聽到了什麼聲音</p>
+    <p class="intro-t" data-s="5">ㄉ.選擇一～三個喜歡的聲音<br><span class="ind">加上自己的回憶，完成聲音明信片</span></p>
     <div class="i-mouse" aria-hidden="true">
       <span class="i-arr up"></span>
       <svg viewBox="0 0 64 144"><rect x="2" y="2" width="60" height="140" rx="30" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="9" y="9" width="46" height="126" rx="23" fill="#F4F1EC"/>
@@ -56,7 +60,7 @@
     </section></div>
     <button class="i-skip" id="introSkip" type="button">略過說明</button>
   </div>
-  <div class="intro-space" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="intro-space" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="loader" id="loader" role="status" aria-label="讀取中">
   <!-- 聲音的漣漪：橘色同心圓從中間往外散開 -->

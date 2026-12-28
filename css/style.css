@@ -1157,8 +1157,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 文字：五段都在同一個高度 */
 .intro-t{position:absolute;left:14vw;top:30vh;margin:0;font:400 clamp(22px,2.5vw,48px)/1.7 var(--sans);letter-spacing:.32em;white-space:nowrap;opacity:0;translate:0 14px;transition:opacity .5s ease,translate .5s ease}
 .intro-t .ind{display:inline-block;padding-left:1.95em}
-.intro-stage[data-step="0"] .intro-t[data-s="0"],.intro-stage[data-step="1"] .intro-t[data-s="1"],.intro-stage[data-step="2"] .intro-t[data-s="2"],
-.intro-stage[data-step="3"] .intro-t[data-s="3"],.intro-stage[data-step="4"] .intro-t[data-s="4"]{opacity:1;translate:0 0}
+.intro-stage[data-step="1"] .intro-t[data-s="1"],.intro-stage[data-step="2"] .intro-t[data-s="2"],.intro-stage[data-step="3"] .intro-t[data-s="3"],
+.intro-stage[data-step="4"] .intro-t[data-s="4"],.intro-stage[data-step="5"] .intro-t[data-s="5"]{opacity:1;translate:0 0}
 /* ㄅ 滑鼠：滾輪上下動、上下箭頭閃 */
 .i-mouse{position:absolute;right:15vw;top:32vh;width:clamp(48px,5vw,92px);display:grid;justify-items:center;gap:10px;transition:opacity .5s}
 .i-mouse svg{width:100%;height:auto;display:block}
@@ -1168,14 +1168,14 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-arr.up{border-bottom:12px solid #fff;border-top:0;animation:iArr 1.6s ease-in-out infinite}
 .i-arr.down{border-top:12px solid #fff;border-bottom:0;animation:iArr 1.6s ease-in-out .8s infinite}
 @keyframes iArr{0%,100%{opacity:.25}50%{opacity:1}}
-.intro-stage:not([data-step="0"]) .i-mouse{opacity:0}
+.intro-stage:not([data-step="1"]) .i-mouse{opacity:0}
 /* ㄅ→ㄆ 房子從下面長出來（--g 0～1 跟著滾動）；ㄆ 隨機變橘 */
 .i-blds{position:absolute;left:3vw;right:2vw;bottom:0;display:flex;align-items:flex-end;gap:1.2vw;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .6s}
 .i-b{position:relative;flex:1;isolation:isolate;transform:translateY(calc((1 - var(--g,0)) * var(--drop)))}
 .i-b img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;object-position:bottom}
 .i-b .hot{position:absolute;inset:0;background:var(--orange);mix-blend-mode:color;opacity:0;transition:opacity .35s;-webkit-mask:var(--m) center bottom/contain no-repeat;mask:var(--m) center bottom/contain no-repeat}
 .i-b.on .hot{opacity:.95}
-.intro-stage[data-step="2"] .i-blds,.intro-stage[data-step="3"] .i-blds,.intro-stage[data-step="4"] .i-blds{transform:translateY(110%);opacity:0}
+.intro-stage[data-step="3"] .i-blds,.intro-stage[data-step="4"] .i-blds,.intro-stage[data-step="5"] .i-blds{transform:translateY(110%);opacity:0}
 /* ㄇ 門鈴＋間歇的同心圓 */
 .i-bell{position:absolute;right:22vw;top:50%;width:clamp(120px,13vw,240px);translate:0 -50%;opacity:0;scale:.9;transition:opacity .5s,scale .5s}
 .i-bell img{position:relative;z-index:1;display:block;width:100%;height:auto}
@@ -1183,12 +1183,12 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-rip i{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0;scale:.2;animation:iRip 3.2s cubic-bezier(.2,.6,.35,1) infinite}
 .i-rip i:nth-child(2){animation-delay:.25s}.i-rip i:nth-child(3){animation-delay:.5s}.i-rip i:nth-child(4){animation-delay:.75s}
 @keyframes iRip{0%{scale:.2;opacity:0}5%{opacity:.9}55%{scale:1;opacity:0}100%{scale:1;opacity:0}}
-.intro-stage[data-step="2"] .i-bell{opacity:1;scale:1}
+.intro-stage[data-step="3"] .i-bell{opacity:1;scale:1}
 /* ㄈ 你聽到了什麼：從右下角滑進來 */
 .intro .ask.i-ask{position:absolute;inset:auto;right:6vw;bottom:9vh;left:auto;top:auto;width:min(560px,42vw);padding:0;display:block;background:none;box-shadow:none;overflow:visible;z-index:2;
   opacity:0;transform:translate(45vw,45vh) rotate(8deg);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s}
 .intro .ask.i-ask .ask-paper{width:100%;transform:rotate(-2deg)}
-.intro-stage[data-step="3"] .i-ask{opacity:1;transform:none}
+.intro-stage[data-step="4"] .i-ask{opacity:1;transform:none}
 /* ㄉ 編輯明信片（我的信封）頁面 */
 .i-env{position:absolute;right:5vw;bottom:7vh;width:min(760px,50vw);opacity:0;transform:translateY(60vh);transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .5s;pointer-events:none}
 .i-env .env{width:100%;max-height:none;font-size:13px}
@@ -1196,7 +1196,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-env .env-body{padding:8px 28px 10px}.i-env .env footer{padding:8px 28px 20px}
 .i-env .pick{grid-template-columns:70px minmax(0,1fr);gap:14px;padding:12px}.i-env .pick img{width:70px;height:124px}
 .i-env .pick h4{font-size:19px}.i-env .pick .story{font-size:13px}.i-env .btn-edit{font-size:16px;padding:9px 14px}
-.intro-stage[data-step="4"] .i-env{opacity:1;transform:none}
+.intro-stage[data-step="5"] .i-env{opacity:1;transform:none}
 /* 略過 */
 .i-skip{position:absolute;right:2.4vw;bottom:2.4vh;z-index:5;border:0;background:none;color:#fff;opacity:.75;font:500 14px var(--sans);letter-spacing:.2em;padding:8px 10px;cursor:pointer}
 .i-skip:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
@@ -1222,7 +1222,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-row{display:flex;align-items:flex-end;gap:1.4vw;width:max-content;padding-left:3vw;
   transform:translateX(calc(var(--g,0) * -38vw));transition:transform .15s linear}
 .i-row>.i-b{flex:none;width:21vw}
-.intro-stage[data-step="0"] .i-row,.intro-stage[data-step="1"] .i-row{animation:iDrift 9s ease-in-out infinite alternate}
+.intro-stage[data-step="1"] .i-row,.intro-stage[data-step="2"] .i-row{animation:iDrift 9s ease-in-out infinite alternate}
 @keyframes iDrift{from{translate:0 0}to{translate:-12vw 0}}
 .intro .ask.i-ask{width:min(720px,52vw)}
 .intro .ask.i-ask .ask-paper{translate:var(--px,0) var(--py,0);rotate:calc(-2deg + var(--pr,0deg));transform:none;transition:translate .5s cubic-bezier(.2,.7,.3,1),rotate .5s cubic-bezier(.2,.7,.3,1)}
@@ -1252,7 +1252,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 @media (max-width:760px){.i-env{top:auto;bottom:6vh}}
 
 /* 說明頁：ㄅ房子跟著滾輪左右滑（不自己動）；ㄉ示範游標按下去；看完整頁往上收（跟讀取頁一樣） */
-.i-row,.intro-stage[data-step="0"] .i-row,.intro-stage[data-step="1"] .i-row{animation:none;translate:calc(var(--hx,0) * -1vw) 0;transition:transform .15s linear,translate .6s cubic-bezier(.2,.7,.3,1)}
+.i-row,.intro-stage[data-step="1"] .i-row,.intro-stage[data-step="2"] .i-row{animation:none;translate:calc(var(--hx,0) * -1vw) 0;transition:transform .15s linear,translate .6s cubic-bezier(.2,.7,.3,1)}
 .intro{transition:transform .8s cubic-bezier(.7,0,.25,1)}
 .intro.done{opacity:1;transform:translateY(-100%);pointer-events:none}
 .i-env .pick{position:relative}
@@ -1349,3 +1349,17 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .poles img.prop.sway{transform-origin:50% 100%;animation:plantSway 4s ease-in-out infinite}
 @keyframes plantSway{0%,100%{transform:skewX(0deg)}25%{transform:skewX(2.4deg)}55%{transform:skewX(-1.6deg)}80%{transform:skewX(1deg)}}
 @media (prefers-reduced-motion:reduce){.poles img.prop.sway{animation:none}}
+
+/* 說明頁第一頁：戴上耳機（房子先藏起來） */
+.intro-stage[data-step="5"] .intro-t[data-s="5"]{opacity:1;translate:0 0}
+.intro-stage[data-step="0"] .intro-t[data-s="0"]{opacity:1;translate:0 0}
+.intro-stage[data-step="0"] .i-blds{transform:translateY(110%);opacity:0}
+.i-phones{position:absolute;right:13vw;top:24vh;width:clamp(110px,10vw,190px);color:#fff;opacity:0;scale:.85;transition:opacity .5s,scale .6s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.i-phones svg{display:block;width:100%;height:auto;overflow:visible}
+.i-phones .wave{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:0;animation:phWave 1.8s ease-out infinite}
+.i-phones .wave.w2{animation-delay:.3s}
+@keyframes phWave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.intro-stage[data-step="0"] .i-phones{opacity:1;scale:1;animation:phBob 2.4s ease-in-out infinite}
+@keyframes phBob{50%{translate:0 -6px}}
+@media (max-width:760px){.i-phones{right:auto;left:50%;translate:-50% 0;top:44vh;width:110px}}
+@media (prefers-reduced-motion:reduce){.i-phones .wave,.intro-stage[data-step="0"] .i-phones{animation:none}.i-phones .wave{opacity:1}}

@@ -1018,7 +1018,7 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   {const src=document.getElementById('bell'),slot=st.querySelector('.i-bell img');
    if(src&&slot){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('ready','hit');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.disabled=true;slot.replaceWith(c)}}
   /* ㄆ：每 0.7 秒隨機挑一間房子變橘色再回復 */
-  const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const n=1+Math.floor(Math.random()*3);
+  const flashT=setInterval(()=>{if(st.dataset.step!=='2')return;const n=1+Math.floor(Math.random()*3);
     for(let k=0;k<n;k++){const b=hs[Math.floor(Math.random()*hs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600+Math.random()*400)}},900);
   /* ㄈ、ㄉ 的頁面跟著滑鼠稍微移動 */
   intro.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
@@ -1026,8 +1026,8 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   const close=()=>{if(!open)return;open=false;intro.classList.add('done');clearInterval(flashT);
     setTimeout(()=>{intro.hidden=true},900)};
   const upd=()=>{const t=intro.scrollTop/(intro.clientHeight||1);
-    st.style.setProperty('--g',Math.max(0,Math.min(1,t)).toFixed(3));st.dataset.step=String(Math.min(4,Math.floor(t+.5)));
-    if(t>=4.3)close()};
+    st.style.setProperty('--g',Math.max(0,Math.min(1,t-1)).toFixed(3));st.dataset.step=String(Math.min(5,Math.floor(t+.5)));
+    if(t>=5.3)close()};
   /* ㄉ：自動示範「按此編輯明信片」→ 開始打字（INTRO_TEXT 是示範的文字） */
   const INTRO_TEXT='文化，是這個地方的人共同持有的風俗、價值、規範、知識和符號，換句話說，我們生活的一切都是我們的文化，隨著時間積累建構成屬於我們的符號。';
   const pick=document.getElementById('introPick'),ta=document.getElementById('introType'),cnt=document.getElementById('introCount');let demoT=[],demoOn=false;
@@ -1042,20 +1042,20 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
     demoT.push(setTimeout(()=>{cur.classList.remove('show');const h0=pick.offsetHeight;pick.classList.add('editing');const env=pick.closest('.i-env');if(env)env.style.setProperty('--grow',Math.max(0,pick.offsetHeight-h0)+'px')},1650));
     [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},2500+i*55)))};
   const _upd=upd;
-  intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='4')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
+  intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='5')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
   /* 滑鼠滾輪：往「上」滾 = 下一頁（INTRO_REVERSE 改成 false 就變回往下滾 = 下一頁）。一次滾動只翻一頁 */
   const INTRO_REVERSE=true;let lock=0;
   /* ㄅ：滾輪先讓房子像主頁一樣左右滑（每格 HX_STEP vw，滑到 HX_MAX 再往下一頁） */
   const HX_STEP=8,HX_MAX=24;let hx=0;
   intro.addEventListener('wheel',e=>{if(!open)return;e.preventDefault();const now=Date.now();if(now<lock||Math.abs(e.deltaY)<4)return;
     const dir=(e.deltaY<0?1:-1)*(INTRO_REVERSE?1:-1);const cur=Math.round(intro.scrollTop/intro.clientHeight);
-    if(cur===0&&(dir>0?hx<HX_MAX:hx>0)){hx=Math.max(0,Math.min(HX_MAX,hx+dir*HX_STEP));st.style.setProperty('--hx',hx);lock=now+260;return}
-    if(cur>=4&&dir>0){close();return}
+    if(cur===1&&(dir>0?hx<HX_MAX:hx>0)){hx=Math.max(0,Math.min(HX_MAX,hx+dir*HX_STEP));st.style.setProperty('--hx',hx);lock=now+260;return}
+    if(cur>=5&&dir>0){close();return}
     intro.scrollTo({top:Math.max(0,cur+dir)*intro.clientHeight,behavior:'smooth'});lock=now+750},{passive:false});
   const skip=document.getElementById('introSkip');if(skip)skip.addEventListener('click',close);
   /* 鍵盤也能翻頁（方向鍵、空白鍵、Page Down），Esc 直接略過 */
   addEventListener('keydown',e=>{if(!open)return;const k=e.key;
-    if(['ArrowDown','PageDown',' ','ArrowRight','Enter'].includes(k)){if(st.dataset.step==='4'){close();e.preventDefault();e.stopImmediatePropagation();return}intro.scrollBy({top:innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
+    if(['ArrowDown','PageDown',' ','ArrowRight','Enter'].includes(k)){if(st.dataset.step==='5'){close();e.preventDefault();e.stopImmediatePropagation();return}intro.scrollBy({top:innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
     else if(['ArrowUp','PageUp','ArrowLeft'].includes(k)){intro.scrollBy({top:-innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
     else if(k==='Escape'){close();e.stopImmediatePropagation()}},true);
   setTimeout(()=>{try{intro.focus({preventScroll:true})}catch(e){}},400);
