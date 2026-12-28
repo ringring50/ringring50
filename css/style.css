@@ -1117,3 +1117,10 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .letter #letterClose:hover{background:var(--blue);color:#fff;rotate:90deg}
 .letter .hand-label{margin-bottom:3.6cqw}
 .letter .divider{margin-bottom:6.5cqw}
+/* 「按此編輯明信片」：整條橘色長方形、白字置中、方角 */
+.btn-edit{width:100%;margin:8px 0 0;padding:12px 20px;border-radius:0;background:#C1530F;color:#fff;font-weight:400;font-size:20px;letter-spacing:.08em;text-align:center}
+.btn-edit:hover{background:#A9470B;color:#fff}
+.btn-edit::after{display:none}
+.pick .row{display:block}
+.pick.editing .row{display:flex}
+@media (max-width:760px){.btn-edit{font-size:16px;padding:10px 14px}}
