@@ -29,7 +29,7 @@ const POLE='<svg class="pole" viewBox="0 0 220 340" aria-hidden="true"><g fill="
 const zoneOfCat=c=>CITY.categoryZone[c]||(CITY.zones[0]&&CITY.zones[0].id);
 const videoUrl=stem=>{if(!stem)return null;const m=window.VIDEO_PATHS;if(m&&m[stem])return m[stem];if(/^https?:\/\//.test(stem))return stem;return 'videos/'+encodeURIComponent(stem)+'.mp4'};
 /* 整個網站的總音量（0～1）：所有影片和街道背景音都會乘上這個數字 */
-const MASTER=.7;
+const MASTER=.5;
 /* 影片另外再乘上這個（只影響影片，不影響街道背景音） */
 const VIDEO=.7;
 /* 觀眾用左邊音量桿調的大小：每次打開都從中間開始（中間＝1，最上面＝2 倍，最下面＝靜音） */
@@ -638,7 +638,7 @@ async function drawBack(it){
 const jpg=c=>{try{return c.toDataURL('image/jpeg',.9)}catch(e){return null}};
 const TILT=10; /* 明信片跟著滑鼠傾斜的角度（度），越大越明顯 */
 async function showCard(items,fromLink){
-  $('cardWrap').hidden=false;$('cardClose').focus();
+  $('cardWrap').hidden=false;$('cardClose').focus();[0,120,500].forEach(ms=>setTimeout(fitCard,ms));
   $('cardTitle').textContent=fromLink?'有人寄給你聲音明信片':'你的聲音明信片';
   $('cardStatus').textContent='明信片製作中……';$('qrBox').innerHTML='';
   const grid=$('cardGrid');grid.innerHTML='';
@@ -681,6 +681,14 @@ async function showCard(items,fromLink){
     list.appendChild(a);
   });
 }
+/* 最後的明信片頁整個放大（最多 CARD_ZOOM 倍），但不超出螢幕 */
+const CARD_ZOOM=1.3;
+function fitCard(){const w=$('cardWrap'),b=w&&w.querySelector('.cardbox');if(!b||w.hidden)return;
+  if(innerWidth<761){b.style.zoom='';return}b.style.zoom='1';b.style.maxHeight='none';
+  const z=Math.max(1,Math.min(CARD_ZOOM,(innerHeight-24)/b.offsetHeight,(innerWidth-40)/b.offsetWidth));b.style.maxHeight='';b.style.zoom=z.toFixed(3)}
+addEventListener('resize',()=>fitCard());
+/* 明信片、QR 是慢慢載進來的，內容大小變了就重新算 */
+if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(fitCard)});ro.observe($('cardGrid'));const cr=document.querySelector('#cardWrap .card-row');if(cr)ro.observe(cr)}
 function closeCard(){$('cardWrap').hidden=true;$('cardWrap').querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
 $('cardClose').addEventListener('click',closeCard);
 $('cardEnter').addEventListener('click',closeCard);
