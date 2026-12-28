@@ -1132,3 +1132,8 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   0%{translate:0 0}25%{translate:calc(-25vw - 25%) -1px}50%{translate:calc(-50vw - 50%) 0}75%{translate:calc(-75vw - 75%) -1px}
   100%{translate:calc(-100vw - 100%) 0}}
 .city-area{overflow:hidden} /* 機車從畫面外騎進來，不要撐出捲軸 */
+/* 騎過去的機車：輕輕晃動 */
+.scooter{transform-origin:50% 100%;animation:scooterRide 6s linear forwards,scooterWobble .55s ease-in-out infinite alternate}
+@keyframes scooterWobble{from{rotate:-1.2deg}to{rotate:1.2deg}}
+/* 停在房子外的機車 */
+.poles img.prop[src*="scooter"]{bottom:-10px}

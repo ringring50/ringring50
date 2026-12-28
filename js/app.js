@@ -111,7 +111,7 @@ function imageBuilding(def,list){
    圖在 art/pole1～3.webp；POLE_H 是高度（幾個樓層單位）；shaft 是桿子在圖裡的左右位置（0～1） */
 /* 街上的小東西：請勿停車的架子、三角錐，各 count 個，每次打開網頁隨機擺在不同房子前面（h 是高度） */
 /* 街上的小東西：src 圖、count 幾個、h 高度、edge 放在房子牆壁的左右邊緣，數字是離牆邊多遠（0～0.5，越小越貼牆） */
-const PROPS=[{src:'art/prop-barrier.webp',count:2,h:.55},{src:'art/prop-cone.webp',count:2,h:.38},{src:'art/prop-hose.webp',count:2,h:.5,edge:.035},{src:'art/prop-plant.webp',count:2,h:.62,edge:.09},{src:'art/prop-plant2.webp',count:2,h:.81,edge:.1},{src:'art/prop-plant3.webp',count:2,h:.54,edge:.08},{src:'art/prop-plant4.webp',count:2,h:.38,edge:.07},{src:'art/prop-plant5.webp',count:2,h:.46,edge:.08},{src:'art/prop-mirror.webp',count:1,h:1.5,edge:.04}];
+const PROPS=[{src:'art/prop-barrier.webp',count:2,h:.55},{src:'art/prop-cone.webp',count:2,h:.38},{src:'art/prop-hose.webp',count:2,h:.5,edge:.035},{src:'art/prop-plant.webp',count:2,h:.62,edge:.09},{src:'art/prop-plant2.webp',count:2,h:.81,edge:.1},{src:'art/prop-plant3.webp',count:2,h:.54,edge:.08},{src:'art/prop-plant4.webp',count:2,h:.38,edge:.07},{src:'art/prop-plant5.webp',count:2,h:.46,edge:.08},{src:'art/prop-mirror.webp',count:1,h:1.5,edge:.04},{src:'art/scooter1.webp',count:1,h:.72}];
 const POLES=[{src:'art/pole1.webp',h:749,shaft:.49},{src:'art/pole2.webp',h:752,shaft:.2},{src:'art/pole3.webp',h:760,shaft:.55}],POLE_H=2.6;
 function addPoles(){
   const box=document.createElement('div');box.className='poles';box.setAttribute('aria-hidden','true');
@@ -883,15 +883,15 @@ $('mailbox').addEventListener('click',()=>{if(!$('toast').hidden)hideToast()});
  addEventListener('resize',sync);setInterval(sync,250);}
 /* ---------- 機車：偶爾從路中間騎過去（由右往左）
    SCOOTER.every 隔幾秒出現一次（最短～最長）、SCOOTER.ride 騎過畫面要幾秒、SCOOTER.h 高度（樓層單位） ---------- */
-const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'],every:[7,16],ride:[5,8],h:.72};
+const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'],every:[18,35],ride:[5,8],h:.72};
 {const area=laneWrap.parentNode;let t;
  const go=()=>{clearTimeout(t);t=setTimeout(go,(SCOOTER.every[0]+Math.random()*(SCOOTER.every[1]-SCOOTER.every[0]))*1000);
    if(document.hidden||!scene.hidden||!letterWrap.hidden||lane.classList.contains('zoom'))return;
    const im=document.createElement('img');im.className='scooter';im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
    im.src=SCOOTER.imgs[Math.floor(Math.random()*SCOOTER.imgs.length)];im.style.height=`calc(var(--uh) * ${SCOOTER.h})`;
-   const d=SCOOTER.ride[0]+Math.random()*(SCOOTER.ride[1]-SCOOTER.ride[0]);im.style.animationDuration=d.toFixed(1)+'s';
-   im.addEventListener('animationend',()=>im.remove());area.appendChild(im)};
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setTimeout(go,4000)}
+   const d=SCOOTER.ride[0]+Math.random()*(SCOOTER.ride[1]-SCOOTER.ride[0]);im.style.animationDuration=d.toFixed(1)+'s, .55s';
+   im.addEventListener('animationend',e=>{if(e.animationName==='scooterRide')im.remove()});area.appendChild(im)};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setTimeout(go,8000)}
 /* 左邊音量桿：調整整個網站的音量（影片＋街道背景音），每次打開都在中間 */
 {const box=$('volctl'),r=$('volRange'),ic=$('volIcon');
  if(box&&r){
