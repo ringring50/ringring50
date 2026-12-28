@@ -962,6 +962,7 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
 /* ---------- INTRO：使用說明。讀取完先出現，滾輪往下一頁一頁看（ㄅ→ㄆ→ㄇ→ㄈ→ㄉ），看完自動進到街道 ---------- */
 (function(){const intro=document.getElementById('intro'),st=document.getElementById('introStage');if(!intro||!st)return;
   let open=true;const bs=[...st.querySelectorAll('.i-b')];
+  bs.forEach(b=>{const im=b.querySelector('img'),h=b.querySelector('.hot');if(im&&h)h.style.setProperty('--m',`url("${new URL(im.getAttribute('src'),location.href).href}")`)});
   /* ㄇ：門鈴用網站上真正的門鈴（複製一份），中間的鈕會配合同心圓間歇按下去 */
   {const src=document.getElementById('bell'),slot=st.querySelector('.i-bell img');
    if(src&&slot){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('ready','hit');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.disabled=true;slot.replaceWith(c)}}
@@ -971,30 +972,39 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
   /* ㄈ、ㄉ 的頁面跟著滑鼠稍微移動 */
   intro.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
     st.style.setProperty('--px',(nx*10).toFixed(1)+'px');st.style.setProperty('--py',(ny*7).toFixed(1)+'px');st.style.setProperty('--pr',(nx*1.2).toFixed(2)+'deg')});
-  const close=()=>{if(!open)return;open=false;intro.style.opacity='0';intro.classList.add('done');clearInterval(flashT);
-    setTimeout(()=>{intro.hidden=true},650)};
+  const close=()=>{if(!open)return;open=false;intro.classList.add('done');clearInterval(flashT);
+    setTimeout(()=>{intro.hidden=true},900)};
   const upd=()=>{const t=intro.scrollTop/(intro.clientHeight||1);
     st.style.setProperty('--g',Math.max(0,Math.min(1,t)).toFixed(3));st.dataset.step=String(Math.min(4,Math.floor(t+.5)));
-    if(open)intro.style.opacity=t>4.5?String(Math.max(0,1-(t-4.5)/.45)):'';if(t>=4.9)close()};
+    if(t>=4.3)close()};
   /* ㄉ：自動示範「按此編輯明信片」→ 開始打字（INTRO_TEXT 是示範的文字） */
   const INTRO_TEXT='文化，是這個地方的人共同持有的風俗、價值、規範、知識和符號，換句話說，我們生活的一切都是我們的文化，隨著時間積累建構成屬於我們的符號。';
   const pick=document.getElementById('introPick'),ta=document.getElementById('introType'),cnt=document.getElementById('introCount');let demoT=[],demoOn=false;
-  const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];demoOn=false;if(pick){pick.classList.remove('editing');pick.querySelector('.btn-edit').classList.remove('press')}if(ta)ta.value='';if(cnt)cnt.textContent='0/100'};
+  const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];demoOn=false;if(pick){pick.classList.remove('editing');pick.querySelector('.btn-edit').classList.remove('press')}if(ta)ta.value='';if(cnt)cnt.textContent='0/100';cur.className='i-cur'};
+  const cur=document.createElement('span');cur.className='i-cur';cur.setAttribute('aria-hidden','true');if(pick)pick.appendChild(cur);
   const startDemo=()=>{if(demoOn||!pick||!ta)return;demoOn=true;const ed=pick.querySelector('.btn-edit');
-    demoT.push(setTimeout(()=>ed.classList.add('press'),1100));
-    demoT.push(setTimeout(()=>{ed.classList.remove('press');pick.classList.add('editing')},1400));
-    [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},1800+i*95)))};
+    const pr=pick.getBoundingClientRect(),br=ed.getBoundingClientRect();
+    cur.style.transition='none';cur.style.left=(pr.width*.92)+'px';cur.style.top=(pr.height+60)+'px';cur.className='i-cur';
+    demoT.push(setTimeout(()=>{cur.style.transition='';cur.classList.add('show');cur.style.left=(br.left-pr.left+br.width*.5)+'px';cur.style.top=(br.top-pr.top+br.height*.5)+'px'},900));
+    demoT.push(setTimeout(()=>{cur.classList.add('down');ed.classList.add('press')},2300));
+    demoT.push(setTimeout(()=>{cur.classList.remove('down');ed.classList.remove('press')},2650));
+    demoT.push(setTimeout(()=>{cur.classList.remove('show');pick.classList.add('editing')},2900));
+    [...INTRO_TEXT].forEach((ch,i)=>demoT.push(setTimeout(()=>{ta.value=INTRO_TEXT.slice(0,i+1);cnt.textContent=(i+1)+'/100';ta.scrollTop=ta.scrollHeight},4300+i*95)))};
   const _upd=upd;
   intro.addEventListener('scroll',()=>{_upd();if(st.dataset.step==='4')startDemo();else if(demoOn)stopDemo()},{passive:true});upd();
   /* 滑鼠滾輪：往「上」滾 = 下一頁（INTRO_REVERSE 改成 false 就變回往下滾 = 下一頁）。一次滾動只翻一頁 */
   const INTRO_REVERSE=true;let lock=0;
+  /* ㄅ：滾輪先讓房子像主頁一樣左右滑（每格 HX_STEP vw，滑到 HX_MAX 再往下一頁） */
+  const HX_STEP=8,HX_MAX=24;let hx=0;
   intro.addEventListener('wheel',e=>{if(!open)return;e.preventDefault();const now=Date.now();if(now<lock||Math.abs(e.deltaY)<4)return;
     const dir=(e.deltaY<0?1:-1)*(INTRO_REVERSE?1:-1);const cur=Math.round(intro.scrollTop/intro.clientHeight);
+    if(cur===0&&(dir>0?hx<HX_MAX:hx>0)){hx=Math.max(0,Math.min(HX_MAX,hx+dir*HX_STEP));st.style.setProperty('--hx',hx);lock=now+260;return}
+    if(cur>=4&&dir>0){close();return}
     intro.scrollTo({top:Math.max(0,cur+dir)*intro.clientHeight,behavior:'smooth'});lock=now+750},{passive:false});
   const skip=document.getElementById('introSkip');if(skip)skip.addEventListener('click',close);
   /* 鍵盤也能翻頁（方向鍵、空白鍵、Page Down），Esc 直接略過 */
   addEventListener('keydown',e=>{if(!open)return;const k=e.key;
-    if(['ArrowDown','PageDown',' ','ArrowRight','Enter'].includes(k)){intro.scrollBy({top:innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
+    if(['ArrowDown','PageDown',' ','ArrowRight','Enter'].includes(k)){if(st.dataset.step==='4'){close();e.preventDefault();e.stopImmediatePropagation();return}intro.scrollBy({top:innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
     else if(['ArrowUp','PageUp','ArrowLeft'].includes(k)){intro.scrollBy({top:-innerHeight,behavior:'smooth'});e.preventDefault();e.stopImmediatePropagation()}
     else if(k==='Escape'){close();e.stopImmediatePropagation()}},true);
   setTimeout(()=>{try{intro.focus({preventScroll:true})}catch(e){}},400);

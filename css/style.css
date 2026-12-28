@@ -1250,3 +1250,14 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-env{top:42vh;bottom:auto}
 .i-env .pick.editing .story{display:none}
 @media (max-width:760px){.i-env{top:auto;bottom:6vh}}
+
+/* 說明頁：ㄅ房子跟著滾輪左右滑（不自己動）；ㄉ示範游標按下去；看完整頁往上收（跟讀取頁一樣） */
+.i-row,.intro-stage[data-step="0"] .i-row,.intro-stage[data-step="1"] .i-row{animation:none;translate:calc(var(--hx,0) * -1vw) 0;transition:transform .15s linear,translate .6s cubic-bezier(.2,.7,.3,1)}
+.intro{transition:transform .8s cubic-bezier(.7,0,.25,1)}
+.intro.done{opacity:1;transform:translateY(-100%);pointer-events:none}
+.i-env .pick{position:relative}
+.i-env .pick .btn-edit{background:#C1530F;color:#fff;transition:background .15s,transform .15s}
+.i-cur{position:absolute;left:0;top:0;width:52px;height:44px;margin:-22px 0 0 -26px;z-index:5;pointer-events:none;opacity:0;
+  background:url("../art/cursor/ring-hover@2x.png") center/contain no-repeat;transition:left 1.1s cubic-bezier(.3,.1,.2,1),top 1.1s cubic-bezier(.3,.1,.2,1),opacity .3s,scale .2s}
+.i-cur.show{opacity:1}.i-cur.down{scale:.72}
+@media (prefers-reduced-motion:reduce){.intro{transition:opacity .4s}.intro.done{transform:none;opacity:0}}
