@@ -1388,3 +1388,12 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .i-phones{top:calc(var(--pt) + var(--tl) + 22px)}
 .i-ph-hint{top:calc(var(--pt) + var(--tl) + 22px + var(--pw) * .92 + 26px)}
 .i-ph-rip{top:calc(var(--pt) + (var(--tl) + 22px + var(--pw) * .92 + 26px + 28px) / 2)}
+
+/* 耳機改成白色剪影圖（art/intro-headphones.webp），不彈跳 */
+.i-phones img{display:block;width:100%;height:auto}
+.intro-stage{--pw:clamp(96px,7.5vw,150px)}
+.intro-stage[data-step="0"] .i-phones{animation:none;translate:-50% 0}
+.i-ph-hint{top:calc(var(--pt) + var(--tl) + 22px + var(--pw) * 1.095 + 26px)}
+.i-ph-rip{top:calc(var(--pt) + (var(--tl) + 22px + var(--pw) * 1.095 + 26px + 28px) / 2)}
+@media (max-width:760px){.intro-stage{--pw:84px}}
+.i-phones{scale:1;transition:opacity .5s}
