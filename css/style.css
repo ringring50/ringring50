@@ -1090,3 +1090,5 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .env .btn-main{transition:background .3s,color .3s,transform .1s}
 /* 信上的貼紙固定在下半部：「放進信封」和返回箭頭中間的空白，不會蓋到字 */
 .letter .sticker[data-pos]{top:auto;bottom:6cqw;right:28cqw;width:auto;height:auto;max-width:18cqw;max-height:15cqw}
+/* 公車站往下一點，站在人行道邊 */
+.bimg:has(>img[src*="b-bus"]){translate:0 22px}

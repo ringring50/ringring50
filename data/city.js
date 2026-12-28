@@ -37,9 +37,9 @@ window.CITY = {
                 聲音會從第一棟的一樓開始往上住，住滿再換下一棟；房子不夠會從頭再用一次 */
   zones: [
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
-    { id:'traffic', label:'交通',     buildings:['b1416-1','b-mrt','b1419-1','b-bus'] },
+    { id:'traffic', label:'交通',     buildings:['b1416-1','b1419-1','b-bus'] },
     { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1414-1','b1425-1'] },
-    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b1422-0','b1419-0','b1422-2','b1425-0','b1423-2','b1420-1'] }
+    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1422-0','b1419-0','b1422-2','b1425-0','b1423-2','b1420-1'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
@@ -59,7 +59,7 @@ window.CITY = {
       slots:[{x: 0.30, y: 0.47, w: 0.69, h: 0.52},{x: 0.02, y: 0.04, w: 0.27, h: 0.95}] },
     /* 小吃攤的兩層樓房子 */
     /* 垃圾車：只住「垃圾車」這個聲音（sound 指定聲音名稱）；span 是寬度倍數 */
-    /* 捷運站入口：只住「北捷」；公車站：只住「公車刷卡」 */
+    /* 捷運站入口：只住「北捷」（放在人文區垃圾車右邊）；公車站：只住「公車刷卡」 */
     'b-mrt': { kind:'image', image:'art/buildings/b-mrt.webp', span:.85, sound:'北捷',
       slots:[{x:.0,y:.0,w:1,h:1}] },
     'b-bus': { kind:'image', image:'art/buildings/b-bus.webp', span:1, sound:'公車刷卡',

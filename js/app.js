@@ -164,12 +164,12 @@ function buildStreet(){
       while(k<all.length&&guard++<500){
         const def=CITY.buildings[z.buildings[i%z.buildings.length]];i++;
         if(!def||def.kind!=='image'||!(def.slots||[]).length)continue;
-        if(def.sound){const pin=zoneAll.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin));continue}
+        if(def.sound){const pin=houses.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin));continue}
         const list=all.slice(k,k+def.slots.length);k+=def.slots.length;
         g.appendChild(imageBuilding(def,list));
       }
       /* 清單後面還有指定聲音的房子（例如公車站），一樣蓋出來 */
-      for(;i<z.buildings.length;i++){const def=CITY.buildings[z.buildings[i]];if(def&&def.kind==='image'&&def.sound){const pin=zoneAll.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin))}}
+      for(;i<z.buildings.length;i++){const def=CITY.buildings[z.buildings[i]];if(def&&def.kind==='image'&&def.sound){const pin=houses.filter(h=>h.name===def.sound);if(pin.length)g.appendChild(imageBuilding(def,pin))}}
       if(CITY.zoneSigns!==false){const sign=document.createElement('span');sign.className='zone-sign';sign.textContent=z.label;g.appendChild(sign)}
       lane.appendChild(g);bi++;return;
     }
