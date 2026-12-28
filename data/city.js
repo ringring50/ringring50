@@ -39,7 +39,7 @@ window.CITY = {
     { id:'nature',  label:'自然',     buildings:['b1391-0','b1391-1','b1416-0'] },
     { id:'traffic', label:'交通',     buildings:['b1416-1','b1419-1','b-bus'] },
     { id:'folk',    label:'宗教民俗', buildings:['b-temple','b1414-1','b1425-1'] },
-    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1422-0','b1422-2','b-mk1','b-mk2','b-mk3','b1425-0','b1423-2','b1420-1'] }
+    { id:'people',  label:'人文',     buildings:['b-stall','b-truck','b-mrt','b1414-0','b1422-2','b-mk1','b-mk2','b-mk3','b1425-0','b1423-2','b1420-1'] }
   ],
   /* 還沒用到的房子：b1419-0（想用就加進上面任何一區的 buildings）
      一棟只住一個聲音的：b1415-0、b1391-1、b1415-1（slots 只有一個） */
