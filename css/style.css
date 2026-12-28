@@ -1093,4 +1093,4 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 /* 公車站往下一點，站在人行道邊 */
 .bimg:has(>img[src*="b-bus"]){translate:0 22px}
 /* 捷運站入口往下一點，左右跟房子隔開 */
-.bimg:has(>img[src*="b-mrt"]){translate:0 16px;margin-inline:calc(var(--uh) * .35)}
+.bimg:has(>img[src*="b-mrt"]){translate:0 28px;margin-inline:calc(var(--uh) * .35)}
