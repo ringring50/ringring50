@@ -1102,3 +1102,10 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .toast.at-box.bell-tip{transform:translate(-50%,0)}
 .toast.at-box.bell-tip p{max-width:min(560px,80vw);border-radius:2px;padding:16px 40px;font-size:20px;letter-spacing:.12em;transform-origin:50% 0}
 .toast.at-box.bell-tip p::after{display:none}
+/* 門鈴不再發光；改成上方的「點擊門鈴」提示，輕輕上下跳 */
+.bellplate.ready .bellkey{animation:none!important}
+.toast.at-box.bell-hint{z-index:7}
+.toast.at-box.bell-hint p{font-size:17px;padding:9px 18px;letter-spacing:.14em}
+.toast.at-box.bell-hint.on p{animation:bubblePop .5s cubic-bezier(.3,1.6,.5,1) forwards,hintBob 1.6s ease-in-out .5s infinite}
+@keyframes hintBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.toast.at-box.bell-hint.on p{animation:none;opacity:1;transform:none}}
