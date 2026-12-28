@@ -457,7 +457,7 @@ keepBtn.addEventListener('click',()=>{
 function makeReady(){$('makeCard').classList.toggle('ready',!!env.length&&env.every(x=>(x.line||'').trim()))}
 function renderEnv(){
   const body=$('envBody');body.innerHTML='';
-  if(!env.length){const p=document.createElement('p');p.className='env-empty';p.textContent='信封還是空的。按門鈴、開門、讀完信以後，按「放進信封」。';body.appendChild(p)}
+  if(!env.length){const p=document.createElement('p');p.className='env-empty';p.textContent='信封還是空的';body.appendChild(p)}
   env.forEach(item=>{
     const h=houseBy(item.name),art=document.createElement('article');art.className='pick';
     const img=document.createElement('img');img.alt='';if(item.frame)img.src=item.frame;else if(h&&h.img)img.src=h.img;
