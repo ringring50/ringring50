@@ -247,7 +247,8 @@ let tipT;
 function bellTip(t){const el=$('bellTip');if(!el)return;clearTimeout(tipT);
   if(!t||scene.hidden){el.classList.remove('on');tipT=setTimeout(()=>{el.hidden=true},300);return}
   el.querySelector('p').textContent=t;el.hidden=false;el.classList.remove('on');
-  const b=$('bell'),r=b&&b.getBoundingClientRect();if(r&&r.width){el.style.left=(r.left+r.width/2)+'px';el.style.top=r.top+'px'}
+  /* 位置：門的正中間偏下（在「你聽到了什麼」紙條的下面） */
+  const d=door,r=d&&d.getBoundingClientRect();if(r&&r.width){el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height*.68)+'px'}
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
   tipT=setTimeout(()=>bellTip(''),3200)}
 function openHouse(h,el){

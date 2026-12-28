@@ -1098,3 +1098,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 .bimg:has(>img[src*="b-mk"]){translate:0 22px}
 .bimg:has(>img[src*="b-mk2"]),.bimg:has(>img[src*="b-mk3"]){margin-left:calc(var(--uh) * -.36)}
 .bimg:has(>img[src*="b-mk2"]){z-index:1}
+/* 門口提示改在門的中間偏下：方形橘色條、沒有小尖角 */
+.toast.at-box.bell-tip{transform:translate(-50%,0)}
+.toast.at-box.bell-tip p{max-width:min(560px,80vw);border-radius:2px;padding:16px 40px;font-size:20px;letter-spacing:.12em;transform-origin:50% 0}
+.toast.at-box.bell-tip p::after{display:none}
