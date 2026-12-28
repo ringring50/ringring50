@@ -1280,3 +1280,13 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
 @media (max-width:760px){#envBtn .env-label{font-size:11px;letter-spacing:.06em}}
 /* 信封圖示連同字往上，字的底部跟左邊小地圖底部齊平 */
 @media (min-width:761px){#street>.topbar #envBtn{translate:0 -9px}}
+
+/* 「有新的信件」提示：在右上我的信封下面，箭頭朝上指著信封 */
+.env-tip{position:fixed;z-index:45;pointer-events:none}
+.env-tip p{margin:0;background:var(--orange);color:#fff;font-weight:900;font-size:17px;letter-spacing:.14em;padding:9px 18px;border-radius:10px;white-space:nowrap;
+  box-shadow:0 8px 18px rgba(20,30,50,.3);position:relative;transform-origin:calc(100% - var(--ax,30px)) 0;opacity:0}
+.env-tip p::after{content:"";position:absolute;right:var(--ax,30px);top:-8px;translate:50% 0;border:8px solid transparent;border-top:0;border-bottom-color:var(--orange)}
+.env-tip.on p{animation:tipPop .5s cubic-bezier(.3,1.6,.5,1) forwards,hintBob 1.6s ease-in-out .5s infinite}
+@keyframes tipPop{0%{transform:scale(.3) translateY(-24px);opacity:0}60%{transform:scale(1.06) translateY(3px);opacity:1}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.env-tip.on p{animation:none;opacity:1}}
+@media (max-width:760px){.env-tip p{font-size:14px;padding:7px 12px}}

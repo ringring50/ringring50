@@ -443,13 +443,13 @@ function grabFrame(){
     const s=Math.max(W/sw,H/sh);x.drawImage(vid,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);return c.toDataURL('image/jpeg',.74);
   }catch(e){return null}
 }
-const keepBtn=$('keepBtn'),keepNote=$('keepNote');
+const keepBtn=$('keepBtn'),keepNote=$('keepNote');let newMail=false;/* 有新的信放進信封 → 回到街道時右上角提示「有新的信件」 */
 function syncKeep(){if(!cur)return;const k=inEnv(cur.name);keepBtn.firstChild.textContent=k?'在信封裡了':'放進信封';keepBtn.classList.toggle('on',k);keepBtn.setAttribute('aria-pressed',k?'true':'false');keepNote.textContent=k?'再按一次可以拿出來':''}
 keepBtn.addEventListener('click',()=>{
   if(!cur)return;const h=cur;
   if(inEnv(h.name)){env=env.filter(x=>x.name!==h.name);saveEnv();syncKeep();updateEnvCount();keepNote.textContent=`已經拿出來了　聲音信封（${env.length}/${ENV_MAX}）`;return}
   if(env.length>=ENV_MAX){keepNote.textContent=`聲音信封已滿（${ENV_MAX}/${ENV_MAX}），先打開信封拿出一個`;return}
-  env.push({name:h.name,line:'',frame:grabFrame()});
+  env.push({name:h.name,line:'',frame:grabFrame()});newMail=true;
   saveEnv();syncKeep();updateEnvCount();
   keepNote.textContent=`聲音信封（${env.length}/${ENV_MAX}）`;
 });
@@ -911,6 +911,13 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
  }}
 {const _oh=openHouse;openHouse=function(){amb.off();return _oh.apply(this,arguments)};
  const _bt=backToStreet;backToStreet=function(){const r=_bt.apply(this,arguments);amb.on();bellTip('');return r}}
+/* 回到街道時，如果剛剛有新的信放進信封：右上「我的信封」下面彈出「有新的信件」，按信封後才消失 */
+{const tip=document.createElement('div');tip.className='env-tip';tip.setAttribute('role','status');tip.hidden=true;tip.innerHTML='<p>有新的信件</p>';document.body.appendChild(tip);
+ const eb=$('envBtn');const place=()=>{const r=eb.getBoundingClientRect();tip.style.right=Math.max(8,innerWidth-r.right-6)+'px';tip.style.top=(r.bottom+26)+'px';
+   tip.style.setProperty('--ax',Math.max(18,r.width/2+6)+'px')};
+ const _b2=backToStreet;backToStreet=function(){const r=_b2.apply(this,arguments);
+   if(newMail&&env.length){newMail=false;setTimeout(()=>{place();tip.hidden=false;tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on')},450)}else newMail=false;return r};
+ eb.addEventListener('click',()=>{tip.hidden=true;tip.classList.remove('on')});addEventListener('resize',()=>{if(!tip.hidden)place()})}
 })();
 
 /* ---------- 一天的循環：白天 → 黃昏 → 夜晚，每 10 分鐘換一次 ----------
