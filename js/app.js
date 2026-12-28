@@ -806,6 +806,7 @@ function drawMinimap(){
   if(!mm||!mm.clientWidth)return;const W=mm.clientWidth-8,H=mm.clientHeight-10,total=lane.scrollWidth||1,s=W/total;
   const ox=el=>{let x=0;while(el&&el!==lane){x+=el.offsetLeft;el=el.offsetParent}return x};  /* 不受縮放動畫影響 */
   const maxH=Math.max(...[...lane.querySelectorAll('.bimg')].map(b=>b.offsetHeight),1);
+  if(maxH<=1||!lane.scrollWidth)return;  /* 房子的圖還沒載好（高度 0）就先不要畫，保留舊的小地圖 */
   /* 每棟房子用它自己的圖當剪影（同比例縮小） */
   const k=Math.min(s,(H-4)/maxH);
   mmTrack.innerHTML=[...lane.querySelectorAll('.bimg')].map(b=>{const x=ox(b)*s,w=b.offsetWidth*k,h=b.offsetHeight*k,img=b.querySelector('img');
@@ -823,7 +824,10 @@ if(mm){
   let drag=false;mm.addEventListener('pointerdown',e=>{drag=true;mm.setPointerCapture(e.pointerId);laneWrap.style.scrollBehavior='auto';jumpMinimap(e)});
   mm.addEventListener('pointermove',e=>{if(drag)jumpMinimap(e)});mm.addEventListener('pointerup',()=>{drag=false});
   mm.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){laneWrap.scrollLeft+=(e.key==='ArrowRight'?1:-1)*laneWrap.clientWidth*.5;e.preventDefault()}});
-  const _bs=buildStreet;buildStreet=function(){_bs.apply(this,arguments);requestAnimationFrame(drawMinimap)};
+  /* 回到街上會重建房子：圖還沒載好時量不到高度，小地圖會變空的 → 等圖載完再畫一次 */
+  const redrawMM=()=>{requestAnimationFrame(drawMinimap);[250,800,2000].forEach(ms=>setTimeout(drawMinimap,ms));
+    lane.querySelectorAll('.bimg img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>requestAnimationFrame(drawMinimap),{once:true})})};
+  const _bs=buildStreet;buildStreet=function(){_bs.apply(this,arguments);redrawMM()};
   requestAnimationFrame(drawMinimap);
 }
 /* 一進來先停在整條街的正中間（房子的圖載完寬度會變，所以載完再對一次；觀眾自己滑過就不再動） */
