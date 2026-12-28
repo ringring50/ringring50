@@ -962,13 +962,20 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
 /* ---------- INTRO：使用說明。讀取完先出現，滾輪往下一頁一頁看（ㄅ→ㄆ→ㄇ→ㄈ→ㄉ），看完自動進到街道 ---------- */
 (function(){const intro=document.getElementById('intro'),st=document.getElementById('introStage');if(!intro||!st)return;
   let open=true;const bs=[...st.querySelectorAll('.i-b')];
-  bs.forEach(b=>{const im=b.querySelector('img'),h=b.querySelector('.hot');if(im&&h)h.style.setProperty('--m',`url("${new URL(im.getAttribute('src'),location.href).href}")`)});
+  /* ㄆ：跟主頁一樣，一間一間房子分開變橘（用 data/city.js 每棟的 slots 切開） */
+  bs.forEach(b=>{const im=b.querySelector('img');if(!im)return;const src=im.getAttribute('src');b.querySelectorAll('.hot').forEach(x=>x.remove());
+    const id=(src.match(/([^/]+)\.webp$/)||[])[1],def=window.CITY&&CITY.buildings&&CITY.buildings[id],abs=new URL(src,location.href).href;
+    (def&&def.slots||[{x:0,y:0,w:1,h:1}]).forEach(s=>{const h=document.createElement('span');h.className='hot';
+      Object.assign(h.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%'});h.style.setProperty('--m',`url("${abs}")`);
+      h.style.setProperty('--mw',(100/s.w)+'%');h.style.setProperty('--mh',(100/s.h)+'%');
+      h.style.setProperty('--mx',(s.w<1?s.x/(1-s.w)*100:0)+'%');h.style.setProperty('--my',(s.h<1?s.y/(1-s.h)*100:0)+'%');b.appendChild(h)})});
+  const hs=[...st.querySelectorAll('.i-b .hot')];
   /* ㄇ：門鈴用網站上真正的門鈴（複製一份），中間的鈕會配合同心圓間歇按下去 */
   {const src=document.getElementById('bell'),slot=st.querySelector('.i-bell img');
    if(src&&slot){const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('ready','hit');c.tabIndex=-1;c.setAttribute('aria-hidden','true');c.disabled=true;slot.replaceWith(c)}}
   /* ㄆ：每 0.7 秒隨機挑一間房子變橘色再回復 */
   const flashT=setInterval(()=>{if(st.dataset.step!=='1')return;const n=1+Math.floor(Math.random()*3);
-    for(let k=0;k<n;k++){const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600+Math.random()*400)}},900);
+    for(let k=0;k<n;k++){const b=hs[Math.floor(Math.random()*hs.length)];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600+Math.random()*400)}},900);
   /* ㄈ、ㄉ 的頁面跟著滑鼠稍微移動 */
   intro.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;
     st.style.setProperty('--px',(nx*10).toFixed(1)+'px');st.style.setProperty('--py',(ny*7).toFixed(1)+'px');st.style.setProperty('--pr',(nx*1.2).toFixed(2)+'deg')});

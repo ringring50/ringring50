@@ -1261,3 +1261,7 @@ body[data-time="night"] .cloud img{filter:sepia(.8) hue-rotate(190deg) saturate(
   background:url("../art/cursor/ring-hover@2x.png") center/contain no-repeat;transition:left 1.1s cubic-bezier(.3,.1,.2,1),top 1.1s cubic-bezier(.3,.1,.2,1),opacity .3s,scale .2s}
 .i-cur.show{opacity:1}.i-cur.down{scale:.72}
 @media (prefers-reduced-motion:reduce){.intro{transition:opacity .4s}.intro.done{transform:none;opacity:0}}
+
+/* ㄆ：一間一間變橘（跟主頁滑鼠移上去一樣） */
+.i-b .hot{inset:auto;-webkit-mask:var(--m) var(--mx) var(--my)/var(--mw) var(--mh) no-repeat;mask:var(--m) var(--mx) var(--my)/var(--mw) var(--mh) no-repeat}
+.i-b.on .hot{opacity:0}.i-b .hot.on{opacity:.95}
