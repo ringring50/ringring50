@@ -785,7 +785,8 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- 展覽用：換下一位觀眾 ---------- */
-const IDLE=Math.max(30,parseFloat(PARAMS.get('idle')||'180'))*1000;
+/* 有人在用的時候絕對不刷新；IDLE 秒（預設 240 = 4 分鐘）完全沒人操作，才重新整理回到「戴上耳機」那頁 */
+const IDLE=Math.max(30,parseFloat(PARAMS.get('idle')||'240'))*1000;
 function resetVisitor(){
   clearTimers();stopMedia();phase='off';media.style.visibility='hidden';
   ['letterWrap','boardWrap','envWrap','cardWrap'].forEach(id=>{$(id).hidden=true});
@@ -795,9 +796,19 @@ function resetVisitor(){
   lane.classList.remove('zoom');laneWrap.scrollLeft=0;
 }
 $('cardDone').addEventListener('click',resetVisitor);
-let idleT=null;
-function poke(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!/#card=/.test(location.hash))resetVisitor()},IDLE)}
-['pointerdown','keydown','input','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
+let idleT=null,lastPoke=0;
+function idleReload(){
+  if(/#card=/.test(location.hash))return poke();
+  /* 已經停在最開頭的「戴上耳機」頁、沒人動過 → 不用刷新 */
+  const it=document.getElementById('intro'),st=document.getElementById('introStage');
+  if(it&&!it.hidden&&st&&st.dataset.step==='0'&&!it.scrollTop)return poke();
+  try{env=[];saveEnv()}catch(e){}  /* 信封清空，下一位從頭開始 */
+  location.reload();
+}
+function poke(){lastPoke=Date.now();clearTimeout(idleT);idleT=setTimeout(idleReload,IDLE)}
+/* 任何操作（移動滑鼠、點、滾輪、打字、觸控）都算「有人在用」 */
+['pointerdown','keydown','input','wheel','touchstart','touchmove'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
+addEventListener('pointermove',()=>{if(Date.now()-lastPoke>1000)poke()},{passive:true,capture:true});poke();
 
 updateEnvCount();buildStreet();checkHash();
 /* ---------- 小地圖（像楓之谷、空洞騎士那種）：房子縮成方塊，白框是目前畫面 ---------- */
@@ -1004,7 +1015,8 @@ const SCOOTER={imgs:['art/scooter1.webp','art/scooter2.webp','art/scooter3.webp'
 })();
 
 /* 按上方橫幅的 logo：重新整理頁面 */
-(function(){const a=document.getElementById('brandLink');if(a)a.addEventListener('click',e=>{e.preventDefault();location.reload()})})();
+/* 展覽中不讓點 logo 就刷新（觀眾誤按會清掉進度）：在房子裡就回到街上，在街上就不動 */
+(function(){const a=document.getElementById('brandLink');if(a){a.title='聆鈴五〇';a.setAttribute('aria-label','聆鈴五〇');a.addEventListener('click',e=>{e.preventDefault();if(!scene.hidden)backToStreet()})}})();
 
 
 /* ---------- INTRO：使用說明。讀取完先出現，滾輪往下一頁一頁看（ㄅ→ㄆ→ㄇ→ㄈ→ㄉ），看完自動進到街道 ---------- */
