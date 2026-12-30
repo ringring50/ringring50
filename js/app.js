@@ -785,8 +785,8 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- 展覽用：換下一位觀眾 ---------- */
-/* 有人在用的時候絕對不刷新；IDLE 秒（預設 240 = 4 分鐘）完全沒人操作，才重新整理回到「戴上耳機」那頁 */
-const IDLE=Math.max(30,parseFloat(PARAMS.get('idle')||'240'))*1000;
+/* 有人在用的時候絕對不刷新；IDLE 秒（預設 300 = 5 分鐘）完全沒人操作，才重新整理回到「戴上耳機」那頁 */
+const IDLE=Math.max(30,parseFloat(PARAMS.get('idle')||'300'))*1000;
 function resetVisitor(){
   clearTimers();stopMedia();phase='off';media.style.visibility='hidden';
   ['letterWrap','boardWrap','envWrap','cardWrap'].forEach(id=>{$(id).hidden=true});
